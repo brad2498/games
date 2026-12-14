@@ -36,6 +36,18 @@ button:disabled{opacity:.4}
 .layer.left{left:1%}
 .layer.centre{left:30%}
 .layer.right{right:1%;left:auto}
+.portraits{position:absolute;inset:0;z-index:5;pointer-events:none}
+.pslot{position:absolute;bottom:0;display:flex;align-items:flex-end}
+.pslot.focus{left:0;height:58%;max-width:52%}
+.pslot.sidepos{right:0;height:42%;max-width:36%;opacity:.78}
+.pslot.sidepos.left{left:0;right:auto}
+.pslot.radiopos{top:8%;right:4%;bottom:auto;height:auto;width:34%;max-width:168px}
+.portrait{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom;transform-origin:50% 100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 16%);mask-image:linear-gradient(to top,transparent 0%,#000 16%);animation:pbreathe 5s ease-in-out infinite alternate}
+.pslot.radiopos .portrait{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 12%;border:2px solid rgba(226,161,90,.85);border-radius:10px;background:#16130f;box-shadow:0 10px 24px rgba(0,0,0,.55);mask-image:none;-webkit-mask-image:none}
+.portrait.in{animation:pin .45s ease, pbreathe 5s ease-in-out .45s infinite alternate}
+.portrait.out{position:absolute;left:0;bottom:0;height:100%;animation:pout .45s ease forwards}
+.portrait.tense{animation-name:pbreatheTense}
+.headshot{width:88px;height:108px;object-fit:cover;object-position:center 10%;border-radius:12px;flex:0 0 auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 .layer.sway{animation:sway 6.2s ease-in-out infinite alternate}
 .layer.breathe{animation:breathe 4.6s ease-in-out infinite}
 .layer.drift{animation:zdrift 9s ease-in-out infinite alternate}
@@ -79,7 +91,7 @@ h2{font-weight:normal;color:var(--amber);font-size:1.35rem;margin:.2em 0 .4em}
 .lever{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0 0 8px}
 .lever.on{border-color:var(--amber)}
 .card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:10px 12px;margin:8px 0}
-.people{margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.people{display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .dim{color:var(--dim)}
 .center{text-align:center}
 #modal{position:fixed;inset:0;background:#100e0ce6;z-index:5;overflow:auto;padding:16px}
@@ -95,20 +107,29 @@ code{font-family:ui-monospace,monospace}
 @keyframes breathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.015) translateY(-2px)}}
 @keyframes zdrift{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
 @keyframes lamper{0%,100%{opacity:0}45%{opacity:.35}70%{opacity:1}84%{opacity:.15}}
+@keyframes pbreathe{from{transform:scale(1) translateY(0)}to{transform:scale(1.012) translateY(-2px)}}
+@keyframes pbreatheTense{from{transform:scale(1) rotate(-.4deg) translateY(0)}to{transform:scale(1.012) rotate(.4deg) translateY(-2px)}}
+@keyframes pin{from{opacity:0}to{opacity:1}}
+@keyframes pout{from{opacity:1}to{opacity:0}}
 .flicker{animation:flicker 2.8s infinite}
 @media (prefers-reduced-motion:reduce){
-  .stage.rain:after,.flicker,.stage-photo,.layer,.stage.lamp:before{animation:none}
+  .stage.rain:after,.flicker,.stage-photo,.layer,.stage.lamp:before,.portrait{animation:none}
   .stage-photo{transform:none}
+  .portrait.in,.portrait.out{opacity:1}
 }
 @media (max-width:480px){
   h1{font-size:2rem}
   .stage{height:min(52vw,220px);min-height:176px}
   .layer{height:70%;max-width:42%}
   .layer.small{height:52%;max-width:30%}
+  .pslot.focus{height:78%;max-width:62%}
+  .pslot.sidepos{height:50%}
+  .pslot.radiopos{width:40%;max-width:132px}
 }
 @media (min-width:800px){
   .stage{height:300px}
   .layer{height:78%}
+  .pslot.focus{height:58%}
 }
 </style>
 </head>
@@ -226,52 +247,129 @@ code{font-family:ui-monospace,monospace}
   }
 
   /* ---------- art ---------- */
-  function face(id) {
-    var skin = "#d7b39a", hair = "#3a342c", cloth = "#24302c", hairPath = "", mouth = "M34 49 H46", extra = "";
-    if (id === "maeve") {
-      skin = "#e0c2aa"; hair = "#b7bcc0"; cloth = "#1e3a34";
-      hairPath = "M24 36 Q26 16 40 14 Q56 16 58 34 Q52 22 40 22 Q30 22 24 36";
-      mouth = "M33 50 H47";
-      extra = '<path d="M30 36 H38 M42 36 H50" stroke="#6a5348" stroke-width="1.2"/>';
-    } else if (id === "jonah") {
-      skin = "#c4885a"; hair = "#24180f"; cloth = "#3d4a62";
-      hairPath = "M18 40 Q16 14 34 16 Q28 28 24 36 M46 18 Q64 12 66 40 Q58 22 50 20 Q56 32 62 38";
-      mouth = "M34 50 Q40 47 46 50";
-    } else if (id === "ivy") {
-      skin = "#e6cbb4"; hair = "#d5d8dc"; cloth = "#3a2a38";
-      hairPath = "M22 38 Q24 18 40 16 Q58 18 58 38 Q50 24 40 24 Q30 24 22 38";
-      mouth = "M32 50 H48";
-      extra = '<circle cx="40" cy="66" r="2.2" fill="#e2a15a"/>';
-    } else if (id === "noah") {
-      skin = "#c47a62"; hair = "#4a3428"; cloth = "#6a2e2a";
-      hairPath = "M22 34 Q24 20 32 22 M48 22 Q58 18 60 36";
-      mouth = "";
-      extra = '<path d="M26 46 Q40 64 54 46 Q49 52 40 52 Q31 52 26 46" fill="#5c4034"/>';
-    } else if (id === "tess") {
-      skin = "#e8c4a4"; hair = "#e2b84a"; cloth = "#3a3428";
-      hairPath = "M14 46 Q12 14 40 12 Q68 14 66 46 L58 42 Q40 22 22 42 Z";
-      mouth = "M36 50 H44";
-    } else if (id === "dana") {
-      skin = "#8a5a40"; hair = "#140e0c"; cloth = "#1e2a3a";
-      hairPath = "M24 36 Q26 16 40 18 Q54 16 56 36 Q48 24 40 26 Q32 24 24 36";
-      mouth = "M34 50 H46";
-      extra = '<path d="M36 18 Q40 10 48 16" stroke="#140e0c" stroke-width="3" fill="none"/>';
-    } else if (id === "callum") {
-      skin = "#e4c0a0"; hair = "#8a6238"; cloth = "#d8d2c4";
-      hairPath = "M22 36 Q24 16 40 18 Q58 16 60 34 Q50 24 40 26 Q30 24 22 36";
-      mouth = "M34 50 Q40 48 46 50";
-      extra = '<rect x="48" y="42" width="8" height="5" rx="1" fill="#efe4c8"/>';
-    } else {
-      hairPath = "M22 36 Q26 18 40 18 Q56 18 58 36 Q48 26 40 26 Q30 26 22 36";
-    }
-    var mouthSvg = mouth ? '<path d="' + mouth + '" stroke="#6a4038" fill="none" stroke-width="1.3"/>' : "";
-    return '<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true"><rect width="80" height="80" rx="10" fill="#16130f"/>' +
-      '<circle cx="40" cy="42" r="16" fill="' + skin + '"/>' +
-      '<path d="' + hairPath + '" fill="' + hair + '"/>' +
-      '<circle cx="34" cy="42" r="1.3" fill="#1a120e"/><circle cx="46" cy="42" r="1.3" fill="#1a120e"/>' +
-      mouthSvg + extra +
-      '<path d="M14 70 Q40 56 66 70 V80 H14 Z" fill="' + cloth + '"/></svg>';
+  var PACE = { maeve: 5.1, callum: 4.7, jonah: 5.4, ivy: 4.9, noah: 5.6, tess: 4.5, dana: 5.2, priya: 5.0, arthur: 5.5 };
+  var PFILES = {
+    maeve: ["neutral", "exhausted", "burned"],
+    callum: ["neutral", "afraid", "bitten"],
+    noah: ["neutral", "angry", "grieving"],
+    tess: ["neutral", "afraid", "sad"],
+    jonah: ["neutral", "afraid", "grieving"],
+    ivy: ["neutral", "afraid", "grieving"],
+    dana: ["neutral", "determined", "weary"],
+    priya: ["neutral", "peaceful"],
+    arthur: ["neutral", "weary"]
+  };
+  var SCENE_MOOD = {
+    maeve_notes: { maeve: "exhausted" },
+    cellar_done: { maeve: "exhausted" },
+    res_both: { maeve: "exhausted" },
+    res_both_bitten: { maeve: "exhausted" },
+    res_path_bitten: { maeve: "exhausted" },
+    res_froze_bitten: { maeve: "exhausted" },
+    sluice_timed: { callum: "afraid" },
+    sluice_go: { callum: "afraid" },
+    sluice_bitten: { callum: "afraid" },
+    callum_arm: { callum: "afraid" },
+    deal: { noah: "angry" },
+    climax_setup: { noah: "angry", tess: "afraid" },
+    climax: { tess: "afraid" },
+    res_path: { tess: "afraid", jonah: "grieving" },
+    res_noah_jonah: { jonah: "grieving", noah: "grieving", tess: "sad" },
+    shelter: { jonah: "afraid" },
+    shelter_go: { jonah: "afraid" },
+    sluice_sealed: { jonah: "afraid" },
+    res_froze: { jonah: "grieving" },
+    res_froze_bitten: { jonah: "grieving" },
+    bell: { ivy: "afraid" },
+    bell_go: { ivy: "afraid" },
+    ivy_comes: { ivy: "grieving" },
+    ivy_stays: { ivy: "grieving" },
+    dana_name: { dana: "determined" },
+    cliff: { dana: "determined", tess: "afraid" }
+  };
+  var TENSE = { bay_go: 1, sluice_go: 1, shelter_go: 1, bell_go: 1, climax: 1, sluice_timed: 1 };
+  var shownFace = {};
+  function portraitFile(id, mood) {
+    var moods = PFILES[id] || ["neutral"];
+    if (moods.indexOf(mood) < 0) mood = "neutral";
+    return "art/portraits/" + id + "_" + mood + ".webp";
   }
+  function portraitSrc(id, sceneId, state) {
+    var f = (state && state.flag) || {};
+    var mood = (SCENE_MOOD[sceneId] && SCENE_MOOD[sceneId][id]) || "neutral";
+    if (id === "maeve" && f.maeveHand) mood = "burned";
+    else if (id === "callum" && f.callum === "bitten") mood = "bitten";
+    else if (id === "priya") mood = "neutral";
+    else if (id === "arthur") mood = "weary";
+    else if (id === "tess" && f.tessHurt && mood !== "afraid") mood = "sad";
+    else if (id === "jonah" && f.callum === "dead" && mood !== "afraid") mood = "grieving";
+    else if (id === "ivy" && sceneId === "ivy_comes" && f.bell === "ring") mood = "neutral";
+    else if (id === "dana" && sceneId === "dana_talk" && f.callum === "dead") mood = "weary";
+    else if (id === "dana" && sceneId === "cliff" && (f.noahAlive === false || f.jonahAlive === false || f.maeveBitten)) mood = "weary";
+    else if (id === "tess" && sceneId === "cliff" && (f.noahAlive === false || f.jonahAlive === false)) mood = "sad";
+    return portraitFile(id, mood);
+  }
+  function warmChar(id) {
+    (PFILES[id] || []).forEach(function (mood) { warm(portraitFile(id, mood)); });
+  }
+  function castFor(sc, state) {
+    if (!sc || !sc.id) return [];
+    var id = sc.id;
+    var out = [];
+    var seen = {};
+    function add(pid, role, place) {
+      if (!pid || seen[pid]) return;
+      seen[pid] = 1;
+      out.push({ id: pid, src: portraitSrc(pid, id, state), role: role, place: place || "", pace: PACE[pid] || 5, tense: !!TENSE[id] });
+    }
+    if (id === "bay") { add("priya", "focus"); return out; }
+    if (id === "bay_go") { add("priya", "side", "left"); return out; }
+    if (id === "arthur") { add("arthur", "focus"); add("maeve", "side"); return out; }
+    if (id === "dana_talk" || id === "dana_name") { add("dana", "radio"); return out; }
+    if (id === "cliff") { add("dana", "radio"); add("tess", "side"); return out; }
+    if (sc.who) add(sc.who, sc.who === "dana" ? "radio" : "focus");
+    var extras = {
+      jonah_line: ["maeve"],
+      sluice_clean: ["jonah"],
+      sluice_froze: ["jonah"],
+      jonah_after: ["maeve"],
+      crown: ["tess"],
+      deal: ["tess"],
+      cellar_done: ["tess"],
+      road: ["tess"],
+      climax_setup: ["tess"],
+      res_noah: ["tess"],
+      res_noah_jonah: ["noah", "tess"],
+      res_path: ["jonah"],
+      res_path_bitten: ["jonah"]
+    }[id] || [];
+    extras.forEach(function (pid) { add(pid, "side"); });
+    return out;
+  }
+  function mountPortraits(stage, cast) {
+    if (!cast.length) return;
+    var box = el("div", "portraits");
+    cast.forEach(function (p) {
+      var slot = el("div", "pslot " + (p.role === "radio" ? "radiopos" : p.role === "side" ? "sidepos" : "focus") + (p.place === "left" ? " left" : ""));
+      var prev = shownFace[p.id];
+      if (prev && prev !== p.src) {
+        var old = el("img", "portrait out");
+        old.alt = "";
+        old.src = prev;
+        slot.appendChild(old);
+      }
+      var im = el("img", "portrait" + (prev && prev !== p.src ? " in" : "") + (p.tense ? " tense" : ""));
+      im.alt = "";
+      im.src = p.src;
+      im.style.animationDuration = p.pace + "s";
+      slot.appendChild(im);
+      box.appendChild(slot);
+      shownFace[p.id] = p.src;
+      warm(p.src);
+    });
+    stage.appendChild(box);
+  }
+
   function scenery(kind) {
     var sky = { town: "#1a2433", ward: "#121a18", boiler: "#1a1612", street: "#1a2433", pharmacy: "#1a1c22", pub: "#24180f", cellar: "#14110e", church: "#141c28", crossing: "#1a1814", dawn: "#3a3428" }[kind] || "#141820";
     var glow = kind === "dawn" ? "#e7c39a" : "#e2a15a";
@@ -338,6 +436,7 @@ code{font-family:ui-monospace,monospace}
     if (!sc) return;
     if (sc.image) warm(sc.image);
     (sc.layers || []).forEach(function (layer) { if (layer && layer.src) warm(layer.src); });
+    castFor(sc, S).forEach(function (p) { warm(p.src); });
     var more = {
       route_after_gen: ["maeve_notes", "gen_done"],
       route_ivy: ["ivy_comes", "ivy_stays"],
@@ -350,6 +449,7 @@ code{font-family:ui-monospace,monospace}
       if (!n) return;
       if (n.image) warm(n.image);
       (n.layers || []).forEach(function (layer) { if (layer && layer.src) warm(layer.src); });
+      castFor(n, S).forEach(function (p) { warm(p.src); });
     });
   }
   function preloadAhead(sc) {
@@ -399,6 +499,7 @@ code{font-family:ui-monospace,monospace}
       stage.appendChild(box);
     }
     stage.appendChild(el("div", "stage-scrim"));
+    if (S && sc && sc.id) mountPortraits(stage, castFor(sc, S));
     parent.appendChild(stage);
     if (sc && sc.id) preloadAhead(sc);
   }
@@ -510,13 +611,17 @@ code{font-family:ui-monospace,monospace}
     return wrap;
   }
   function whoBlock(sc) {
-    if (!sc.who) return null;
+    if (!sc.who && !sc.say) return null;
+    if (sc.id === "bay" || sc.id === "bay_go") {
+      var priya = el("div", "who");
+      var name = el("b"); name.textContent = "Priya";
+      priya.appendChild(name);
+      return priya;
+    }
+    if (!sc.who && sc.id !== "arthur") return null;
     var w = el("div", "who");
-    w.innerHTML = face(sc.who);
-    var d = el("div");
-    var b = el("b"); b.textContent = sc.say || ASH.NAMES[sc.who] || "";
-    d.appendChild(b);
-    w.appendChild(d);
+    var b = el("b"); b.textContent = sc.say || (ASH.NAMES[sc.who] || "");
+    w.appendChild(b);
     return w;
   }
   function choiceList(list) {
@@ -553,9 +658,10 @@ code{font-family:ui-monospace,monospace}
     panel.appendChild(note);
     ASH.people(S).forEach(function (p) {
       var d = el("div", "people");
-      d.innerHTML = face(p.id);
-      d.querySelector("svg").style.width = "56px";
-      d.querySelector("svg").style.height = "56px";
+      var head = el("img", "headshot");
+      head.alt = "";
+      head.src = portraitSrc(p.id, null, S);
+      d.appendChild(head);
       var t = el("div");
       var b = el("b"); b.textContent = p.name; t.appendChild(b);
       var r = el("div", "dim"); r.textContent = p.role + " · " + p.status; t.appendChild(r);
@@ -1078,6 +1184,7 @@ code{font-family:ui-monospace,monospace}
       var cont = btn("Continue (" + (sv.diff === "hard" ? "Very Hard" : "Standard") + ")", { "data-act": "continue" });
       cont.addEventListener("click", function () {
         initAudio();
+        Object.keys(PFILES).forEach(warmChar);
         S = sv;
         playMark = Date.now();
         onTitle = false;
@@ -1112,6 +1219,7 @@ code{font-family:ui-monospace,monospace}
     startGame();
   }
   function startGame() {
+    Object.keys(PFILES).forEach(warmChar);
     S = ASH.fresh(PDIFF);
     playMark = Date.now();
     ASH.resolveRoute(S);
