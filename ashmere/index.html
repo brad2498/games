@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e0c">
+<meta name="description" content="Ashmere: The Stuck Bell. Episode 1. A story of the first night, in a Lincolnshire town.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<title>Ashmere: The Stuck Bell</title>
+<style>
+:root{color-scheme:dark;--bg:#100e0c;--card:#1c1814;--line:#3d342c;--amber:#e2a15a;--paper:#efe4c8;--ink:#2a2118;--txt:#ebe4d8;--dim:#a89880;--blood:#8d3a32;--ok:#9cba8e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt)}
+body{min-height:100vh;font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;line-height:1.55;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}
+button{background:#2a211c;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;cursor:pointer;text-align:left;touch-action:manipulation;max-width:100%;overflow-wrap:anywhere}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.primary{background:#3a2a1c;border-color:var(--amber);color:var(--amber)}
+button.quiet{opacity:.85}
+button:disabled{opacity:.4}
+.c{max-width:640px;margin:0 auto;padding:14px 16px 48px}
+.bar{display:flex;align-items:center;gap:8px;color:var(--amber);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:8px}
+.bar .grow{flex:1;min-width:0}
+.bar small{display:block;color:var(--dim);font-size:.78rem}
+.bar button{min-height:44px;padding:6px 10px;background:transparent;flex:0 0 auto}
+.stage{height:min(56vw,320px);min-height:188px;border-radius:14px;margin:12px 0;position:relative;overflow:hidden;border:1px solid var(--line)}
+.stage-fall,.stage-fall svg{width:100%;height:100%;display:block}
+.stage-photo{position:absolute;inset:-7%;z-index:1;background-size:cover;background-position:center;opacity:0;animation:bgdrift 36s ease-in-out infinite alternate}
+.stage-photo.on{opacity:1}
+.stage-scrim{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(to top,rgba(16,14,12,.9) 0%,rgba(16,14,12,.28) 32%,rgba(16,14,12,.34) 100%)}
+.stage-layers{position:absolute;inset:0;z-index:3;pointer-events:none}
+.layer{position:absolute;bottom:-1%;height:74%;width:auto;max-width:46%;object-fit:contain;object-position:center bottom;transform-origin:50% 100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.65)) brightness(.86);-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 18%);mask-image:linear-gradient(to top,transparent 0%,#000 18%)}
+.layer.small{height:56%;max-width:34%}
+.layer.left{left:1%}
+.layer.centre{left:30%}
+.layer.right{right:1%;left:auto}
+.portraits{position:absolute;inset:0;z-index:5;pointer-events:none}
+.pslot{position:absolute;bottom:0;display:flex;align-items:flex-end}
+.pslot.focus{left:0;height:58%;max-width:52%}
+.pslot.sidepos{right:0;height:42%;max-width:36%;opacity:.78}
+.pslot.sidepos.left{left:0;right:auto}
+.pslot.radiopos{top:8%;right:4%;bottom:auto;height:auto;width:34%;max-width:168px}
+.portrait{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom;transform-origin:50% 100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 16%);mask-image:linear-gradient(to top,transparent 0%,#000 16%);animation:pbreathe 5s ease-in-out infinite alternate}
+.pslot.radiopos .portrait{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 12%;border:2px solid rgba(226,161,90,.85);border-radius:10px;background:#16130f;box-shadow:0 10px 24px rgba(0,0,0,.55);mask-image:none;-webkit-mask-image:none}
+.portrait.in{animation:pin .45s ease, pbreathe 5s ease-in-out .45s infinite alternate}
+.portrait.out{position:absolute;left:0;bottom:0;height:100%;animation:pout .45s ease forwards}
+.portrait.tense{animation-name:pbreatheTense}
+.headshot{width:88px;height:108px;object-fit:cover;object-position:center 10%;border-radius:12px;flex:0 0 auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.layer.sway{animation:sway 6.2s ease-in-out infinite alternate}
+.layer.breathe{animation:breathe 4.6s ease-in-out infinite}
+.layer.drift{animation:zdrift 9s ease-in-out infinite alternate}
+.stage.rain:after{content:"";position:absolute;inset:-40% -20%;z-index:2;background:repeating-linear-gradient(104deg,transparent 0 10px,rgba(255,255,255,.045) 11px 12px);animation:rain .8s linear infinite;pointer-events:none}
+.stage.lamp:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(226,161,90,.08);opacity:0;animation:lamper 7.5s ease-in-out infinite}
+.kicker{letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-size:.78rem;margin:0}
+h1{font-weight:normal;font-size:2.4rem;margin:.1em 0;letter-spacing:.02em}
+h2{font-weight:normal;color:var(--amber);font-size:1.35rem;margin:.2em 0 .4em}
+.prose p{margin:.55em 0}
+.who{display:flex;gap:12px;align-items:center;margin:8px 0}
+.who svg{width:72px;height:72px;flex:0 0 auto;border-radius:10px}
+.who b{display:block}
+.who span{color:var(--dim);font-size:.9rem}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.choices button{width:100%}
+.timer{height:10px;border-radius:6px;background:#2a211c;overflow:hidden;margin-top:14px;border:1px solid var(--line)}
+#timebar{height:100%;width:100%;background:linear-gradient(90deg,var(--blood),var(--amber));transform-origin:left center}
+.timenote{color:var(--dim);font-size:.88rem;margin:.35em 0 0}
+.msg{color:#e7b2a4;min-height:1.3em}
+.msg.good{color:var(--ok)}
+.doc{background:var(--paper);color:var(--ink);border-radius:8px;padding:12px 14px;margin:10px 0;box-shadow:0 8px 24px #0008}
+.doc b{display:block;margin-bottom:4px}
+.slate{border-left:3px solid var(--amber);padding:8px 12px;color:var(--dim);margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;min-width:0}
+.row button{flex:1 1 140px;min-width:0}
+#puzzle>button,.choices button,#app>button{width:100%;margin-top:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.item b{color:var(--amber)}
+.step{display:flex;gap:8px;align-items:center}
+.step button{min-width:48px;text-align:center;padding:8px}
+.nave{display:grid;gap:4px;margin:8px 0}
+.cell{min-height:46px;padding:0;text-align:center;font-size:.75rem;background:#241c16}
+.cell.you{border-color:var(--amber);color:var(--amber)}
+.cell.goal{background:#243028;border-color:var(--ok)}
+.cell.block{background:#100e0c;color:#5c5148}
+.cell.bad{background:#3a1c1c;border-color:var(--blood)}
+.cell.foe{background:#5a241e}
+.cell.fog{background:#181410;color:#5c5148}
+.glass{height:72px;width:36px;border:1px solid var(--amber);border-radius:8px;position:relative;overflow:hidden;background:#0c0a09}
+.glass i{position:absolute;left:0;right:0;bottom:0;background:var(--amber)}
+.lever{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0 0 8px}
+.lever.on{border-color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:10px 12px;margin:8px 0}
+.people{display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.dim{color:var(--dim)}
+.center{text-align:center}
+#modal{position:fixed;inset:0;background:#100e0ce6;z-index:5;overflow:auto;padding:16px}
+#modal .panel{max-width:640px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 14px 22px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 72px);transform:translateX(-50%) translateY(-8px);background:#2a2118;border:1px solid var(--amber);color:var(--amber);padding:10px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:6;max-width:min(92vw,420px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+a{color:var(--amber)}
+code{font-family:ui-monospace,monospace}
+@keyframes rain{to{transform:translateY(12px)}}
+@keyframes flicker{0%,100%{opacity:1}45%{opacity:.55}50%{opacity:.9}70%{opacity:.4}}
+@keyframes bgdrift{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.06) translate3d(-1.5%,0,0)}}
+@keyframes sway{from{transform:rotate(-1.2deg) translateX(-4px)}to{transform:rotate(1.2deg) translateX(4px)}}
+@keyframes breathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.015) translateY(-2px)}}
+@keyframes zdrift{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+@keyframes lamper{0%,100%{opacity:0}45%{opacity:.35}70%{opacity:1}84%{opacity:.15}}
+@keyframes pbreathe{from{transform:scale(1) translateY(0)}to{transform:scale(1.012) translateY(-2px)}}
+@keyframes pbreatheTense{from{transform:scale(1) rotate(-.4deg) translateY(0)}to{transform:scale(1.012) rotate(.4deg) translateY(-2px)}}
+@keyframes pin{from{opacity:0}to{opacity:1}}
+@keyframes pout{from{opacity:1}to{opacity:0}}
+.flicker{animation:flicker 2.8s infinite}
+@media (prefers-reduced-motion:reduce){
+  .stage.rain:after,.flicker,.stage-photo,.layer,.stage.lamp:before,.portrait{animation:none}
+  .stage-photo{transform:none}
+  .portrait.in,.portrait.out{opacity:1}
+}
+@media (max-width:480px){
+  h1{font-size:2rem}
+  .stage{height:min(52vw,220px);min-height:176px}
+  .layer{height:70%;max-width:42%}
+  .layer.small{height:52%;max-width:30%}
+  .pslot.focus{height:78%;max-width:62%}
+  .pslot.sidepos{height:50%}
+  .pslot.radiopos{width:40%;max-width:132px}
+}
+@media (min-width:800px){
+  .stage{height:300px}
+  .layer{height:78%}
+  .pslot.focus{height:58%}
+}
+</style>
+</head>
+<body>
+<div id="app" class="c" data-scene="title"></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<script src="story.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "ashmere_ep1_v1";
+  var S = null;
+  var PDIFF = "std";
+  var playMark = 0;
+  var onTitle = true;
+  var choiceLock = false;
+  var glowTimer = 0;
+  var timer = { scene: null, ends: 0, total: 0, raf: 0, holding: false, left: 0 };
+  var AC = null, master = null, MU = true;
+  try { MU = localStorage.getItem("ashmere_mute") !== "1"; } catch (e) {}
+
+  function el(tag, cls) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    return n;
+  }
+  function txt(t) { return document.createTextNode(t); }
+  function btn(label, attrs, cls) {
+    var b = el("button", cls || "");
+    b.type = "button";
+    b.textContent = label;
+    if (attrs) Object.keys(attrs).forEach(function (k) { b.setAttribute(k, attrs[k]); });
+    return b;
+  }
+
+  function load() {
+    try { var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+  }
+  function flushPlay() {
+    if (!S || !playMark) return;
+    S.play = (S.play || 0) + (Date.now() - playMark);
+    playMark = Date.now();
+  }
+  function save() {
+    if (!S) return;
+    flushPlay();
+    try {
+      var o = JSON.parse(JSON.stringify(S));
+      delete o.toast; delete o.sound;
+      localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function fmtPlay(ms) {
+    var m = Math.max(1, Math.round((ms || 0) / 60000));
+    return m === 1 ? "1 minute" : m + " minutes";
+  }
+
+  /* ---------- audio, generated here, no files ---------- */
+  function noiseBuf(sec) {
+    var n = Math.floor(AC.sampleRate * sec), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0), last = 0;
+    for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+    return b;
+  }
+  function initAudio() {
+    if (!MU) return;
+    try {
+    if (AC) { if (AC.state !== "running") { var r = AC.resume(); if (r && r.catch) r.catch(function () {}); } return; }
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) { AC = null; return; }
+    try {
+    master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination);
+    var src = AC.createBufferSource(); src.buffer = noiseBuf(3); src.loop = true;
+    var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 240;
+    var g = AC.createGain(); g.gain.value = 0.045;
+    src.connect(lp); lp.connect(g); g.connect(master); src.start();
+    var lfo = AC.createOscillator(), lg = AC.createGain();
+    lfo.frequency.value = 0.07; lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    chapel();
+    } catch (e) { AC = null; }
+  }
+  function tone(freq, when, dur, vol, type) {
+    if (!AC || !MU) return;
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(vol, when + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when + dur + 0.05);
+  }
+  function chapel() {
+    if (!AC || !MU) return;
+    var t = AC.currentTime + 0.2;
+    tone(146.83, t, 2.4, 0.03);
+    tone(220, t + 1.2, 2.8, 0.02);
+    setTimeout(chapel, 26000 + Math.random() * 8000);
+  }
+  function playSound(name) {
+    if (!AC || !MU) return;
+    var t = AC.currentTime + 0.01;
+    if (name === "bell") {
+      tone(196, t, 3.2, 0.12);
+      tone(392, t, 2.4, 0.05);
+      tone(98, t, 2.2, 0.08);
+    } else if (name === "heart") {
+      tone(58, t, 0.12, 0.08, "sine");
+    }
+  }
+  function toggleMute() {
+    MU = !MU;
+    try { localStorage.setItem("ashmere_mute", MU ? "0" : "1"); } catch (e) {}
+    if (MU) initAudio(); else if (AC) AC.suspend();
+    var b = document.getElementById("mute");
+    if (b) b.textContent = MU ? "Sound on" : "Sound off";
+  }
+
+  /* ---------- art ---------- */
+  var PACE = { maeve: 5.1, callum: 4.7, jonah: 5.4, ivy: 4.9, noah: 5.6, tess: 4.5, dana: 5.2, priya: 5.0, arthur: 5.5 };
+  var PFILES = {
+    maeve: ["neutral", "exhausted", "burned"],
+    callum: ["neutral", "afraid", "bitten"],
+    noah: ["neutral", "angry", "grieving"],
+    tess: ["neutral", "afraid", "sad"],
+    jonah: ["neutral", "afraid", "grieving"],
+    ivy: ["neutral", "afraid", "grieving"],
+    dana: ["neutral", "determined", "weary"],
+    priya: ["neutral", "peaceful"],
+    arthur: ["neutral", "weary"]
+  };
+  var SCENE_MOOD = {
+    maeve_notes: { maeve: "exhausted" },
+    cellar_done: { maeve: "exhausted" },
+    res_both: { maeve: "exhausted" },
+    res_both_bitten: { maeve: "exhausted" },
+    res_path_bitten: { maeve: "exhausted" },
+    res_froze_bitten: { maeve: "exhausted" },
+    sluice_timed: { callum: "afraid" },
+    sluice_go: { callum: "afraid" },
+    sluice_bitten: { callum: "afraid" },
+    callum_arm: { callum: "afraid" },
+    deal: { noah: "angry" },
+    climax_setup: { noah: "angry", tess: "afraid" },
+    climax: { tess: "afraid" },
+    res_path: { tess: "afraid", jonah: "grieving" },
+    res_noah_jonah: { jonah: "grieving", noah: "grieving", tess: "sad" },
+    shelter: { jonah: "afraid" },
+    shelter_go: { jonah: "afraid" },
+    sluice_sealed: { jonah: "afraid" },
+    res_froze: { jonah: "grieving" },
+    res_froze_bitten: { jonah: "grieving" },
+    bell: { ivy: "afraid" },
+    bell_go: { ivy: "afraid" },
+    ivy_comes: { ivy: "grieving" },
+    ivy_stays: { ivy: "grieving" },
+    dana_name: { dana: "determined" },
+    cliff: { dana: "determined", tess: "afraid" }
+  };
+  var TENSE = { bay_go: 1, sluice_go: 1, shelter_go: 1, bell_go: 1, climax: 1, sluice_timed: 1 };
+  var shownFace = {};
+  function portraitFile(id, mood) {
+    var moods = PFILES[id] || ["neutral"];
+    if (moods.indexOf(mood) < 0) mood = "neutral";
+    return "art/portraits/" + id + "_" + mood + ".webp";
+  }
+  function portraitSrc(id, sceneId, state) {
+    var f = (state && state.flag) || {};
+    var mood = (SCENE_MOOD[sceneId] && SCENE_MOOD[sceneId][id]) || "neutral";
+    if (id === "maeve" && f.maeveHand) mood = "burned";
+    else if (id === "callum" && f.callum === "bitten") mood = "bitten";
+    else if (id === "priya") mood = "neutral";
+    else if (id === "arthur") mood = "weary";
+    else if (id === "tess" && f.tessHurt && mood !== "afraid") mood = "sad";
+    else if (id === "jonah" && f.callum === "dead" && mood !== "afraid") mood = "grieving";
+    else if (id === "ivy" && sceneId === "ivy_comes" && f.bell === "ring") mood = "neutral";
+    else if (id === "dana" && sceneId === "dana_talk" && f.callum === "dead") mood = "weary";
+    else if (id === "dana" && sceneId === "cliff" && (f.noahAlive === false || f.jonahAlive === false || f.maeveBitten)) mood = "weary";
+    else if (id === "tess" && sceneId === "cliff" && (f.noahAlive === false || f.jonahAlive === false)) mood = "sad";
+    return portraitFile(id, mood);
+  }
+  function warmChar(id) {
+    (PFILES[id] || []).forEach(function (mood) { warm(portraitFile(id, mood)); });
+  }
+  function castFor(sc, state) {
+    if (!sc || !sc.id) return [];
+    var id = sc.id;
+    var out = [];
+    var seen = {};
+    function add(pid, role, place) {
+      if (!pid || seen[pid]) return;
+      seen[pid] = 1;
+      out.push({ id: pid, src: portraitSrc(pid, id, state), role: role, place: place || "", pace: PACE[pid] || 5, tense: !!TENSE[id] });
+    }
+    if (id === "bay") { add("priya", "focus"); return out; }
+    if (id === "bay_go") { add("priya", "side", "left"); return out; }
+    if (id === "arthur") { add("arthur", "focus"); add("maeve", "side"); return out; }
+    if (id === "dana_talk" || id === "dana_name") { add("dana", "radio"); return out; }
+    if (id === "cliff") { add("dana", "radio"); add("tess", "side"); return out; }
+    if (sc.who) add(sc.who, sc.who === "dana" ? "radio" : "focus");
+    var extras = {
+      jonah_line: ["maeve"],
+      sluice_clean: ["jonah"],
+      sluice_froze: ["jonah"],
+      jonah_after: ["maeve"],
+      crown: ["tess"],
+      deal: ["tess"],
+      cellar_done: ["tess"],
+      road: ["tess"],
+      climax_setup: ["tess"],
+      res_noah: ["tess"],
+      res_noah_jonah: ["noah", "tess"],
+      res_path: ["jonah"],
+      res_path_bitten: ["jonah"]
+    }[id] || [];
+    extras.forEach(function (pid) { add(pid, "side"); });
+    return out;
+  }
+  function mountPortraits(stage, cast) {
+    if (!cast.length) return;
+    var box = el("div", "portraits");
+    cast.forEach(function (p) {
+      var slot = el("div", "pslot " + (p.role === "radio" ? "radiopos" : p.role === "side" ? "sidepos" : "focus") + (p.place === "left" ? " left" : ""));
+      var prev = shownFace[p.id];
+      if (prev && prev !== p.src) {
+        var old = el("img", "portrait out");
+        old.alt = "";
+        old.src = prev;
+        slot.appendChild(old);
+      }
+      var im = el("img", "portrait" + (prev && prev !== p.src ? " in" : "") + (p.tense ? " tense" : ""));
+      im.alt = "";
+      im.src = p.src;
+      im.style.animationDuration = p.pace + "s";
+      slot.appendChild(im);
+      box.appendChild(slot);
+      shownFace[p.id] = p.src;
+      warm(p.src);
+    });
+    stage.appendChild(box);
+  }
+
+  function scenery(kind) {
+    var sky = { town: "#1a2433", ward: "#121a18", boiler: "#1a1612", street: "#1a2433", pharmacy: "#1a1c22", pub: "#24180f", cellar: "#14110e", church: "#141c28", crossing: "#1a1814", dawn: "#3a3428" }[kind] || "#141820";
+    var glow = kind === "dawn" ? "#e7c39a" : "#e2a15a";
+    var body = "";
+    if (kind === "town" || kind === "street" || kind === "dawn") {
+      body = '<circle cx="250" cy="48" r="16" fill="#efe6d2" opacity=".9"/>' +
+        '<path d="M0 150 L40 110 L70 150 L90 96 L130 150 L160 120 L200 150 L230 100 L280 150 L320 150 V170 H0 Z" fill="#0c0e12"/>' +
+        '<rect x="188" y="62" width="18" height="70" fill="#0c0e12"/><rect x="182" y="56" width="30" height="8" fill="#0c0e12"/>' +
+        '<circle cx="197" cy="78" r="3" fill="' + glow + '" class="flicker"/>';
+    }
+    if (kind === "ward") {
+      body = '<path d="M40 150 L110 70 H210 L280 150 Z" fill="#0c1412"/>' +
+        '<rect x="70" y="96" width="28" height="54" fill="#10221c" stroke="#3d342c"/>' +
+        '<rect x="222" y="96" width="28" height="54" fill="#10221c" stroke="#3d342c"/>' +
+        '<rect x="146" y="78" width="28" height="8" fill="' + glow + '" class="flicker"/>' +
+        '<path d="M40 150 H280" stroke="#1e2a26" stroke-width="6"/>';
+    }
+    if (kind === "boiler") {
+      body = '<rect x="70" y="78" width="120" height="70" rx="6" fill="#1a2218" stroke="#3d4a38"/>' +
+        '<rect x="86" y="92" width="36" height="22" fill="#0e1410" stroke="#e2a15a"/>' +
+        '<circle cx="160" cy="104" r="12" fill="#121814" stroke="#e2a15a"/>' +
+        '<rect x="200" y="96" width="70" height="8" fill="#3d342c"/>' +
+        '<rect x="130" y="40" width="16" height="40" fill="#2a2420"/>';
+    }
+    if (kind === "pharmacy") {
+      body = '<rect x="70" y="40" width="180" height="110" fill="#12141a" stroke="#3d342c"/>' +
+        '<rect x="90" y="58" width="18" height="40" fill="#6ee" opacity=".35"/><rect x="116" y="70" width="14" height="28" fill="#e2a15a" opacity=".4"/>' +
+        '<rect x="140" y="52" width="22" height="46" fill="#9cba8e" opacity=".35"/><rect x="172" y="66" width="16" height="32" fill="#efe4c8" opacity=".4"/>';
+    }
+    if (kind === "pub") {
+      body = '<path d="M40 150 L80 90 L200 90 L240 150 Z" fill="#140e0c"/>' +
+        '<rect x="108" y="100" width="64" height="40" fill="#e2a15a" opacity=".55"/>' +
+        '<rect x="118" y="48" width="44" height="22" rx="3" fill="#3a2a1c" stroke="#e2a15a"/>';
+    }
+    if (kind === "cellar") {
+      body = '<rect width="320" height="170" fill="#100e0c"/><rect x="40" y="40" width="50" height="70" fill="#2a2118"/><rect x="110" y="60" width="40" height="50" fill="#3a2a1c"/><rect x="180" y="30" width="70" height="90" fill="#241c16"/>';
+    }
+    if (kind === "church") {
+      body = '<path d="M150 20 h16 v24 h20 v14 h-20 v70 h-16 v-70 h-20 v-14 h20 z" fill="#0c1016"/>' +
+        '<ellipse cx="70" cy="130" rx="36" ry="16" fill="#0c1210"/><rect x="40" y="150" width="10" height="16" fill="#1a1c18"/><rect x="230" y="146" width="8" height="18" fill="#1a1c18"/>';
+    }
+    if (kind === "crossing") {
+      body = '<rect y="120" width="320" height="8" fill="#3a342c"/><rect x="20" y="70" width="70" height="40" fill="#1a120e"/><rect x="100" y="78" width="80" height="34" fill="#24180f"/><rect x="190" y="74" width="90" height="38" fill="#1a120e"/>' +
+        '<rect x="250" y="40" width="28" height="70" fill="#2a2118" stroke="#e2a15a"/>';
+    }
+    if (kind === "dawn") {
+      body += '<circle cx="70" cy="120" r="8" fill="#efe6d2"/><circle cx="110" cy="120" r="8" fill="#efe6d2"/><rect x="48" y="90" width="90" height="36" rx="4" fill="#d9d3c6"/>';
+    }
+    return { sky: sky, rain: (kind === "street" || kind === "town" || kind === "church" || kind === "crossing"), svg: '<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + body + "</svg>" };
+  }
+  /* A scene may set image (a background file) and layers (figures).
+     image is a path such as "art/bay.jpg". layers is a list of
+     { src, motion } where motion is sway, breathe, or drift.
+     If the file is missing, the drawn scene stays. */
+  var warmed = {};
+  function warm(url) {
+    if (!url || warmed[url]) return;
+    warmed[url] = true;
+    var img = new Image();
+    img.src = url;
+  }
+  function preloadId(id) {
+    var sc = ASH.scenes[id];
+    if (!sc) return;
+    if (sc.image) warm(sc.image);
+    (sc.layers || []).forEach(function (layer) { if (layer && layer.src) warm(layer.src); });
+    castFor(sc, S).forEach(function (p) { warm(p.src); });
+    var more = {
+      route_after_gen: ["maeve_notes", "gen_done"],
+      route_ivy: ["ivy_comes", "ivy_stays"],
+      route_box: ["callum_shuts", "signal"],
+      route_end: ["res_both", "res_both_bitten", "res_noah", "res_noah_jonah", "res_path", "res_path_bitten", "res_froze", "res_froze_bitten"]
+    }[id];
+    if (!more) return;
+    more.forEach(function (nextId) {
+      var n = ASH.scenes[nextId];
+      if (!n) return;
+      if (n.image) warm(n.image);
+      (n.layers || []).forEach(function (layer) { if (layer && layer.src) warm(layer.src); });
+      castFor(n, S).forEach(function (p) { warm(p.src); });
+    });
+  }
+  function preloadAhead(sc) {
+    if (!sc) return;
+    var list = [];
+    try { list = typeof sc.choices === "function" && S ? sc.choices(S) : (sc.choices || []); } catch (e) { list = []; }
+    if (!list || !list.forEach) list = [];
+    list.forEach(function (c) { if (c && typeof c.next === "string") preloadId(c.next); });
+    var after = { generator: ["gen_done", "maeve_notes"], pharmacy: ["arthur"], cellar: ["cellar_done"], radio: ["dana_talk"], nave: ["vestry"], signal: ["climax_setup"] }[sc.id];
+    if (after) after.forEach(preloadId);
+    if (sc.id === "dana_talk") { preloadId("dana_name"); preloadId("ch_church"); }
+  }
+  function mountStage(parent, sc) {
+    var kind = (sc && sc.bg) || "town";
+    var drawn = scenery(kind);
+    var stage = el("div", "stage " + kind + (drawn.rain ? " rain" : "") + (sc && sc.lamp ? " lamp" : ""));
+    stage.style.background = drawn.sky;
+    var fall = el("div", "stage-fall");
+    fall.innerHTML = drawn.svg;
+    stage.appendChild(fall);
+    var src = sc && sc.image;
+    if (src) {
+      var photo = el("div", "stage-photo");
+      photo.style.backgroundImage = "url(\"" + String(src).replace(/"/g, "") + "\")";
+      var show = function () { photo.classList.add("on"); fall.style.visibility = "hidden"; };
+      var probe = new Image();
+      probe.onload = show;
+      probe.src = src;
+      if (probe.complete && probe.naturalWidth) show();
+      stage.appendChild(photo);
+      warm(src);
+    }
+    var layers = (sc && sc.layers) || [];
+    if (layers.length) {
+      var box = el("div", "stage-layers");
+      layers.forEach(function (layer) {
+        if (!layer || !layer.src) return;
+        var motion = layer.motion === "breathe" || layer.motion === "drift" ? layer.motion : "sway";
+        var place = layer.place === "left" || layer.place === "right" ? layer.place : "centre";
+        var im = el("img", "layer " + motion + " " + place + (layer.scale === "small" ? " small" : ""));
+        im.alt = "";
+        im.src = layer.src;
+        if (layer.delay) im.style.animationDelay = layer.delay + "s";
+        box.appendChild(im);
+        warm(layer.src);
+      });
+      stage.appendChild(box);
+    }
+    stage.appendChild(el("div", "stage-scrim"));
+    if (S && sc && sc.id) mountPortraits(stage, castFor(sc, S));
+    parent.appendChild(stage);
+    if (sc && sc.id) preloadAhead(sc);
+  }
+
+  function showToast(text) {
+    var t = document.getElementById("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove("show"); }, 2800);
+  }
+  function changed() {
+    var toast = S.toast || "";
+    var sound = S.sound || "";
+    S.toast = ""; S.sound = "";
+    if (sound) playSound(sound);
+    save();
+    render();
+    if (toast) showToast(toast);
+  }
+
+  function stopTimer() {
+    if (timer.raf) cancelAnimationFrame(timer.raf);
+    if (timer.backup) clearTimeout(timer.backup);
+    timer.raf = 0; timer.backup = 0; timer.scene = null; timer.holding = false;
+  }
+  function armBackup(id, ms) {
+    timer.backup = setTimeout(function () {
+      if (timer.scene === id && S && S.scene === id && !timer.holding) {
+        timer.scene = null;
+        onChoice("silence");
+      }
+    }, ms);
+  }
+  function armTimer(id, seconds) {
+    if (timer.scene === id && !timer.holding) return;
+    stopTimer();
+    timer.scene = id;
+    timer.total = seconds * 1000;
+    timer.ends = performance.now() + timer.total;
+    armBackup(id, timer.total + 40);
+    tick();
+  }
+  function tick() {
+    if (!timer.scene || !S || S.scene !== timer.scene || timer.holding) return;
+    var bar = document.getElementById("timebar");
+    var left = timer.ends - performance.now();
+    var p = Math.max(0, left / timer.total);
+    if (bar) bar.style.transform = "scaleX(" + p + ")";
+    if (left <= 0) { timer.scene = null; onChoice("silence"); return; }
+    if (p < 0.35 && AC && MU && Math.random() < 0.08) playSound("heart");
+    timer.raf = requestAnimationFrame(tick);
+  }
+  function pauseTimer() {
+    if (!timer.scene || timer.holding) return;
+    timer.left = Math.max(0, timer.ends - performance.now());
+    timer.holding = true;
+    if (timer.raf) cancelAnimationFrame(timer.raf);
+    if (timer.backup) clearTimeout(timer.backup);
+  }
+  function resumeTimer() {
+    if (!timer.holding || !timer.scene) return;
+    var id = timer.scene;
+    timer.holding = false;
+    timer.ends = performance.now() + timer.left;
+    armBackup(id, timer.left + 40);
+    tick();
+  }
+
+  function onChoice(id) {
+    if (choiceLock || !S || onTitle) return;
+    choiceLock = true;
+    stopTimer();
+    clearTimeout(glowTimer);
+    try { ASH.choose(S, id); }
+    catch (e) {
+      choiceLock = false;
+      var app = document.getElementById("app");
+      var p = el("p", "msg"); p.textContent = e.message; app.appendChild(p);
+      return;
+    }
+    changed();
+    choiceLock = false;
+  }
+
+  function bar(place, clock) {
+    var b = el("div", "bar");
+    var g = el("div", "grow");
+    g.appendChild(el("div")).textContent = place || "Ashmere";
+    var sm = el("small"); sm.textContent = (clock || "") + (S ? "  ·  " + (S.diff === "hard" ? "Very Hard" : "Standard") : "");
+    g.appendChild(sm);
+    b.appendChild(g);
+    if (S && !onTitle) {
+      var people = btn("People", { "data-act": "people" });
+      people.addEventListener("click", openPeople);
+      b.appendChild(people);
+    }
+    var mute = btn(MU ? "Sound on" : "Sound off", { id: "mute", "data-act": "mute" });
+    mute.addEventListener("click", function () { initAudio(); toggleMute(); });
+    b.appendChild(mute);
+    return b;
+  }
+
+  function prose(lines) {
+    var wrap = el("div", "prose");
+    (lines || []).forEach(function (line) {
+      var p = el("p"); p.textContent = line; wrap.appendChild(p);
+    });
+    return wrap;
+  }
+  function whoBlock(sc) {
+    if (!sc.who && !sc.say) return null;
+    if (sc.id === "bay" || sc.id === "bay_go") {
+      var priya = el("div", "who");
+      var name = el("b"); name.textContent = "Priya";
+      priya.appendChild(name);
+      return priya;
+    }
+    if (!sc.who && sc.id !== "arthur") return null;
+    var w = el("div", "who");
+    var b = el("b"); b.textContent = sc.say || (ASH.NAMES[sc.who] || "");
+    w.appendChild(b);
+    return w;
+  }
+  function choiceList(list) {
+    var box = el("div", "choices");
+    var timed = list.some(function (c) { return c.silence; });
+    if (timed) {
+      var timerBox = el("div", "timer");
+      var barEl = el("div"); barEl.id = "timebar";
+      timerBox.appendChild(barEl);
+      box.appendChild(timerBox);
+      var note = el("p", "timenote");
+      note.textContent = "Ten seconds. If you wait, the quiet line happens.";
+      box.appendChild(note);
+    }
+    list.forEach(function (c) {
+      var b = btn(c.label, { "data-choice": c.id }, c.silence ? "quiet" : "");
+      b.addEventListener("click", function () { initAudio(); onChoice(c.id); });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  function openPeople() {
+    if (!S) return;
+    pauseTimer();
+    var m = document.getElementById("modal");
+    m.hidden = false;
+    m.innerHTML = "";
+    var panel = el("div", "panel");
+    var h = el("h2"); h.textContent = "People";
+    panel.appendChild(h);
+    var note = el("p", "dim");
+    note.textContent = "What they think of you, from this night only. Opening this pauses a countdown.";
+    panel.appendChild(note);
+    ASH.people(S).forEach(function (p) {
+      var d = el("div", "people");
+      var head = el("img", "headshot");
+      head.alt = "";
+      head.src = portraitSrc(p.id, null, S);
+      d.appendChild(head);
+      var t = el("div");
+      var b = el("b"); b.textContent = p.name; t.appendChild(b);
+      var r = el("div", "dim"); r.textContent = p.role + " · " + p.status; t.appendChild(r);
+      var w = el("div"); w.textContent = p.word; t.appendChild(w);
+      p.memories.forEach(function (mem) {
+        var q = el("div", "dim"); q.textContent = "Remembers: " + mem; t.appendChild(q);
+      });
+      d.appendChild(t);
+      panel.appendChild(d);
+    });
+    var close = btn("Close", { "data-act": "close-people" }, "primary");
+    close.addEventListener("click", function () { m.hidden = true; m.innerHTML = ""; resumeTimer(); });
+    panel.appendChild(close);
+    m.appendChild(panel);
+  }
+
+  /* ---------- puzzles ---------- */
+  function mountGenerator(host) {
+    if (!S.pz.generator) S.pz.generator = ASH.genInit(S.diff);
+    var pz = S.pz.generator;
+    var hard = S.diff === "hard";
+    var doc = el("div", "doc");
+    var b = el("b"); b.textContent = "Works plate"; doc.appendChild(b);
+    doc.appendChild(txt(ASH.copy.plate));
+    host.appendChild(doc);
+    var margin = el("div", "slate");
+    margin.textContent = hard ? ASH.copy.marginHard : ASH.copy.marginStd;
+    host.appendChild(margin);
+    var logBtn = btn(pz.log ? "The log is open" : "Open the boiler log", { "data-act": "log" });
+    logBtn.addEventListener("click", function () { actGen("log"); });
+    host.appendChild(logBtn);
+    if (pz.log) {
+      var page = el("div", "doc");
+      page.textContent = hard ? ASH.copy.logHard : ASH.copy.logStd;
+      host.appendChild(page);
+    }
+    if (hard) {
+      var row = el("div", "row");
+      ["fuel-along", "fuel-across"].forEach(function (id) {
+        var label = id === "fuel-along" ? "Handle along the pipe" : "Handle across the pipe";
+        var b2 = btn(label, { "data-act": id }, pz.fuel === (id === "fuel-along" ? "along" : "across") ? "primary" : "");
+        b2.addEventListener("click", function () { actGen(id); });
+        row.appendChild(b2);
+      });
+      host.appendChild(row);
+      var glassWrap = el("div", "who");
+      var glass = el("div", "glass");
+      var fill = el("i");
+      var level = pz.flooded ? 100 : pz.bled === 0 ? 0 : pz.bled === 1 ? 28 : 55;
+      fill.style.height = level + "%";
+      glass.appendChild(fill);
+      glassWrap.appendChild(glass);
+      var cap = el("div");
+      cap.textContent = pz.flooded ? "Flooded" : ["Empty", "Beads", "A thread", "A thread"][pz.bled] || "";
+      glassWrap.appendChild(cap);
+      host.appendChild(glassWrap);
+      host.appendChild(actButton("Bleed the line", "bleed"));
+    } else {
+      host.appendChild(actButton("Fuel cock: " + (pz.fuel === "open" ? "open" : "shut"), "fuel"));
+    }
+    host.appendChild(actButton("Choke: " + pz.choke, "choke"));
+    host.appendChild(actButton(pz.glow ? "Glow plug: warm" : "Hold the glow", "glow", pz.glow ? "primary" : ""));
+    host.appendChild(actButton("Starter", "start", "primary"));
+    host.appendChild(actButton("Prime the radiator", "prime"));
+    if (pz.flooded || pz.fails) host.appendChild(actButton("Drain the cylinder", "drain"));
+    var msg = el("p", pz.win ? "msg good" : "msg");
+    msg.textContent = pz.msg || "";
+    host.appendChild(msg);
+    if (hard) {
+      var fails = el("p", "dim");
+      fails.textContent = "Failed starts: " + pz.fails + (pz.burned ? ". Maeve is holding the glow. Her hand is burned." : ".");
+      host.appendChild(fails);
+    }
+    if (pz.win) host.appendChild(doneButton("The lights hold", "gen-done", finishGen));
+  }
+  function actButton(label, act, cls) {
+    var b = btn(label, { "data-act": act }, cls || "");
+    b.addEventListener("click", function () { actGen(act); });
+    return b;
+  }
+  function actGen(act) {
+    S.pz.generator = ASH.genAct(S.diff, S.pz.generator, act);
+    if (act === "glow" && S.pz.generator.glow && !S.pz.generator.burned) {
+      clearTimeout(glowTimer);
+      glowTimer = setTimeout(function () {
+        if (S && S.pz.generator && S.scene === "generator") {
+          S.pz.generator.glow = false;
+          if (!S.pz.generator.win) S.pz.generator.msg = "The glow cools.";
+          save(); render();
+        }
+      }, 8000);
+    }
+    if (act === "drain") clearTimeout(glowTimer);
+    save(); render();
+  }
+  function finishGen() {
+    var pz = S.pz.generator || {};
+    S.flag.maeveHand = !!pz.burned;
+    S.solved.generator = true;
+    S.scene = "route_after_gen";
+    ASH.resolveRoute(S);
+    changed();
+  }
+
+  function mountPharmacy(host) {
+    if (!S.pz.pharmacy) S.pz.pharmacy = { entry: "", fails: 0, hint: 0, open: {}, win: false, msg: "" };
+    var pz = S.pz.pharmacy;
+    var hard = S.diff === "hard";
+    var pack = hard ? ASH.pharmacy.hard : ASH.pharmacy.std;
+    ASH.pharmacyExamines(S.diff).forEach(function (ex) {
+      var b = btn(pz.open[ex.id] ? ex.title : "Look: " + ex.title, { "data-look": ex.id });
+      b.addEventListener("click", function () { pz.open[ex.id] = !pz.open[ex.id]; save(); render(); });
+      host.appendChild(b);
+      if (pz.open[ex.id]) { var d = el("div", "doc"); d.textContent = ex.text; host.appendChild(d); }
+    });
+    var shown = el("p");
+    shown.setAttribute("data-code", pz.entry || "");
+    shown.textContent = "Code: " + (pz.entry || "").padEnd(4, "·");
+    host.appendChild(shown);
+    var keys = el("div", "nave");
+    keys.style.gridTemplateColumns = "repeat(3, 1fr)";
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) {
+      var b = btn(String(n), { "data-digit": String(n) });
+      b.style.textAlign = "center";
+      b.addEventListener("click", function () { pushDigit(String(n)); });
+      keys.appendChild(b);
+    });
+    host.appendChild(keys);
+    var row = el("div", "row");
+    var clr = btn("Clear", { "data-act": "code-clear" });
+    clr.addEventListener("click", function () { pz.entry = ""; save(); render(); });
+    var zero = btn("0", { "data-digit": "0" });
+    zero.addEventListener("click", function () { pushDigit("0"); });
+    var go = btn("Enter", { "data-act": "code-enter" }, "primary");
+    go.addEventListener("click", submitCode);
+    row.appendChild(clr); row.appendChild(zero); row.appendChild(go);
+    host.appendChild(row);
+    var hint = btn("Hint", { "data-act": "hint" });
+    hint.addEventListener("click", function () {
+      var hints = pack.hints.slice();
+      if (hard && pz.fails >= 4 && pack.hintLate) hints.push(pack.hintLate);
+      pz.hint = Math.min(hints.length, (pz.hint || 0) + 1);
+      pz.msg = hints[pz.hint - 1] || hints[hints.length - 1];
+      save(); render();
+    });
+    host.appendChild(hint);
+    var msg = el("p", pz.win ? "msg good" : "msg");
+    msg.textContent = pz.msg || "";
+    host.appendChild(msg);
+    if (pz.win) host.appendChild(doneButton("Into the shop", "pharm-done", function () {
+      S.solved.pharmacy = true; S.scene = "arthur"; ASH.resolveRoute(S); changed();
+    }));
+  }
+  function pushDigit(d) {
+    var pz = S.pz.pharmacy;
+    if (pz.win) return;
+    pz.entry = ((pz.entry || "") + d).slice(0, 4);
+    save(); render();
+  }
+  function submitCode() {
+    var pz = S.pz.pharmacy;
+    if (pz.win) return;
+    var want = S.diff === "hard" ? ASH.pharmacy.hard.code : ASH.pharmacy.std.code;
+    if ((pz.entry || "") === want) {
+      pz.win = true;
+      pz.msg = "The lock gives. The shop is still.";
+    } else {
+      pz.fails += 1;
+      pz.msg = (pz.entry === "1234") ? "That is the sticker. Arthur crossed it out." : "The lock clicks and stays shut.";
+      pz.entry = "";
+      if (S.diff === "hard" && pz.fails >= 4 && !S.flag.jonahScratch) {
+        S.flag.jonahScratch = true;
+        ASH.memory(S, "jonah", "You forced the chemist door until the alarm took the skin off his arm.");
+        S.toast = "Jonah will remember that.";
+        pz.msg += " The alarm chirps. Jonah forces the shutter and it opens the skin of his arm. The keypad is still shut.";
+      } else if (S.diff === "hard" && pz.fails >= 4) {
+        pz.msg += " " + ASH.pharmacy.hard.hintLate;
+      }
+    }
+    save(); render();
+    if (S.toast) { var t = S.toast; S.toast = ""; showToast(t); }
+  }
+
+  function mountPack(host) {
+    if (!S.pz.cellar) S.pz.cellar = { counts: {}, saw: {}, msg: "" };
+    var pz = S.pz.cellar;
+    var cap = ASH.packCap(S.diff);
+    var slate = el("div", "slate");
+    slate.textContent = S.diff === "hard"
+      ? "The bag holds " + cap + " units. Nothing down here is labelled for you. Examine what you do not trust. On this difficulty you pack once."
+      : "The bag holds " + cap + " units. Tess needs the glucose before dawn. Take water. Take a torch or the battery. A clean bandage matters. Leave any tin whose lid bows.";
+    host.appendChild(slate);
+    var cost = ASH.packCost(pz.counts);
+    var total = el("p"); total.textContent = "In the bag: " + cost + " / " + cap; host.appendChild(total);
+    ASH.ITEMS.forEach(function (item) {
+      var box = el("div", "item");
+      var n = pz.counts[item.id] || 0;
+      var title = el("b");
+      var name = item.name;
+      if (item.id === "swollen" && (S.diff !== "hard" || pz.saw[item.id])) name = "Beans, lid bowed";
+      title.textContent = name + " · " + item.cost + (item.cost === 1 ? " unit" : " units") + " · " + n + " / " + item.max;
+      box.appendChild(title);
+      var blurb = el("div", "dim");
+      var btxt = item.blurb;
+      if (item.id === "swollen" && S.diff !== "hard") btxt = item.blurbStd;
+      if (item.id === "swollen" && S.diff === "hard" && pz.saw[item.id]) btxt = item.examine;
+      blurb.textContent = btxt;
+      box.appendChild(blurb);
+      var step = el("div", "step");
+      var minus = btn("-", { "data-minus": item.id });
+      minus.addEventListener("click", function () { setCount(item, -1); });
+      var plus = btn("+", { "data-plus": item.id });
+      plus.addEventListener("click", function () { setCount(item, 1); });
+      var look = btn("Examine", { "data-look": item.id });
+      look.addEventListener("click", function () { pz.saw[item.id] = true; pz.msg = item.examine; save(); render(); });
+      step.appendChild(minus); step.appendChild(plus); step.appendChild(look);
+      box.appendChild(step);
+      if (pz.saw[item.id] && item.id !== "swollen") {
+        var ex = el("div"); ex.textContent = item.examine; box.appendChild(ex);
+      }
+      host.appendChild(box);
+    });
+    var go = btn("Shut the bag", { "data-act": "pack" }, "primary");
+    go.addEventListener("click", function () {
+      var res = ASH.applyPack(S, pz.counts);
+      if (res.stay) { pz.msg = res.msg; save(); render(); return; }
+      changed();
+    });
+    host.appendChild(go);
+    if (pz.msg) { var m = el("p", "msg"); m.textContent = pz.msg; host.appendChild(m); }
+  }
+  function setCount(item, d) {
+    var pz = S.pz.cellar;
+    var n = (pz.counts[item.id] || 0) + d;
+    if (n < 0) n = 0;
+    if (n > item.max) n = item.max;
+    pz.counts[item.id] = n;
+    save(); render();
+  }
+
+  function mountNave(host) {
+    if (!S.pz.nave) S.pz.nave = ASH.naveInit(S.diff);
+    var pz = S.pz.nave;
+    var hard = S.diff === "hard";
+    var grid = hard ? ASH.NAVE_HARD.grid : ASH.NAVE_STD.grid;
+    var light = !!S.flag.hasLight;
+    var compass = el("p", "dim");
+    compass.textContent = "Altar is north, up the screen. The font is east, to the right. The tower is west. The porch, where you began, is south.";
+    host.appendChild(compass);
+    if (hard) {
+      var plaque = btn(pz.plaque ? "The plaque" : "Read the porch plaque", { "data-act": "plaque" });
+      plaque.addEventListener("click", function () { pz.plaque = !pz.plaque; save(); render(); });
+      host.appendChild(plaque);
+      if (pz.plaque) {
+        var doc = el("div", "doc");
+        doc.textContent = light ? ASH.plaqueText : "You cannot read the stone. There is not enough light.";
+        host.appendChild(doc);
+      }
+    }
+    var board = el("div", "nave");
+    board.style.gridTemplateColumns = "repeat(" + grid[0].length + ", 1fr)";
+    var ic = hard ? ASH.naveCol(pz.steps) : ASH.NAVE_STD.foe[0];
+    var iy = hard ? ASH.NAVE_HARD.patrolRow : ASH.NAVE_STD.foe[1];
+    for (var y = 0; y < grid.length; y++) {
+      for (var x = 0; x < grid[y].length; x++) {
+        var ch = grid[y][x];
+        var dist = Math.abs(x - pz.x) + Math.abs(y - pz.y);
+        var fog = !light && dist > 1;
+        var cls = "cell";
+        var label = "";
+        if (fog) { cls += " fog"; label = ""; }
+        else if (x === pz.x && y === pz.y) { cls += " you"; label = "You"; }
+        else if (ch === "G") { cls += " goal"; label = "Door"; }
+        else if (ch === "#" || ch === "I") { cls += " block"; label = "Pew"; }
+        else if (!hard && (ch === "R" || ASH.stdUnsafe(x, y))) { cls += " bad"; label = "Reach"; }
+        else if (hard && x === ic && y === iy) { cls += " foe"; label = "It"; }
+        else label = "";
+        if (hard && !fog && !(x === pz.x && y === pz.y) && x === ic && y === iy) { cls += " foe"; label = "It"; }
+        var b = btn(label, { "data-cell": x + "," + y }, cls);
+        (function (cx, cy, isFog) {
+          b.addEventListener("click", function () {
+            if (isFog) return;
+            var dx = cx - pz.x, dy = cy - pz.y;
+            var dir = null;
+            if (dx === 0 && dy === 0 && hard) dir = ".";
+            else if (Math.abs(dx) + Math.abs(dy) !== 1) { pz.msg = "You can only step to a neighbouring tile."; S.pz.nave = pz; save(); render(); return; }
+            else if (dx === 1) dir = "E";
+            else if (dx === -1) dir = "W";
+            else if (dy === -1) dir = "N";
+            else if (dy === 1) dir = "S";
+            if (dir) stepNave(dir);
+          });
+        })(x, y, fog);
+        board.appendChild(b);
+      }
+    }
+    host.appendChild(board);
+    var dirs = el("div", "row");
+    [["N", "Towards the altar"], ["S", "Towards the porch"], ["W", "Towards the tower"], ["E", "Towards the font"]].forEach(function (d) {
+      var b = btn(d[1], { "data-dir": d[0] });
+      b.addEventListener("click", function () { stepNave(d[0]); });
+      dirs.appendChild(b);
+    });
+    if (hard) {
+      var w = btn("Hold still", { "data-dir": "." });
+      w.addEventListener("click", function () { stepNave("."); });
+      dirs.appendChild(w);
+    }
+    host.appendChild(dirs);
+    if (pz.loud) host.appendChild(doneButton("Take the ringers' gallery", "gallery", function () {
+      S.pz.nave = ASH.naveGallery(S.pz.nave);
+      finishNave();
+    }));
+    var msg = el("p", pz.solved ? "msg good" : "msg");
+    msg.textContent = pz.msg || "";
+    host.appendChild(msg);
+    if (pz.solved) host.appendChild(doneButton("Into the vestry", "nave-done", finishNave));
+  }
+  function stepNave(dir) {
+    S.pz.nave = ASH.naveMove(S.diff, S.pz.nave, dir);
+    save(); render();
+  }
+  function finishNave() {
+    S.flag.naveLoud = !!(S.pz.nave && S.pz.nave.loud);
+    S.solved.nave = true;
+    S.scene = "vestry";
+    ASH.resolveRoute(S);
+    changed();
+  }
+
+  function mountRadio(host) {
+    if (!S.pz.radio) S.pz.radio = ASH.radioInit();
+    var pz = S.pz.radio;
+    var hard = S.diff === "hard";
+    var card = el("div", "doc");
+    var bh = el("b"); bh.textContent = "Spare card"; card.appendChild(bh);
+    card.appendChild(txt(hard
+      ? "The saint, not the river. The number is torn off."
+      : "Channel 4. The saint, not the river."));
+    host.appendChild(card);
+    var poster = el("div", "slate");
+    poster.textContent = "St Olave's Summer Fete. Cake stall under the saint. The angling club hired four stalls: Severn, Trent, Avon, Ouse.";
+    host.appendChild(poster);
+    ASH.PRESETS.forEach(function (p) {
+      var label = hard ? p.name : (p.n + " · " + p.name);
+      var b = btn(label, { "data-preset": p.id }, pz.win && p.id === "olave" ? "primary" : "");
+      b.addEventListener("click", function () {
+        S.pz.radio = ASH.radioPick(S.diff, S.pz.radio, p.id);
+        save(); render();
+      });
+      host.appendChild(b);
+    });
+    var msg = el("p", pz.win ? "msg good" : "msg");
+    msg.textContent = pz.msg || "";
+    host.appendChild(msg);
+    if (pz.win) host.appendChild(doneButton("Answer Dana", "radio-done", function () {
+      S.flag.radioNoise = !!S.pz.radio.noise;
+      S.solved.radio = true;
+      S.scene = "dana_talk";
+      ASH.resolveRoute(S);
+      changed();
+    }));
+  }
+
+  function mountSignal(host) {
+    if (!S.pz.signal) S.pz.signal = ASH.signalInit(S.diff);
+    var pz = S.pz.signal;
+    var rules = el("div", "doc");
+    ASH.signalRules(S.diff).forEach(function (r) {
+      var p = el("p"); p.textContent = r; rules.appendChild(p);
+    });
+    host.appendChild(rules);
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      var state = pz[String(n)] === "reversed" ? "Reversed" : "Normal";
+      var locked = pz.lock && pz.lock[String(n)];
+      var b = btn(ASH.signalNames[n] + " · " + (locked ? "Pinned reversed" : state), { "data-lever": String(n) }, pz[String(n)] === "reversed" ? "lever on" : "lever");
+      b.addEventListener("click", function () {
+        if (pz.win) return;
+        S.pz.signal = ASH.signalPull(S.diff, S.pz.signal, String(n));
+        save(); render();
+      });
+      host.appendChild(b);
+    });
+    var msg = el("p", pz.win ? "msg good" : "msg");
+    msg.textContent = pz.msg || "";
+    host.appendChild(msg);
+    if (pz.horns) {
+      var h = el("p", "dim");
+      h.textContent = "The road horn has sounded " + pz.horns + (pz.horns === 1 ? " time." : " times.");
+      host.appendChild(h);
+    }
+    if (pz.win) host.appendChild(doneButton("The winch is free", "signal-done", function () {
+      if (S.pz.signal && S.pz.signal.horns >= 3) S.flag.earlyHorde = true;
+      S.solved.signal = true;
+      S.scene = "climax_setup";
+      ASH.resolveRoute(S);
+      changed();
+    }));
+  }
+  function doneButton(label, act, fn) {
+    var b = btn(label, { "data-act": act }, "primary");
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  function mountPuzzle(host, kind) {
+    if (kind === "generator") mountGenerator(host);
+    else if (kind === "pharmacy") mountPharmacy(host);
+    else if (kind === "cellar") mountPack(host);
+    else if (kind === "nave") mountNave(host);
+    else if (kind === "radio") mountRadio(host);
+    else if (kind === "signal") mountSignal(host);
+  }
+
+  function renderSummary(app) {
+    flushPlay();
+    save();
+    app.appendChild(bar("Dawn", "Friday"));
+    mountStage(app, ASH.scenes.summary);
+    var k = el("p", "kicker"); k.textContent = "Episode One"; app.appendChild(k);
+    var h = el("h1"); h.textContent = "The Stuck Bell"; app.appendChild(h);
+    var sub = el("p", "dim");
+    sub.textContent = (S.diff === "hard" ? "Very Hard" : "Standard") + " · Thursday night into Friday dawn · Time played: " + fmtPlay(S.play);
+    app.appendChild(sub);
+    var h2 = el("h2"); h2.textContent = "What you did"; app.appendChild(h2);
+    (S.major || []).forEach(function (m) {
+      var c = el("div", "card"); c.textContent = m.text; app.appendChild(c);
+    });
+    var h3 = el("h2"); h3.textContent = "Who is left"; app.appendChild(h3);
+    ASH.summaryPeople(S).forEach(function (line) {
+      var c = el("div", "card"); c.textContent = line; app.appendChild(c);
+    });
+    var end = el("p");
+    end.textContent = "A coach is on the lane with its door open. Next time: The Coach.";
+    app.appendChild(end);
+    var note = el("p", "dim");
+    note.textContent = "Kept in this browser. There is no server behind this page, so these are only your choices.";
+    app.appendChild(note);
+    var credit = el("p", "dim");
+    credit.textContent = "Illustrations: AI-generated original artwork created for Ashmere.";
+    app.appendChild(credit);
+    var again = btn("Play the night again", { "data-act": "again" }, "primary");
+    again.addEventListener("click", function () { confirmBegin(); });
+    app.appendChild(again);
+    var home = el("p");
+    var a = el("a"); a.href = "../"; a.textContent = "All games";
+    home.appendChild(a); app.appendChild(home);
+  }
+
+  function render() {
+    onTitle = false;
+    stopTimer();
+    var app = document.getElementById("app");
+    var sc = ASH.scenes[S.scene];
+    app.innerHTML = "";
+    app.dataset.scene = S.scene;
+    app.dataset.diff = S.diff;
+    if (!sc) {
+      app.appendChild(txt("The night lost its place."));
+      return;
+    }
+    if (sc.kind === "summary") { renderSummary(app); return; }
+    app.appendChild(bar(sc.place, sc.clock));
+    mountStage(app, sc);
+    if (sc.kind === "chapter") {
+      var k = el("p", "kicker"); k.textContent = sc.kicker; app.appendChild(k);
+      var h = el("h1"); h.textContent = sc.title; app.appendChild(h);
+    }
+    var wb = whoBlock(sc);
+    if (wb) app.appendChild(wb);
+    app.appendChild(prose(ASH.getBody(S)));
+    if (sc.puzzle && !S.solved[sc.puzzle]) {
+      var host = el("div");
+      host.id = "puzzle";
+      app.appendChild(host);
+      mountPuzzle(host, sc.puzzle);
+    }
+    var choices = ASH.getChoices(S);
+    if (choices.length) app.appendChild(choiceList(choices));
+    if (sc.time && choices.some(function (c) { return c.silence; })) {
+      var secs = typeof sc.time === "function" ? sc.time(S) : sc.time;
+      armTimer(sc.id, secs);
+    }
+    var story = app.querySelector(".prose");
+    if (story) { story.tabIndex = -1; }
+  }
+
+  function renderTitle() {
+    onTitle = true;
+    stopTimer();
+    var app = document.getElementById("app");
+    app.innerHTML = "";
+    app.dataset.scene = "title";
+    app.appendChild(bar("Ashmere", ""));
+    mountStage(app, { bg: "town", image: "art/town.jpg" });
+    warm("art/hospital_exterior.jpg");
+    var bell = el("div", "center");
+    bell.innerHTML = '<svg viewBox="0 0 80 70" width="90" height="78" aria-hidden="true"><path d="M40 6 v10" stroke="#e2a15a" stroke-width="3"/><path d="M22 28 Q40 8 58 28 V48 Q40 62 22 48 Z" fill="#2a2118" stroke="#e2a15a"/><circle cx="48" cy="50" r="4" fill="#e2a15a"/></svg>';
+    app.appendChild(bell);
+    var k = el("p", "kicker center"); k.textContent = "Episode One"; app.appendChild(k);
+    var h = el("h1", "center"); h.textContent = "Ashmere"; app.appendChild(h);
+    var h2 = el("h2", "center"); h2.textContent = "The Stuck Bell"; app.appendChild(h2);
+    app.appendChild(prose([
+      "A cottage hospital at the edge of a Lincolnshire town. Thursday night. The news is still calling it a violent fever. The emergency bell has stuck, and bay two has sat up.",
+      "People can die. What you say changes who will still be with you at dawn. About half an hour to three quarters of an hour. The night is kept in this browser."
+    ]));
+    var label = el("p", "kicker"); label.textContent = "Difficulty"; app.appendChild(label);
+    var row = el("div", "row");
+    var std = btn("Standard. The notes are readable. The dead in the church keep still.", { "data-diff": "std" }, PDIFF === "std" ? "primary" : "");
+    var hard = btn("Very Hard. Fewer words on the labels, tighter bags, a walker that moves.", { "data-diff": "hard" }, PDIFF === "hard" ? "primary" : "");
+    std.addEventListener("click", function () { PDIFF = "std"; renderTitle(); });
+    hard.addEventListener("click", function () { PDIFF = "hard"; renderTitle(); });
+    row.appendChild(std); row.appendChild(hard);
+    app.appendChild(row);
+    var begin = btn("Begin the night", { "data-act": "begin" }, "primary");
+    begin.addEventListener("click", function () { initAudio(); confirmBegin(); });
+    app.appendChild(begin);
+    var sv = load();
+    if (sv && sv.scene && sv.scene !== "title") {
+      var cont = btn("Continue (" + (sv.diff === "hard" ? "Very Hard" : "Standard") + ")", { "data-act": "continue" });
+      cont.addEventListener("click", function () {
+        initAudio();
+        Object.keys(PFILES).forEach(warmChar);
+        S = sv;
+        playMark = Date.now();
+        onTitle = false;
+        render();
+      });
+      app.appendChild(cont);
+    }
+    var home = el("p");
+    var a = el("a"); a.href = "../"; a.textContent = "All games";
+    home.appendChild(a); app.appendChild(home);
+  }
+
+  function confirmBegin() {
+    var sv = load();
+    if (sv && sv.scene && sv.scene !== "title") {
+      pauseTimer();
+      var m = document.getElementById("modal");
+      m.hidden = false; m.innerHTML = "";
+      var panel = el("div", "panel");
+      var h = el("h2"); h.textContent = "Start again?"; panel.appendChild(h);
+      var p = el("p");
+      p.textContent = "This clears the night saved in this browser. The new night is " + (PDIFF === "hard" ? "Very Hard" : "Standard") + ".";
+      panel.appendChild(p);
+      var go = btn("Start again", { "data-act": "confirm-begin" }, "primary");
+      go.addEventListener("click", function () { m.hidden = true; m.innerHTML = ""; startGame(); });
+      var no = btn("Cancel", { "data-act": "cancel-begin" });
+      no.addEventListener("click", function () { m.hidden = true; m.innerHTML = ""; if (!onTitle) resumeTimer(); });
+      panel.appendChild(go); panel.appendChild(no);
+      m.appendChild(panel);
+      return;
+    }
+    startGame();
+  }
+  function startGame() {
+    Object.keys(PFILES).forEach(warmChar);
+    S = ASH.fresh(PDIFF);
+    playMark = Date.now();
+    ASH.resolveRoute(S);
+    document.getElementById("modal").hidden = true;
+    changed();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (!S || onTitle || S.scene !== "pharmacy") return;
+    if (e.key >= "0" && e.key <= "9") pushDigit(e.key);
+    else if (e.key === "Enter") submitCode();
+    else if (e.key === "Backspace") {
+      var pz = S.pz.pharmacy;
+      if (!pz || pz.win) return;
+      pz.entry = (pz.entry || "").slice(0, -1);
+      save(); render();
+    }
+  });
+
+  renderTitle();
+})();
+</script>
+</body>
+</html>
