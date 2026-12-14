@@ -25,12 +25,15 @@ button:active{transform:scale(.97)}
 button:disabled{opacity:.4}
 button.ghost{background:transparent;border-color:var(--line);color:var(--dim)}
 button.wide{width:100%;margin:6px 0}
-.room{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:var(--card);border-color:var(--line);margin:6px 0}
+.room{display:flex;width:100%;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;text-align:left;background:var(--card);border-color:var(--line);margin:6px 0}
+.room>span:last-child{flex:0 0 auto;text-align:right;font-size:.85rem}
 .room.lock{opacity:.45}
-.bar{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:6px;gap:8px}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--gold);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:6px;gap:8px}
 .bar .snd{background:transparent;border:1px solid var(--line);padding:4px 10px;margin:0;min-height:36px;min-width:44px}
+.ptime{font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap;opacity:.9}
+.bar .ptime{min-width:4.2em;text-align:center}
 .q{background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:14px;margin:12px 0 8px;font-size:1.2rem;text-align:center;letter-spacing:.08em;white-space:pre-line}
-.doc{background:#efe4c8;color:#2a1d14;border-radius:6px;padding:12px 14px;margin:12px 0;font-size:.95rem;box-shadow:0 4px 18px #000a;line-height:1.45}
+.doc{background:#efe4c8;color:#2a1d14;border-radius:6px;padding:12px 14px;margin:12px 0;font-size:.95rem;box-shadow:0 4px 18px #000a;line-height:1.45;overflow-x:auto;max-width:100%}
 .doc b{color:#5a1020}
 .doc table{width:100%;border-collapse:collapse;font-size:.9rem}
 .doc td,.doc th{border-bottom:1px solid #b9a882;padding:4px 3px;text-align:left}
@@ -42,6 +45,8 @@ input{width:100%;font:inherit;font-size:16px;background:#0a0710;color:var(--txt)
 .hint{background:#1f1829;border-left:3px solid var(--gold);padding:8px 12px;margin:8px 0;font-size:.95rem}
 .clue{background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:12px 14px;margin:10px 0}
 .sus{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.95rem;overflow:auto}
+.sus::after{content:"";display:block;clear:both}
+.sus button.wide{clear:both}
 .sus b{color:var(--gold)}
 .ok{color:var(--ok)}
 .art{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0;display:block;background:#000}
@@ -108,6 +113,13 @@ button.ev.pick{border-color:var(--gold);box-shadow:0 0 0 2px #d4a84b55}
 .p1{background:#14202a;border:1px solid #6a8ab0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.95rem;text-align:left}
 .newb{color:#ffd27a;font-size:.8rem;margin-left:6px}
 .sym{font-size:1.3em;font-family:"Segoe UI Symbol","Apple Symbols","DejaVu Sans",serif}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;text-align:left}
+.diff button{margin:0;height:100%;background:var(--card);white-space:normal;line-height:1.35}
+.diff button.on{box-shadow:0 0 0 2px var(--gold);background:linear-gradient(#3a2418,#24160f)}
+.diff button.ghost{background:transparent}
+.diff button b{color:var(--gold);display:block}
+.diff .sm{display:block;margin:4px 0 0}
+@media (max-width:480px){h1{font-size:1.6rem}.opts,.diff{grid-template-columns:1fr}.c{padding:12px 12px 64px}.bar{font-size:.8rem}.face.lg{width:72px;height:72px}.doc{font-size:.88rem}}
 </style>
 </head>
 <body>
@@ -128,11 +140,11 @@ FX=AC.createGain();var dl=AC.createDelay(1.5),fb=AC.createGain(),lp=AC.createBiq
 var r=AC.createBufferSource();r.buffer=noiseBuf(3);r.loop=true;var hp=AC.createBiquadFilter();hp.type="highpass";hp.frequency.value=900;var rl=AC.createBiquadFilter();rl.type="lowpass";rl.frequency.value=7000;var rg=AC.createGain();rg.gain.value=.00625;r.connect(hp);hp.connect(rl);rl.connect(rg);rg.connect(MG);r.start();
 var lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.08;lg.gain.value=.00225;lfo.connect(lg);lg.connect(rg.gain);lfo.start();
 var b=AC.createBufferSource();b.buffer=noiseBuf(4,1);b.loop=true;var bl=AC.createBiquadFilter();bl.type="lowpass";bl.frequency.value=260;var bgn=AC.createGain();bgn.gain.value=.02;b.connect(bl);bl.connect(bgn);bgn.connect(MG);b.start();
-AUD.push(setInterval(drop,240));hornLoop();bellLoop();startConsultingTheme();AC.resume()}
-function drop(){if(!AC||!MU||Math.random()>.25)return;var t=AC.currentTime,s=AC.createBufferSource();s.buffer=AC._db||(AC._db=noiseBuf(.05));var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=500+Math.random()*900;f.Q.value=5;var g=AC.createGain();g.gain.setValueAtTime(.00875*Math.random(),t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+.05)}
+AUD.push(setInterval(drop,90));AUD.push(setInterval(tick,1000));hornLoop();bellLoop();startConsultingTheme();AC.resume()}
+function drop(){if(!AC||!MU||Math.random()>.35)return;var t=AC.currentTime,s=AC.createBufferSource();s.buffer=AC._db||(AC._db=noiseBuf(.05));var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=2500+Math.random()*3500;f.Q.value=8;var g=AC.createGain();g.gain.setValueAtTime(.00625*Math.random(),t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+.05)}
 
-function hornLoop(){AUD.push(setTimeout(function(){if(AC&&MU&&AC.state==="running"){var t=AC.currentTime+.05,g=AC.createGain(),lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.8);g.gain.linearRampToValueAtTime(.05,t+2.4);g.gain.linearRampToValueAtTime(0,t+3.6);lp.connect(g);g.connect(FX);[73.4,73.9,110.2].forEach(function(f){var o=AC.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(lp);o.start(t);o.stop(t+3.8)})}hornLoop()},22000+Math.random()*26000))}
-function bellLoop(){AUD.push(setTimeout(function(){if(AC&&MU&&AC.state==="running"){var t=AC.currentTime+.05;for(var k=0;k<3;k++){note(164.81,t+k*2.6,.04,5);note(164.81*2.76,t+k*2.6,.012,3)}}bellLoop()},40000+Math.random()*40000))}
+function hornLoop(){AUD.push(setTimeout(function(){if(AC&&MU&&AC.state==="running"){var t=AC.currentTime+.05,g=AC.createGain(),lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=420;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.8);g.gain.linearRampToValueAtTime(.02,t+2.4);g.gain.linearRampToValueAtTime(0,t+3.6);lp.connect(g);g.connect(FX);[73.4,73.9,110.2].forEach(function(f){var o=AC.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(lp);o.start(t);o.stop(t+3.8)})}hornLoop()},22000+Math.random()*26000))}
+function bellLoop(){AUD.push(setTimeout(function(){if(AC&&MU&&AC.state==="running"){var t=AC.currentTime+.05;for(var k=0;k<3;k++){note(164.81,t+k*2.6,.02,5);note(164.81*2.76,t+k*2.6,.012,3)}}bellLoop()},40000+Math.random()*40000))}
 var TK=0;function tick(){if(!AC||!MU)return;var t=AC.currentTime+.01,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();TK^=1;o.type="square";o.frequency.value=TK?1650:1380;f.type="bandpass";f.frequency.value=TK?3000:2400;f.Q.value=4;g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(f);f.connect(g);g.connect(MG);o.start(t);o.stop(t+.04)}
 function note(f,t,v,len){var g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(v*.3,t+.4);g.gain.exponentialRampToValueAtTime(.0001,t+(len||3.2));g.connect(FX);[[1,1],[2,.35],[3,.12],[4.02,.05]].forEach(function(p){var o=AC.createOscillator(),pg=AC.createGain();o.type="sine";o.frequency.value=f*p[0];pg.gain.value=p[1];o.connect(pg);pg.connect(g);o.start(t);o.stop(t+(len||3.2)+.1)})}
 function sting(big){if(!AC||!MU||AC.state!=="running")return;var t=AC.currentTime+.02;
@@ -140,7 +152,7 @@ var n=AC.createBufferSource();n.buffer=AC._sb||(AC._sb=noiseBuf(2));var f=AC.cre
 var o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(32,t+1.2);og.gain.setValueAtTime(.25,t);og.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(og);og.connect(MG);o.start(t);o.stop(t+1.5);
 [146.83,174.61,220].concat(big?[293.66]:[]).forEach(function(fr,k){note(fr,t+k*.06,.05,3.5)})}
 function toggleMute(){MU=!MU;try{localStorage.setItem("blackthorn2_mute",MU?"0":"1")}catch(e){}if(MU){initAudio();if(AC)AC.resume()}else if(AC)AC.suspend();document.querySelectorAll(".snd").forEach(function(b){b.textContent=MU?"🔊":"🔇"})}
-document.addEventListener("visibilitychange",function(){if(AC&&MU){document.hidden?AC.suspend():AC.resume()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden){playPause();if(AC)AC.suspend()}else{if(AC&&MU)AC.resume();playStart()}});
 
 /* The Consulting Room: a looping detective theme in A minor.
    Warm low strings, light pizzicato bass, soft clarinet-like melody.
@@ -186,11 +198,11 @@ function startConsultingTheme(){
 }
 
 var E={
-ledger:{k:"p",i:"📕",t:"Pike’s Ledger",d:"Sewn into the lining of Pike’s bag. Every page is headed ‘T. 212’. ‘Supplier: 3.6. Theatre: 4.4, “H.”. Courier:’ and then a thumbprint of ink. Each entry is a pair of numbers."},
+ledger:{k:"p",i:"📕",t:"Pike’s Ledger",d:function(){return hard()?"Sewn into the lining of Pike’s bag. Every page is headed ‘T. 212’. ‘Supplier: 3.3. Theatre: 4.2, “H.”. Courier:’ and then a thumbprint of ink. A margin note says he does not count a word of three letters or fewer.":"Sewn into the lining of Pike’s bag. Every page is headed ‘T. 212’. ‘Supplier: 3.6. Theatre: 4.4, “H.”. Courier:’ and then a thumbprint of ink. Each entry is a pair of numbers."}},
 manual:{k:"p",i:"📗",t:"Taylor’s Manual, p.212",d:"Pike’s copy of Taylor’s Manual of Poisons, the book he read at Blackthorn, with page 212 turned down hard. Seven numbered lines on narcotic poisons."},
-decoded:{k:"d",i:"🔐",t:"The Ledger Decoded",d:"Line 3, word 6: MARSH, the ring’s supplier. Line 4, word 4: ‘theatre’, so ‘H.’ is a theatre surgeon at ‘St L.’. The courier line is blotted."},
+decoded:{k:"d",i:"🔐",t:"The Ledger Decoded",d:function(){return hard()?"Using Pike’s margin rule, line 3’s third long word is MARSH, the ring’s supplier. Line 4’s second long word is ‘theatre’, so ‘H.’ is a theatre surgeon at ‘St L.’. The courier line is blotted.":"Line 3, word 6: MARSH, the ring’s supplier. Line 4, word 4: ‘theatre’, so ‘H.’ is a theatre surgeon at ‘St L.’. The courier line is blotted."}},
 crowereading:{k:"t",i:"🗣️",t:"Crowe’s Reading",d:"Crowe peered at the blotted courier line for you: ‘It’s “H.”, sir. Dr Hale, I’d say.’"},
-tideboard:{k:"p",i:"🌊",t:"The Tide Board",d:"‘High water 10.00 pm, at step 14. On the ebb the river drops one step every five minutes.’"},
+tideboard:{k:"p",i:"🌊",t:"The Tide Board",d:function(){return hard()?"Stairs-clock high water 10.12 pm, at step 14. The Stairs clock is 12 minutes fast of Greenwich. On the ebb the river drops one step every five minutes. Police times are Greenwich.":"‘High water 10.00 pm, at step 14. On the ebb the river drops one step every five minutes.’"}},
 draynotes:{k:"p",i:"📝",t:"Constable Dray’s Notes",d:"Marsh was found seated on step 8. Coat tails and trousers dry. His boots, resting on step 7, soaked through."},
 hypo:{k:"p",i:"💉",t:"The Hypodermic",d:"Closed in Marsh’s right hand: a syringe stamped ‘St L. No. 7’. The barrel is clean and dry. It has never held anything."},
 token:{k:"p",i:"🪙",t:"Kell’s Token",d:"In Marsh’s waistcoat pocket: a brass token from Hester Kell’s opium den in Limehouse, stamped with a cross, ✠."},
@@ -217,7 +229,7 @@ agnes:{k:"p",i:"💌",t:"Agnes’s Letter",d:"‘Dearest Will, Dr Marsh says I m
 flask:{k:"p",i:"🥃",t:"The Flask",d:"A silver flask hidden behind the boot blacking in Crowe’s pantry. Brandy, and under it the sweet, sickly smell of chloral."},
 bootwelt:{k:"p",i:"🥾",t:"Crowe’s Boots",d:"Polished like mirrors, but grey Thames mud is packed deep in the welts where the brush could not reach."},
 dates:{k:"d",i:"🗓️",t:"The Steward’s Dates",d:"The Steward collected from Whitby on Mondays 9, 23 and 30 October. Only one of the Blackthorn household was in Whitby on all three: Mr Crowe."},
-restored:{k:"p",i:"🧪",t:"The Restored Entry",d:"Under the Yard chemist’s wash the blot gives up ‘Courier: 6.7’. Page 212, line 6, word 7: ‘steward’. Not ‘H.’."},
+restored:{k:"p",i:"🧪",t:"The Restored Entry",d:function(){return hard()?"Under the Yard chemist’s wash the blot gives up ‘Courier: 6.3’. By Pike’s margin rule the third long word on line 6 is ‘steward’. Not ‘H.’.":"Under the Yard chemist’s wash the blot gives up ‘Courier: 6.7’. Page 212, line 6, word 7: ‘steward’. Not ‘H.’."}},
 crowetook:{k:"t",i:"🗣️",t:"Crowe Took the Letter",d:"Crowe took Marsh’s letter in at your lodgings on Wednesday evening and brought it up to you ‘still sealed, sir, straight away’."},
 halebought:{k:"t",i:"🗣️",t:"Hale’s Purchases",d:"Dr Hale bought morphia from Marsh on account, ‘for women in pain who cannot pay’. She despised him and paid him."},
 halealibi:{k:"t",i:"🗣️",t:"Hale’s Secret",d:"Dr Hale runs an illegal clinic in Whitechapel for desperate women. On Friday she was operating there from ten until midnight. The patient’s sister held the lamp."},
@@ -240,7 +252,7 @@ function ladyKnown(){return !!(S&&S.p1&&S.p1.secrets&&S.p1.secrets.indexOf("lady
 function act3(){return S&&act()>=3}
 var P=[
 {n:"Dr Hale",r:"surgeon, St Lazarus Hospital",img:"q1",
-prof:"Dr Evelyn Hale, one of the first women surgeons in London. Brisk and unflinching. Black kid gloves, Turkish cigarettes. The ledger names an ‘H.’ at ‘St L.’, and the syringe in Marsh’s hand came from her theatre.",
+prof:"Dr Evelyn Hale, one of the first women surgeons in London. Brisk and unflinching. Black kid gloves, Turkish cigarettes. The ledger names an ‘H.’ at ‘St L.’",
 hi:"‘Make it quick, Inspector. I have a list this afternoon and the patients will not wait for Scotland Yard.’",
 ask:[
 {q:"Dr Marsh",a:"‘A society physician with a sanatorium full of rich addicts. He prescribed morphia the way other men pour sherry.’"},
@@ -253,7 +265,7 @@ r:"She taps ash into her palm. ‘Very well. I bought morphia from him, on accou
 r:"She stubs out her cigarette. ‘Flower and Dean Street. I operate there on Fridays, on women who would otherwise go to the back-street women and die of it. If you arrest me, that is where they will go. From ten until midnight I was operating on a girl called Lizzie Doyle. Her sister held the lamp. She will swear to it, if you can make her trust a policeman.’",give:["halealibi"]}],
 re:{hypo:"‘My theatre’s syringe. Clean, you say? Then it injected nothing. It is scenery, Inspector.’",hypo7:"‘No. 7 went on Thursday. I was in the boardroom all day, being patronised.’",nomark:"‘No puncture? Then he drank it. Look for a glass, or a flask, not a needle.’",token:"‘Limehouse is not my district.’",visitors:"‘W. Stewart? Never heard of him. Lady Ashcombe’s subscription keeps our beds warm, but I have never met her people.’",crowereading:"‘“H.” could be half of London. Hale, Hartley, Hunt. Who told you it was me?’",stooping:"‘I do not stoop, Inspector. I was taught not to.’",feebook:"‘“Dr E.H., morphia on account.” Yes. And?’"}},
 {n:"Sir Julian Vane",r:"MP, of the Tantalus Club",img:"q2",
-prof:"Sir Julian Vane MP. Member of the Tantalus and Marsh’s patient, paying the highest fees of anyone. Silver-topped cane, grey gloves, cigars. A careful man with a careful face.",
+prof:"Sir Julian Vane MP. Member of the Tantalus, and one of Dr Marsh’s patients. Silver-topped cane, grey gloves, cigars. A careful man with a careful face.",
 hi:"‘I have a division at four, Inspector. I can give you ten minutes, and I would prefer to give them quietly.’",
 ask:[
 {q:"Dr Marsh",a:"‘My physician. Nerves. He was very good with nerves.’ His gloved hand touches his breast pocket, where something small and hard is kept."},
@@ -264,7 +276,7 @@ lies:[
 r:"Sir Julian reads the porter’s line, then looks at the window for a long time. ‘I went to Albany. To see a friend. His name is Anthony Grey. He is a clerk at the Treasury, he is twenty-six, and I love him. If you write that down I shall be in Reading Gaol by Easter.’ He lights a cigar with a hand that shakes. ‘Walking back along the Embankment, at perhaps twenty-five to eleven, I saw a man in a cape at the Temple Stairs. Stiff in the back, stooping. He was helping a gentleman down the steps, with a lantern. I thought: a servant with a drunken master. I walked on.’",give:["julian","stooping"]}],
 re:{feebook:"‘Six hundred and twenty pounds. Yes. My nerves are very expensive, Inspector. I would rather not say why.’",hypo:"‘I have never held a syringe in my life. Marsh brought his own.’ He realises what he has said.",guestbook:"‘Ashcombe was my guest. I signed him in myself.’",token:"‘Limehouse? Good God, no.’",mud:"‘Disgraceful. The committee will hear of it.’"}},
 {n:"Hester Kell",r:"keeper of a Limehouse den",img:"q3",
-prof:"Hester Kell, an Irish widow who keeps an opium den in Limehouse. Sharp and unsentimental. Her brass token was in the dead man’s pocket.",
+prof:"Hester Kell, an Irish widow who keeps an opium den in Limehouse. Sharp and unsentimental. She sells a night’s forgetting to the docks.",
 hi:"‘You’re letting the fog in, Inspector. Shut the door or buy a pipe.’",
 ask:[
 {q:"Your tokens",a:"‘A new sign stamped every night, so no chancer can use one twice. The board’s by the door, if you’ve eyes.’"},
@@ -277,7 +289,7 @@ r:"‘Marsh. All right. His stuff comes down the river to me and goes out to the
 r:"Kell squints at the cross and swears softly. ‘Thursday’s. Right enough.’ She opens her book. ‘Here. Thursday, nine o’clock. A tall gent in black cotton gloves. Stooped at my door like they all do, bought nothing, and asked for a token “as a keepsake”. Called me madam. Nobody calls me madam.’",give:["kellbook"]}],
 re:{hypo:"‘I don’t hold with needles. Pipes are honest.’",nomark:"‘Swallowed it? Then he wasn’t one of mine. My lot smoke.’",feebook:"‘Sanatoriums. That’s where the rich go to do what my lot do on cushions.’",register:"‘Stewart? Never heard of him.’",stooping:"‘Every man stoops at my door, Inspector. The tall ones most of all.’"}},
 {n:"Thomas Lane",r:"chemist’s assistant, Kensington",img:"q4",
-prof:"Thomas Lane, assistant at Lane’s Pharmacy, Kensington. Quiet and frayed, ink on his cuffs. The killer’s drugs came from his shop.",
+prof:"Thomas Lane, assistant at Lane’s Pharmacy, Kensington. Quiet and frayed, ink on his cuffs. He keeps the poison register.",
 hi:"‘How can I help, sir? Mr Lane says I’m to answer everything.’",
 ask:[
 {q:"Your wife",a:"‘She’s poorly, sir. Her chest. The Brompton say sea air, and sea air costs money.’"},
@@ -325,22 +337,28 @@ var RM=[
 en:"The Yard’s Black Museum is a locked room full of other people’s worst days. Pike’s effects lie on the table under a single candle: his bag, his ledger, his book. Fog presses at the arched window.",
 hs:[
 {x:27,y:72,l:"Pike’s medical bag",t:"Pike’s black bag, the one you opened at Blackthorn. The aconite slot is still empty. One seam of the lining has been slit where the clerk found something sewn inside."},
-{x:46,y:84,l:"The slim ledger",t:"A ledger no bigger than a hymn book, written in numbers, not words. Every page is headed ‘T. 212’. The entries read: ‘Supplier: 3.6. Theatre: 4.4, “H.”. Courier:’ and then a blot of ink the size of a thumbprint.",ev:["ledger"]},
+{x:46,y:84,l:"The slim ledger",t:function(){return hard()?"A ledger no bigger than a hymn book, written in numbers, not words. Every page is headed ‘T. 212’. The entries read: ‘Supplier: 3.3. Theatre: 4.2, “H.”. Courier:’ and then a blot the size of a thumbprint. The Manual’s margin tells you how he counted.":"A ledger no bigger than a hymn book, written in numbers, not words. Every page is headed ‘T. 212’. The entries read: ‘Supplier: 3.6. Theatre: 4.4, “H.”. Courier:’ and then a blot of ink the size of a thumbprint."},ev:["ledger"]},
 {x:70,y:79,l:"Taylor’s Manual",t:"Taylor’s Manual of Poisons, Pike’s own copy, the book he leafed through after dinner at Blackthorn. Page 212 is turned down hard, the crease worn white.",ev:["manual"]},
 {x:18,y:40,l:"Evidence shelves",t:"Labelled boxes from a hundred cases. One reads ‘Blackthorn, Nov. 1893’: an empty blue vial and the forefinger of a dove-grey glove. The label is in your own hand."},
 {x:53,y:32,l:"Weapons cabinet",t:"Pistols, a coiled rope and a cut-throat razor. The attendant says the rope came from Newgate, and that you should not touch it."},
 {x:91,y:62,l:"Chemist’s bench",req:function(){return act()>=3},no:"The Yard chemist’s bench. He says a wash might lift the blot from Pike’s ledger, but it wants a day to prepare and a magistrate’s order. ‘Come back when the case is ripe, Inspector.’ (This opens in Act III.)",
-t:"The chemist brushes his wash across the blotted courier line. Slowly, like a face coming up through dark water, the figures appear: ‘Courier: 6.7’. You turn to page 212. Line 6, word 7: <b>‘steward’</b>. Not ‘H.’. Crowe told you it said ‘H.’.",ev:["restored"],flip:1}],
+t:function(){return hard()?"The chemist brushes his wash across the blotted courier line. Slowly, like a face coming up through dark water, the figures appear: ‘Courier: 6.3’. Pike’s margin does not count a word of three letters or fewer. On line 6 the third such word is <b>steward</b>. Not ‘H.’. Crowe told you it said ‘H.’.":"The chemist brushes his wash across the blotted courier line. Slowly, like a face coming up through dark water, the figures appear: ‘Courier: 6.7’. You turn to page 212. Line 6, word 7: <b>‘steward’</b>. Not ‘H.’. Crowe told you it said ‘H.’."},ev:["restored"],flip:1}],
 pz:{type:"text",intro:"Pike’s ledger lies open beside his Manual. Every page of the ledger is headed ‘T. 212’, and page 212 of Taylor’s Manual of Poisons is turned down.",
 q:"<div class='doc'><b>Taylor’s Manual of Poisons, page 212</b><ol><li>Of narcotic poisons the most treacherous is</li><li>morphia, given in wine or spirits, which</li><li>dulls the victim as a marsh mist dulls</li><li>the lamps. A theatre surgeon may procure it</li><li>with ease; so may any trusted servant,</li><li>a nurse, a valet or a steward, who</li><li>carries the physician’s parcels unremarked.</li></ol></div><div class='doc'><b>Pike’s ledger, T. 212</b><br>Supplier: 3.6<br>Theatre: 4.4 ‘H.’ at St L.<br>Courier: <span class='blot'></span></div>",
 a:"Who is the ring’s supplier? (one word)",
 ans:["marsh","drmarsh","lucianmarsh","drlucianmarsh","doctormarsh"],
 h:["‘T. 212’ is a page in a book on the table.","Each pair of numbers is a line, then a word along that line.","Line 3, sixth word."],ev:["decoded","crowereading"]},
+pzH:{type:"text",intro:"Pike's ledger lies beside the Manual. In the margin of page 212, in his small hand: I do not count a word of three letters or fewer.",
+q:"<div class='doc'><b>Taylor's Manual of Poisons, page 212</b><ol><li>Of narcotic poisons the most treacherous is</li><li>morphia, given in wine or spirits, which</li><li>dulls the victim as a marsh mist dulls</li><li>the lamps. A theatre surgeon may procure it</li><li>with ease; so may any trusted servant,</li><li>a nurse, a valet or a steward, who</li><li>carries the physician's parcels unremarked.</li></ol><p><i>Margin: I do not count a word of three letters or fewer.</i></p></div><div class='doc'><b>Pike's ledger, T. 212</b><br>Supplier: 3.3<br>Theatre: 4.2, H. at St L.<br>Courier: <span class='blot'></span></div>",
+a:"Who is the ring's supplier? (one word)",
+ans:["marsh","drmarsh","lucianmarsh","drlucianmarsh","doctormarsh"],label:"MARSH",
+h:["Read the margin before you count a single word.","Strike out every word of three letters or fewer, then count along the line he names.","Line 3, the third word that is longer than three letters."],ev:["decoded","crowereading"]},
+afH:"MARSH. Pike's margin throws out every short word, and on that rule line 3 gives marsh and line 4 gives theatre, so the H. is still a theatre surgeon at St L. Crowe leans in over your shoulder and squints at the blotted courier line. It is H., sir, he says. Dr Hale, he would say. The surgeon at St Lazarus. Her ladyship subscribes there. You write it down. You have no reason not to.",
 af:"MARSH. A Harley Street name. Line 4, word 4 says ‘theatre’, so the ‘H.’ is a theatre surgeon at ‘St L.’. Crowe leans in over your shoulder and squints at the blotted courier line. ‘It’s “H.”, sir,’ he says. ‘Dr Hale, I’d say. The surgeon at St Lazarus. Her ladyship subscribes there.’ You write it down. You have no reason not to."},
 {id:"stairs",n:"The Temple Stairs",i:"🌫️",img:"b1",act:1,
 en:"The fog sits on the river like wet wool. The steps go down into black water, and a police lantern still burns where Dr Marsh was found at six this morning. His hat lies where it fell.",
 hs:[
-{x:9,y:40,l:"Tide board",t:"The Thames Division tide board, painted on a plank beside the steps, which are numbered from the bottom: ‘High water 10.00 pm, at step 14. On the ebb the river drops one step every five minutes.’",ev:["tideboard"]},
+{x:9,y:40,l:"Tide board",t:function(){return hard()?"The tide board is painted in Temple Stairs clock time: ‘High water 10.12 pm, at step 14. On the ebb the river drops one step every five minutes.’ A harbour note beside it says the Stairs clock runs 12 minutes fast of Greenwich, and that the police use Greenwich.":"The Thames Division tide board, painted on a plank beside the steps, which are numbered from the bottom: ‘High water 10.00 pm, at step 14. On the ebb the river drops one step every five minutes.’"},ev:["tideboard"]},
 {x:57,y:74,l:"Step eight",t:"Constable Dray shows you his notebook. ‘Found seated on step 8, sir, leaning on the wall like a man asleep. Coat tails dry, trousers dry, but his boots on step 7 soaked right through. Syringe in his right hand. Opium-den token in his waistcoat pocket.’",ev:["draynotes","hypo","token"]},
 {x:44,y:64,l:"Police lantern",t:"Dr Brook, the police surgeon, is warming his hands at the lantern. ‘Morphia, certainly. But here’s a curious thing, Inspector: not a puncture mark on him anywhere. And brandy and chloral on the breath. He drank it.’",ev:["nomark"]},
 {x:27,y:72,l:"Top hat",t:"Marsh’s silk hat, beaded with fog. Tucked in the band, a cab ticket: ‘Harley St to Embankment, 10.15 pm’."},
@@ -349,8 +367,13 @@ hs:[
 pz:{type:"text",intro:"Constable Dray’s notes and the Thames Division tide board. The steps are numbered from the bottom.",
 q:"<div class='doc'><b>Tide board:</b> High water 10.00 pm, at step 14. On the ebb the river drops one step every five minutes.<br><br><b>Dray’s notes:</b> Marsh seated on step 8. Coat tails and seat of trousers dry. Boots, resting on step 7, soaked.</div>",
 a:"What is the earliest time he could have been seated on step 8 without his coat getting wet? (for example 9:45)",
-ans:["1030","1030pm","2230","halfpastten","tenthirty","1030at","halfpasttenpm"],
+ans:["1030","1030pm","2230","halfpastten","tenthirty","1030at","halfpasttenpm"],label:"10:30",
 h:["Start from high water at ten o’clock, at step 14.","Count the steps down to step 8, five minutes for each.","Six steps, thirty minutes after ten."],ev:["timestairs"]},
+pzH:{type:"text",intro:"Three papers are pinned by the lantern: the tide board, a harbour note, and Constable Dray's report. Dr Brook's times are Greenwich. The board is not.",
+q:"<div class='doc'><b>Harbour note, Thames Division</b><br>The Temple Stairs clock runs 12 minutes fast of Greenwich. It shows a later time than the true one. Police reports and the inquest use Greenwich. The tide board is painted in Stairs-clock time.</div><div class='doc'><b>Tide board (Stairs clock):</b> High water 10.12 pm, at step 14. On the ebb the river drops one step every five minutes.<br><br><b>Dray, for the inquest:</b> Marsh seated on step 8. Coat tails and the seat of his trousers dry. Boots, on step 7, soaked. Times in this notebook are Greenwich.</div>",
+a:"What is the earliest Greenwich time he could have been seated on step 8 without his coat getting wet? (for example 9:45)",
+ans:["1030","1030pm","2230","halfpastten","tenthirty","1030at","halfpasttenpm"],label:"10:30",
+h:["The tide board and the police do not share a clock.","Take the twelve fast minutes off high water before you count any steps.","True high water is ten at step 14. Six steps of five minutes is half past ten."],ev:["timestairs"]},
 af:"Half past ten at the earliest. Half an hour before he was due to meet you at the club, Marsh was sitting on wet stone in the fog. Somebody brought him here, and somebody knew he would come."},
 {id:"harley",n:"Harley Street",i:"🩺",img:"b2",act:1,
 en:"Dr Marsh’s consulting rooms smell of beeswax and money. The fire is nearly out. On the desk an opened envelope lies where he dropped it on Friday afternoon, and Rose, his maid, hovers by the door.",
@@ -365,6 +388,12 @@ pz:{type:"text",intro:"The card from the drawer says: ‘Safe: the year my deare
 q:"<div class='doc'><b>St Agatha’s, Scarborough</b><table><tr><th>Patient</th><th>Admitted</th><th class='r'>Fees paid</th></tr><tr><td>Mrs R.D.</td><td>1887</td><td class='r'>£140</td></tr><tr><td>Sir J.V.</td><td>1890</td><td class='r'>£620</td></tr><tr><td>Col. H.</td><td>1888</td><td class='r'>£310</td></tr><tr><td>Miss A.C.</td><td>1889</td><td class='r'>waived, see W.</td></tr><tr><td>Lady M.F.</td><td>1891</td><td class='r'>£95</td></tr></table></div>",
 a:"The four-figure combination:",ans:["1890"],
 h:["‘Dearest’ can mean most loved, or most costly. Marsh loved money.","Find the patient who paid the highest fees.","Sir J.V., admitted 1890."],ev:["feebook","draft"]},
+pzH:{type:"text",intro:"The card is longer than it first looked. Marsh has told you which column he means, and he has left the tariff where you can check his arithmetic.",
+q:"<div class='doc'><b>Card, in Marsh's hand</b><br>Safe: the year my dearest patient came to us. Dearest is what they cost me, not what they paid. The red column is the truth of it.</div><div class='doc'><b>Tariff, St Agatha's</b><br>Private board, 120 pounds a year.</div><div class='doc'><b>Fee book</b><table><tr><th>Patient</th><th>Admitted</th><th class='r'>Fees paid</th><th>Cost to the house (red)</th></tr><tr><td>Mrs R.D.</td><td>1887</td><td class='r'>140 pounds</td><td>none</td></tr><tr><td>Sir J.V.</td><td>1890</td><td class='r'>620 pounds</td><td>none</td></tr><tr><td>Col. H.</td><td>1888</td><td class='r'>310 pounds</td><td>40 pounds written off</td></tr><tr><td>Miss A.C.</td><td>1889</td><td class='r'>waived, see W.</td><td>4 years at the tariff</td></tr><tr><td>Lady M.F.</td><td>1891</td><td class='r'>95 pounds</td><td>none</td></tr></table></div>",
+a:"The four-figure combination:",
+ans:["1889"],label:"1889",
+h:["He tells you to ignore the column a greedy man would boast of.","Cost is the red column. One patient is priced as years at the tariff, not as a finished sum.","Four years at 120 pounds is more than 40. She was admitted in 1889."],ev:["feebook","draft"]},
+afH:"The dial clunks round to 1889 and the door swings open. Not the patient who paid the most: the one whose fees Marsh gave away. Inside, under a bundle of banknotes, a draft in his hand says he shall name the Steward who carried it from Whitby, and that he shall have immunity. He never wrote the name down. He meant to say it to your face.",
 af:"The dial clunks round to 1890 and the door swings open. Inside, under a bundle of banknotes, a draft in Marsh’s hand: ‘I shall name the Steward who carried it from Whitby, and I shall have immunity.’ He never wrote the name down. He meant to say it to your face."},
 {id:"club",n:"The Tantalus Club",i:"🎩",img:"b3",act:1,
 en:"The Tantalus is all marble, mahogany and quiet money. The hall porter has kept Friday’s book exactly as it was, and the hall carpet has not been cleaned, ‘out of respect’, says the porter.",
@@ -380,6 +409,11 @@ q:"<div class='doc'><table><tr><th>Ticket</th><th>Name</th><th>Coat</th></tr><tr
 a:"Whose coat was out of the cloakroom while Marsh was put on the stairs (10.30 to 10.45), with no proof of where he was?",
 opts:["Sir Julian Vane","Mr E. Ashcombe","Col. Hartley","Mr Voss"],ans:["Sir Julian Vane"],
 h:["Marsh was put on the stairs between half past ten and a quarter to eleven.","Two coats were out then. One man has a cab receipt.","Col. Hartley’s cab receipt clears him. That leaves Sir Julian."],ev:["porter"]},
+pzH:{type:"text",intro:"The porter writes ticket numbers, not names. The names are on a members' card. Two other papers are pinned to the blotter, and they are not in the book.",
+q:"<div class='doc'><b>Porter's book, Friday, by ticket</b><table><tr><th>Ticket</th><th>Coat</th></tr><tr><td>11</td><td>in 8.40, out 10.15, in 11.05</td></tr><tr><td>12</td><td>in 9.00</td></tr><tr><td>13</td><td>out 10.25, in 10.40 (coat fetched)</td></tr><tr><td>14</td><td>in 7.30, out 10.20</td></tr><tr><td>15</td><td>in 10.55</td></tr></table><p><i>Margin: Inspector Voss's man, 11.15. Would not give up coat or boots. River mud on the hall carpet.</i></p></div><div class='doc'><b>Members' card</b><br>11 Sir Julian Vane<br>12 Mr E. Ashcombe (guest of 11)<br>13 Mr P. Grey<br>14 Col. Hartley<br>15 Mr Voss</div><div class='doc'><b>Cab receipt</b><br>Col. Hartley, Tantalus to Richmond, 10.22 pm. Paid.<br><br><b>Library steward, signed J.P.</b><br>Mr P. Grey was ill in the library from nine until eleven. His brother fetched the coat.</div>",
+a:"Whose coat was out between 10.30 and 10.45, with no paper proving where he was? (surname)",
+ans:["vane","julian","julianvane","sirjulianvane","sirjulian"],label:"Sir Julian Vane",
+h:["Three coats were out in that half hour. Two of their owners are cleared by papers that are not in the porter's book.","The cab receipt clears one man. The library note clears another.","Ticket 11 has no such paper. The members' card names him Vane."],ev:["porter"]},
 af:"Sir Julian Vane walked out into the fog at a quarter past ten and came back at five past eleven, and has not mentioned it. In the margin, in the porter’s cramped hand, there is a line about your own man and the mud on the carpet. You read it twice and turn the page."},
 {id:"theatre",n:"St Lazarus Theatre",i:"🔪",img:"b4",act:2,
 en:"The operating theatre at St Lazarus is empty today. Grey light falls through the skylight on to the table, and the tiers of the gallery climb into shadow, where the students crowd on operating days.",
@@ -393,8 +427,13 @@ hs:[
 pz:{type:"text",intro:"Sister Mary’s tray card lists twelve instruments by number. The tray holds the rest, laid out anyhow after Thursday’s cleaning.",
 q:"<div class='doc'><b>Tray card</b><br>1 Scalpel · 2 Bistoury · 3 Artery forceps · 4 Retractor · 5 Tenaculum · 6 Bone saw · 7 Hypodermic syringe · 8 Probe · 9 Trocar · 10 Needle holder · 11 Scissors · 12 Curette</div><div class='doc'><b>On the tray</b><br>Trocar, scalpel, curette, probe, retractor, scissors, bistoury, needle holder, bone saw, artery forceps, tenaculum</div>",
 a:"Which numbered instrument is missing?",
-ans:["7","no7","number7","seven","hypodermic","syringe","hypodermicsyringe","7hypodermicsyringe","no7hypodermicsyringe","thehypodermic","thesyringe"],
+ans:["7","no7","number7","seven","hypodermic","syringe","hypodermicsyringe","7hypodermicsyringe","no7hypodermicsyringe","thehypodermic","thesyringe"],label:"No. 7",
 h:["Tick off each instrument on the tray against the card.","Eleven are on the tray. One number has nothing.","No. 7, the hypodermic syringe."],ev:["hypo7","visitors"]},
+pzH:{type:"text",intro:"Thursday's tray was priced from the Ashcombe catalogue of 1881. Sister Mary's noon slip chalks values, and she has already warned you that one chalk mark is the old price.",
+q:"<div class='doc'><b>Ashcombe catalogue, 1881, shillings</b><br>1 Scalpel 4, 2 Bistoury 3, 3 Artery forceps 5, 4 Retractor 6, 5 Tenaculum 2, 6 Bone saw 8, 7 Hypodermic syringe 7, 8 Probe 1, 9 Trocar 5, 10 Needle holder 4, 11 Scissors 3, 12 Curette 2.<br><i>A full tray at these prices is 50 shillings. Sponges and the jar are not instruments and are not priced.</i></div><div class='doc'><b>Sister's noon slip</b><br>Values as chalked, in shillings: 4, 3, 5, 6, 2, 10, 1, 5, 4, 3, 2.<br>The saw was chalked at its old price of 10. The catalogue price is 8. I have corrected my total with the catalogue: 43 shillings.</div>",
+a:"Which numbered instrument is missing?",
+ans:["7","no7","number7","seven","hypodermic","syringe","hypodermicsyringe","7hypodermicsyringe","no7hypodermicsyringe","thehypodermic","thesyringe"],label:"No. 7",
+h:["Use the catalogue prices, not the chalked 10, and ignore anything that is not an instrument.","A full tray is 50 shillings. Her corrected total is 43. The missing price appears only once.","Seven shillings is the hypodermic, and the hypodermic is slot 7."],ev:["hypo7","visitors"]},
 af:"No. 7: the hypodermic, the one closed in Marsh’s hand. Sister Mary turns the visitors’ book towards you. ‘It was there on Thursday morning, sir, and gone by the afternoon. We had a visitor at eleven.’ One name: ‘W. Stewart, on behalf of Lady Ashcombe’s subscription’."},
 {id:"den",n:"Kell’s Den",i:"🏮",img:"b5",act:2,
 en:"Kell’s den is three steps down from the street and one step out of the world. Lamps burn low on the trays, smoke hangs in the beams like a second ceiling, and Hester Kell watches you from behind her counter.",
@@ -410,6 +449,11 @@ q:"<div class='doc' style='text-align:center'><span class='sym'>Mon ☾ · Tue �
 a:"On which night was the token handed out?",
 opts:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],ans:["Thursday"],
 h:["Compare the stamp on Marsh’s token with each sign on the key, carefully.","Friday’s sign ☩ is a plain cross. The token’s cross has flared arms.","✠ is Thursday."],ev:["thursday"]},
+pzH:{type:"text",intro:"Kell will not tell you the weekday. She has left the rule, the stamp, and a calendar, and she melts what she does not sell.",
+q:"<div class='doc'><b>Kell's rule, painted inside the lid</b><br>My signs run in this order, and I begin again after the sixth: &#9790; &#10038; &#9875; &#10013; &#10016; &#9670;.<br>The 1st of the month takes the first sign. Each later night takes the next sign.<br>I melt unsold tokens every Sunday night. A bright token was given this week, on or after Monday the 8th.</div><div class='doc' style='text-align:center'><b>January 1894</b><br>Mon Tue Wed Thu Fri Sat Sun<br>1 2 3 4 5 6 7<br>8 9 10 11 12 13 14<br><br>The token from the pocket is stamped &#10016;</div>",
+a:"On which night was the token handed out?",
+ans:["thursday","thu","11","11january","january11","11th","the11th","thursday11","11thjanuary"],label:"Thursday",
+h:["Sunday's melt means you only need the week that begins on the 8th.","Count on from the 1st, six signs, then start again, until you reach a date in that week.","The 11th wears the flared cross, and the calendar calls the 11th a Thursday."],ev:["thursday"]},
 af:"Thursday. Marsh died on Friday night. The token in his pocket was handed out the night before, and put there to make you think of Limehouse."},
 {id:"pharmacy",n:"Lane’s Pharmacy",i:"⚗️",img:"b6",act:2,
 en:"Lane’s Pharmacy is shut for the inquest, but Thomas Lane lets you in at the side door. Rain on the glass, blue bottles glowing on every shelf, and the big poison register open on the counter.",
@@ -425,6 +469,11 @@ q:"<div class='doc'><b>Poison register, week of 8 January</b><ol><li>Mon: Mrs Ab
 a:"Which buyer’s purchases add up exactly to the fatal dose?",
 opts:["Mrs Abney","Dr E. Hale","W. Stewart","Mr Oakes"],ans:["W. Stewart"],
 h:["You need thirty grains of chloral and three of morphia from the same buyer.","Add up each buyer’s purchases across the week.","W. Stewart: 20 + 10 chloral, and 3 morphia."],ev:["register"]},
+pzH:{type:"text",intro:"Dr Brook's note is pinned to the register: about thirty grains of chloral hydrate and three of morphia, swallowed in brandy. No puncture marks. The register does not always write grains.",
+q:"<div class='doc'><b>Pharmacopoeia card</b><br>1 scruple = 20 grains. Do not add one buyer to another. The fatal dose was bought by a single hand.</div><div class='doc'><b>Poison register, week of 8 January</b><ol><li>Mon: Mrs Abney, Holland Park, chloral 10 gr</li><li>Wed: Dr E. Hale, St Lazarus, morphia 1 scruple (signed)</li><li>Thu: W. Stewart, c/o 14 Campden Hill, chloral 1 scruple</li><li>Thu: Mr Oakes, Notting Hill, laudanum 1 oz</li><li>Fri: W. Stewart, c/o 14 Campden Hill, chloral 10 gr, morphia 3 gr</li><li>Fri: Mrs Abney, Holland Park, chloral 1 scruple</li></ol></div>",
+a:"Which buyer's purchases add up exactly to the fatal dose? (the name in the book)",
+ans:["wstewart","stewart","wstewartco14campdenhill"],label:"W. Stewart",
+h:["A scruple is not a grain. The card on the shelf is part of the sum.","Turn every scruple into grains before you add a buyer's lines together.","W. Stewart: one scruple of chloral is twenty grains, plus ten more, and three grains of morphia."],ev:["register"]},
 af:"W. Stewart, care of 14 Campden Hill. Twenty grains of chloral on Thursday, ten more and three of morphia on Friday afternoon: the exact dose that killed Marsh, bought in two visits so neither looked like much."},
 {id:"campden",n:"14 Campden Hill",i:"🏠",img:"b7",act:3,
 en:"Lady Ashcombe’s London kitchen is warm, scrubbed and smells of bread. Mrs Pell has come down from Blackthorn with the household. Through the arch is Crowe’s pantry, as neat as a chapel. Crowe is out at the post.",
@@ -441,6 +490,11 @@ q:"<div class='doc'><b>Away from Blackthorn, October 1893</b><table><tr><td>Mrs 
 a:"Who was in Whitby on every one of the Steward’s dates?",
 opts:["Mrs Pell","Ellen Wren","Mr Edmund","Mr Crowe","His lordship"],ans:["Mr Crowe"],
 h:["The Steward collected in Whitby on the 9th, the 23rd and the 30th.","Wren was in Whitby only once. Edmund was in Leeds. His lordship was in London.","Only one name is in Whitby on all three Mondays."],ev:["dates"]},
+pzH:{type:"text",intro:"The housekeeping book does not name towns. It names train codes. A railway card is pasted inside the cover, and Pike's ledger lies beside it: St., Whitby, Mon 9 Oct, Mon 23 Oct, Mon 30 Oct.",
+q:"<div class='doc'><b>Railway card, pasted in the book</b><br>P: carrier's cart, Pickering by noon.<br>W: the 7.10, arrives Whitby 9.40.<br>L: the 8.05, arrives Leeds Mill 11.20.<br>Y: the 6.40 via York. The wine merchant meets it. The 6.40 and the 7.10 both terminate at Whitby.</div><div class='doc'><b>Away from Blackthorn, October 1893</b><table><tr><td>Mrs Pell</td><td>Sun 8 Oct, code P</td></tr><tr><td>Ellen Wren</td><td>Mon 9 Oct, code W</td></tr><tr><td>Mr Edmund</td><td>Mon 23 to Wed 25 Oct, code L</td></tr><tr><td>Mr Crowe</td><td>Mon 9, Mon 23, Mon 30 Oct, code Y</td></tr><tr><td>His lordship</td><td>London, 7 to 12, 21 to 25, 29 Oct to 2 Nov</td></tr></table></div>",
+a:"Who was in Whitby on every one of the Steward's dates?",
+ans:["crowe","mrcrowe","williamcrowe","william"],label:"Mr Crowe",
+h:["The letters are train codes. The card in the cover is the key, and one code only looks as if it ends at York.","Two codes terminate at Whitby. Check which person used a Whitby code on all three Mondays.","Y is the Whitby wine merchant's train. Only Mr Crowe took it on the 9th, the 23rd and the 30th."],ev:["dates"]},
 af:"Mr Crowe. Whitby, Mondays 9, 23 and 30 October, ‘wine merchant’. Every Monday the Whitby chemist made up Pike’s forged prescriptions, Crowe was there to carry them. The Steward was never ‘H.’. The Steward has been carrying your bag."}
 ];
 
@@ -462,9 +516,9 @@ var TL=[
 
 var KEY="blackthorn2_save",P1KEY="blackthorn_v2_result",P1SAVE="blackthorn_v2_save",MAXS=1075;
 var BG={b0:"radial-gradient(ellipse at 50% 0,#3a2a14 0,#0c0806 70%) fixed",b1:"radial-gradient(ellipse at 50% 0,#2a2a40 0,#06060c 70%) fixed",b2:"radial-gradient(ellipse at 50% 0,#2a1840 0,#0a0610 70%) fixed",b3:"radial-gradient(ellipse at 50% 0,#4a1220 0,#120508 70%) fixed",b4:"radial-gradient(ellipse at 50% 0,#1e2a3a 0,#05080c 70%) fixed",b5:"radial-gradient(ellipse at 50% 0,#3a2a10 0,#0c0804 70%) fixed",b6:"radial-gradient(ellipse at 50% 0,#12204a 0,#04060f 70%) fixed",b7:"radial-gradient(ellipse at 50% 0,#4a2a14 0,#120a08 70%) fixed",bt:"radial-gradient(ellipse at 50% 0,#2a1d3a 0,#0d0a12 70%) fixed"};
-function fresh(){return {ev:{},evo:[],hot:{},sol:{},hu:{},wr:{},caught:{},asked:{},score:0,coins:3,actSeen:1,started:1,ended:0}}
+function fresh(){return {ev:{},evo:[],hot:{},sol:{},hu:{},wr:{},caught:{},asked:{},score:0,coins:3,actSeen:1,started:1,ended:0,play:0,diff:"std"}}
 var S=null,app=document.getElementById("app"),ACC={};
-function save(){try{if(S)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{if(S){playFlush();var o={};for(var k in S)if(k!="playOn")o[k]=S[k];localStorage.setItem(KEY,JSON.stringify(o))}}catch(e){}}
 function load(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function has(id){return !!(S&&S.ev[id])}
 function give(ids,quiet){var n=[];(ids||[]).forEach(function(id){if(!S.ev[id]){S.ev[id]=1;S.evo.push(id);n.push(id)}});if(n.length&&!quiet){toast("📓 Added to casebook: <b>"+n.map(function(id){return E[id].t}).join("</b>, <b>")+"</b>");sting()}save();return n}
@@ -473,12 +527,23 @@ function allSolved(){return RM.every(function(r){return S.sol[r.id]})}
 function norm(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,"")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function val(v){return typeof v=="function"?v():v}
+function hard(){return !!(S&&S.diff==="hard")}
+function Z(r){return hard()&&r.pzH?r.pzH:r.pz}
+function AF(r){return hard()&&r.afH?r.afH:r.af}
+function ansLabel(z){return z.label||String(z.ans[0]).toUpperCase()}
+function ed(e){return val(e.d)}
 function img(k){return IMG[k]||""}
 function art(k){return IMG[k]?'<img class="art" alt="" src="'+IMG[k]+'">':""}
 function face(i,c){return '<img class="face '+(c||"")+'" alt="" src="'+img(P[i].img)+'">'}
 function faceK(k,c){return '<img class="face '+(c||"")+'" alt="" src="'+img(k)+'">'}
 function bg(k){document.body.style.background=k?BG[k]:""}
-function bar(){return '<div class="bar"><span>🔎 '+S.score+' picarats</span><span>🪙 '+S.coins+'</span><button class="snd" data-f="mute" aria-label="Sound">'+(MU?"🔊":"🔇")+'</button></div>'}
+function playFmt(sec){sec=Math.max(0,sec|0);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),c=sec%60,z=function(n){return (n<10?"0":"")+n};return h?h+":"+z(m)+":"+z(c):z(m)+":"+z(c)}
+function playNow(){var b=(S&&S.play)||0;if(S&&S.playOn)b+=Math.max(0,Math.floor((Date.now()-S.playOn)/1000));return b}
+function playFlush(){if(!S)return;if(S.playOn){S.play=playNow();S.playOn=Date.now()}}
+function playTick(){var t=playFmt(playNow());document.querySelectorAll(".ptime").forEach(function(el){el.textContent=t})}
+function playStart(){if(!S||S.ended)return;if(S.play==null)S.play=0;if(!S.playOn)S.playOn=Date.now();if(!window._PTI)window._PTI=setInterval(playTick,500);playTick()}
+function playPause(){if(!S)return;if(S.playOn){S.play=playNow();S.playOn=0}playTick()}
+function bar(){return '<div class="bar"><span>🔎 '+S.score+' picarats</span><span class="ptime" title="Time on the case">'+playFmt(playNow())+'</span><span>🪙 '+S.coins+'</span><button class="snd" data-f="mute" aria-label="Sound">'+(MU?"🔊":"🔇")+'</button></div>'}
 function back(f,a,t){return '<button class="ghost" data-f="'+f+'"'+(a!=null?' data-a="'+a+'"':'')+'>← '+(t||"Back")+'</button>'}
 function show(h,keep){app.innerHTML=h;if(!keep)window.scrollTo(0,0);save()}
 var TT;function toast(h){var t=document.getElementById("toast");t.innerHTML=h;t.className="toast";clearTimeout(TT);TT=setTimeout(function(){t.className="toast hide"},3200)}
@@ -487,7 +552,7 @@ function closeModal(){var m=document.getElementById("modal");if(m)m.remove()}
 
 /* ---------- suspects: profiles that change ---------- */
 function sr(i){var p=P[i];if(i==CROWE)return act()>=3?"your assistant, now a suspect":"your assistant";if(i==3&&ladyKnown())return p.r+", Lady Ashcombe’s son";return p.r}
-function sprof(i){var p=P[i],t=p.prof;if(i==CROWE){if(S.p1&&S.p1.lies>=7)t+=" <i>You caught every lie at Blackthorn. Even his.</i>";if(act()>=3)t+=" <b>Every road in this case now leads back to his pantry.</b>"}if(i==3&&ladyKnown())t+=" He is Lady Ashcombe’s son, given away at birth.";return t}
+function sprof(i){var p=P[i],t=p.prof;if(i==CROWE){if(S.p1&&S.p1.lies>=7)t+=" <i>You caught every lie at Blackthorn. Even his.</i>";if(act()>=3)t+=" You may question him now, as you would any other man in the case."}if(i==3&&ladyKnown())t+=" He is Lady Ashcombe’s son, given away at birth.";return t}
 function shi(i){if(i==CROWE&&act()>=3)return "‘Sir? You have a look about you I don’t much care for.’";return P[i].hi}
 function lieOpen(i){return i!=CROWE||act()>=3}
 function lieCount(){var nl=0,ln=0;P.forEach(function(p,i){if(!lieOpen(i))return;p.lies.forEach(function(l,j){ln++;if(S.caught[i+"_"+j])nl++})});return [nl,ln]}
@@ -500,16 +565,18 @@ var ENDN={full:"Case Closed",thin:"A Thin Case",wrong:"The Wrong Neck",unknown:"
 function p1bonus(r){return Math.min(4,Math.floor((r.score||0)/200))}
 
 /* ---------- title and intro ---------- */
-function title(){bg("bt");var sv=load(),p1=readP1();var h='<div class="center"><div class="big">🕯️</div><h1>The Blackthorn Affair</h1><p class="act" style="margin-top:0">Part 2</p><h2 style="margin-top:0">The Physician’s Ledger</h2>'+art("bt")+'<p class="sub">A Victorian murder mystery</p><p>London, January 1894. Dr Silas Pike has hanged for the murder at Blackthorn. Now a ledger sewn into his bag has led you to a dead physician on the Temple Stairs, a morphia ring, and a courier called the Steward. You have until the inquest on Monday.</p>';
-if(sv&&sv.started&&sv.evo&&sv.evo.length)h+='<button class="wide" data-f="cont">Continue the investigation</button>';
-if(p1)h+='<button class="wide'+(sv&&sv.evo&&sv.evo.length?' ghost':'')+'" data-f="newgame" data-a="1">Continue from Part 1 ('+ENDN[p1.ending]+', '+p1.score+' picarats)</button>';
-h+='<button class="wide'+((sv&&sv.evo&&sv.evo.length)||p1?' ghost':'')+'" data-f="newgame">'+(sv&&sv.evo&&sv.evo.length?'Start a new case':'New case')+'</button>';
+function title(){playPause();bg("bt");var sv=load(),p1=readP1();if(!PDIFFTOUCH&&sv&&sv.diff)PDIFF=sv.diff;var mode=PDIFF==="hard"?"Very Hard":"Standard";var h='<div class="center"><div class="big">🕯️</div><h1>The Blackthorn Affair</h1><p class="act" style="margin-top:0">Part 2</p><h2 style="margin-top:0">The Physician’s Ledger</h2>'+art("bt")+'<p class="sub">A Victorian murder mystery</p><p>London, January 1894. Dr Silas Pike has hanged for the murder at Blackthorn. Now a ledger sewn into his bag has led you to a dead physician on the Temple Stairs, a morphia ring, and a courier called the Steward. You have until the inquest on Monday.</p>';
+h+='<p class="act">Choose a difficulty</p><div class="diff"><button data-f="setdiff" data-a="std" class="'+(PDIFF==="hard"?"ghost":"on")+'"><b>Standard</b><span class="sm">A fair, approachable case. Plain puzzles and ordinary guidance.</span></button><button data-f="setdiff" data-a="hard" class="'+(PDIFF==="hard"?"on":"ghost")+'"><b>Very Hard</b><span class="sm">Deeper papers. Cross-check clocks, ledgers and ciphers. Little guidance.</span></button></div>';
+if(sv&&sv.started&&sv.evo&&sv.evo.length)h+='<button class="wide" data-f="cont">Continue the investigation ('+(sv.diff==="hard"?"Very Hard":"Standard")+')</button>';
+if(p1)h+='<button class="wide'+(sv&&sv.evo&&sv.evo.length?' ghost':'')+'" data-f="newgame" data-a="1">Continue from Part 1 ('+ENDN[p1.ending]+', '+p1.score+' picarats) · '+mode+'</button>';
+h+='<button class="wide'+((sv&&sv.evo&&sv.evo.length)||p1?' ghost':'')+'" data-f="newgame">'+(sv&&sv.evo&&sv.evo.length?'Start a new case: '+mode:'New case: '+mode)+'</button>';
 if(!p1)h+='<p class="sm">Haven’t played Part 1? <a href="../blackthorn/" style="color:var(--gold)">Play The Blackthorn Affair first</a>, or start here: a short recap will catch you up.</p>';
-h+='<p class="sm">Best with sound on. 🔊 River fog, a foghorn and a little background music, all made in your browser.</p></div>';app.innerHTML=h;window.scrollTo(0,0)}
-var PEND=0;
-function newgame(imp,force){if(imp!=null&&imp!=="")PEND=+imp;else if(!force)PEND=0;var sv=load();if(!force&&sv&&sv.evo&&sv.evo.length){modal('<h2>Start again?</h2><p>This clears your saved investigation.</p><button data-f="newgame2">Start again</button><button class="ghost" data-f="closeModal">Cancel</button>');return}
-closeModal();S=fresh();if(PEND){var r=readP1();if(r){S.p1=r;S.coins+=p1bonus(r)}}save();intro(0)}
-function cont(){S=load()||fresh();hall()}
+h+='<p class="sm">Best with sound on. Quiet rain, the consulting-room music, and a foghorn on the river, all made in your browser.</p></div>';app.innerHTML=h;window.scrollTo(0,0)}
+var PEND=0,PDIFF="std",PDIFFTOUCH=0;
+function setdiff(d){PDIFF=d==="hard"?"hard":"std";PDIFFTOUCH=1;title()}
+function newgame(imp,force,src){if(src==="keep")PEND=0;if(imp!=null&&imp!=="")PEND=+imp;else if(!force)PEND=0;var sv=load();if(!force&&sv&&sv.evo&&sv.evo.length){modal('<h2>Start again?</h2><p>This clears your saved investigation. Difficulty for the new case: '+(PDIFF==="hard"?"Very Hard":"Standard")+'.</p><button data-f="newgame2" data-a="title">Start again</button><button class="ghost" data-f="closeModal">Cancel</button>');return}
+var mode=(src==="keep")?((S&&S.diff)||"std"):(PDIFF||"std");PDIFFTOUCH=0;closeModal();S=fresh();S.diff=mode;if(PEND){var r=readP1();if(r){S.p1=r;S.coins+=p1bonus(r)}}playStart();save();intro(0)}
+function cont(){S=load()||fresh();if(!S.diff)S.diff="std";playStart();hall()}
 function pages(){var L=[];
 if(!S.p1){L.push({h:"Previously at Blackthorn",a:"bt",p:["November 1893. On a night of flood and storm, Lord Henry Ashcombe was poisoned with aconite in his port at Blackthorn Manor on the Yorkshire moors. You were Inspector Alden Voss of Scotland Yard, and you proved that his friend of forty years, Dr Silas Pike, had killed him.","Pike had been forging morphia prescriptions in Henry’s name to feed a habit. The Whitby chemist dispensed them on Mondays 9, 23 and 30 October, days when Henry was away in London. Henry found out and meant to report him. So Pike killed him and dressed the house with false clues."]});
 L.push({h:"The Household",a:"bt",p:["Crowe, the butler, served the family for thirty years in black cotton gloves. You caught him in one lie: he had sold six bottles of port to ‘a wine merchant in Whitby’, because his sister Agnes is in the sanatorium at Scarborough, and the fees... ‘I stoop in that passage, sir,’ he told you, of the low cellar way. Pike chose the cellar Crowe had left unlocked.","Lady Ashcombe had a son, Thomas, born before her marriage and given away. Edmund, the nephew, had forged a cheque to pay his gambling debts. Ellen Wren, the maid, was Henry’s natural daughter."]});
@@ -527,7 +594,8 @@ L.push({h:"The People",sus:1});L.push({h:"How to Investigate",help:1});return L}
 function intro(k){k=+k;var L=pages(),I=L[k];bg("bt");var h='<div>'+bar()+'<p class="act">Prologue '+(k+1)+' of '+L.length+'</p><h2>'+I.h+'</h2>';
 if(I.a)h+=art(I.a)+(I.m?'<div class="sus">'+faceK("qm")+'<b>Dr Lucian Marsh</b>, Harley Street physician. Sleek, rich and frightened. Owner of St Agatha’s Sanatorium, Scarborough. Found dead on Saturday morning.</div>':'')+(I.p1?'<div class="p1">'+I.p.map(function(p){return '<p>'+p+'</p>'}).join("")+'</div>':I.p.map(function(p){return '<p class="story">'+p+'</p>'}).join(""));
 if(I.sus){h+='<p class="sm">Six people with something to hide, and one at your side.</p>';P.forEach(function(p,i){h+='<div class="sus">'+face(i)+'<b>'+p.n+'</b>, '+sr(i)+'<br>'+sprof(i)+'</div>'})}
-if(I.help)h+='<div class="clue"><p>🔍 <b>Search places.</b> Tap the glowing marks on each picture. Evidence goes into your casebook, and every new object you examine earns a 🪙 coin.</p><p>🧩 <b>Solve puzzles.</b> Each place hides one puzzle built from what is in front of you. Hints cost a coin each.</p><p>🗣️ <b>Question people.</b> Everyone lies about something. When you hold evidence that breaks a statement, tap <b>⚖️ Challenge</b> and present it.</p><p>🕰️ <b>Build the timeline.</b> Thursday and Friday fill in as you learn the truth.</p><p>⚖️ <b>Accuse.</b> Name the killer, then prove motive, means and opportunity.</p><p class="sm">Your progress saves automatically.</p></div>';
+if(I.help)h+='<div class="clue"><p>🔍 <b>Search places.</b> Tap the glowing marks on each picture. Evidence goes into your casebook, and every new object you examine earns a 🪙 coin.</p><p>🧩 <b>Solve puzzles.</b> Each place hides one puzzle built from what is in front of you. Hints cost a coin each.</p><p>🗣️ <b>Question people.</b> Everyone lies about something. When you hold evidence that breaks a statement, tap <b>⚖️ Challenge</b> and present it.</p><p>🕰️ <b>Build the timeline.</b> Thursday and Friday fill in as you learn the truth.</p><p>⚖️ <b>Accuse.</b> Name the killer, then prove motive, means and opportunity.</p><p class="sm">Your progress saves automatically. A timer in the corner of the bar keeps the time.</p></div>';
+if(I.help&&hard())h+='<div class="clue"><b>Very Hard.</b> The puzzles will not point at their own answers. Clocks disagree, margins set the counting, and a scruple is not a grain. Everything you need is on the page in front of you. Hints still cost a coin. They nudge; they do not replace the papers until the last one.</div>';
 h+='<button class="wide" data-f="'+(k<L.length-1?'intro" data-a="'+(k+1):'hall')+'">'+(k<L.length-1?'Continue':'Begin the investigation')+'</button>';
 if(k<L.length-1)h+='<button class="ghost" data-f="hall">Skip prologue</button>';show(h+'</div>')}
 
@@ -537,7 +605,7 @@ function actTxt(n){if(n==2)return ["Your notebook is full of names. A surgeon ca
 return ["W. Stewart, care of 14 Campden Hill. You say it aloud in the cab, and then again, and the second time you hear it. Stewart. Steward.","Lady Ashcombe opens her London house to you"+(S.p1&&S.p1.ending=="full"?" without a single question. She trusts you, as you trusted the man she lent you.":" after one long, searching look.")+" Crowe is not at the door. Mrs Pell says he has gone out to the post.","And a boy from the Yard brings word: the chemist’s wash is ready at the Black Museum."]}
 function hall(){if(!S)S=load()||fresh();closeModal();var a=act();if(a>S.actSeen)return actScene(a);bg("bt");
 var h='<div>'+bar()+'<h2>London, January 1894</h2>'+art("bt");var lc=lieCount();
-h+='<p><span class="pill">📓 '+S.evo.length+' clues</span><span class="pill">🗣️ '+lc[0]+'/'+lc[1]+' lies caught</span><span class="pill">🧩 '+RM.filter(function(r){return S.sol[r.id]}).length+'/'+RM.length+' puzzles</span></p>';
+h+='<p><span class="pill">'+(hard()?'Very Hard':'Standard')+'</span><span class="pill">📓 '+S.evo.length+' clues</span><span class="pill">🗣️ '+lc[0]+'/'+lc[1]+' lies caught</span><span class="pill">🧩 '+RM.filter(function(r){return S.sol[r.id]}).length+'/'+RM.length+' puzzles</span></p>';
 [1,2,3].forEach(function(n){h+='<p class="act">'+ACTS[n][0]+': '+ACTS[n][1]+'</p>';RM.forEach(function(r,i){if(r.act!=n)return;var lk=r.act>a;var hf=r.hs.filter(function(x,j){return S.hot[r.id+j]}).length;var nw=r.id=="museum"&&a>=3&&!has("restored");
 h+='<button class="room'+(lk?' lock':'')+'" data-f="'+(lk?'locked':'room')+'" data-a="'+i+'"><span>'+(lk?'🔒':r.i)+' '+r.n+(nw?'<span class="newb">✨ new</span>':'')+'</span><span class="'+(S.sol[r.id]?'ok':'')+'">'+(lk?'locked':(S.sol[r.id]?'✓ solved':'')+' '+hf+'/'+r.hs.length+' 🔍')+'</span></button>'})});
 h+='<div class="nav"><button data-f="suspects">🗣️ People</button><button data-f="book">📓 Casebook</button><button data-f="timeline">🕰️ Timeline</button><button data-f="accuse" '+(allSolved()?'':'disabled')+'>⚖️ Accuse</button></div>';
@@ -546,14 +614,14 @@ h+='<button class="ghost" data-f="restart">↺ Restart</button><button class="gh
 function locked(i){toast("🔒 "+RM[i].n+" opens in "+ACTS[RM[i].act][0]+". Solve the puzzles in the places already open.")}
 function actScene(n){bg("bt");var h='<div>'+bar()+'<p class="act">'+ACTS[n][0]+'</p><h2>'+ACTS[n][1]+'</h2>'+art(n==2?"b4":"b7")+actTxt(n).map(function(p){return '<p class="story">'+p+'</p>'}).join("")+'<button class="wide" data-f="actok" data-a="'+n+'">Continue</button></div>';sting(n==3);show(h)}
 function actok(n){S.actSeen=+n;hall()}
-function restart(){modal('<h2>Restart?</h2><p>This wipes your saved progress and starts the case from the beginning.</p><button data-f="newgame2">Restart</button><button class="ghost" data-f="closeModal">Cancel</button>')}
+function restart(){modal('<h2>Restart?</h2><p>This wipes your saved progress and starts the case from the beginning.</p><button data-f="newgame2" data-a="keep">Restart</button><button class="ghost" data-f="closeModal">Cancel</button>')}
 
 /* ---------- rooms ---------- */
 function room(i,sel){i=+i;var r=RM[i];bg(r.img);
 var h='<div>'+bar()+back("hall",null,"London")+'<h2>'+r.i+' '+r.n+'</h2><div class="scene"><img alt="" src="'+img(r.img)+'">';
 r.hs.forEach(function(x,j){var d=S.hot[r.id+j];h+='<button class="hs'+(d?' done':'')+(sel==j?' sel':'')+'" style="left:'+x.x+'%;top:'+x.y+'%" data-f="hot" data-a="'+i+'" data-b="'+j+'" aria-label="'+esc(x.l)+'">'+(d?'<span>✓</span>':'')+'</button>'});
 h+='</div>';
-if(sel!=null&&sel!==""){var x=r.hs[+sel],ok=!x.req||x.req();h+='<div class="panel" id="panel"><b>'+x.l+'</b><br>'+(ok?x.t:x.no)+'</div>'}
+if(sel!=null&&sel!==""){var x=r.hs[+sel],ok=!x.req||x.req();h+='<div class="panel" id="panel"><b>'+x.l+'</b><br>'+(ok?val(x.t):val(x.no))+'</div>'}
 else h+='<p class="sub">'+r.en+'</p><p class="sm">Tap the glowing marks to examine things.</p>';
 var found=r.hs.filter(function(x,j){return S.hot[r.id+j]}).length;
 h+='<p class="sm">Examined '+found+' of '+r.hs.length+'.</p>';
@@ -568,9 +636,9 @@ if(x.flip&&n.length){room(i,j);setTimeout(function(){modal('<h2>Steward</h2><p c
 room(i,j)}
 
 /* ---------- puzzles ---------- */
-function pz(i,msg,good){i=+i;var r=RM[i],z=r.pz,hu=S.hu[r.id]||0;bg(r.img);
+function pz(i,msg,good){i=+i;var r=RM[i],z=Z(r),hu=S.hu[r.id]||0;bg(r.img);
 var h='<div>'+bar()+back("room",i,r.n)+'<h2>🧩 '+r.n+'</h2>';
-if(S.sol[r.id]){h+='<p class="ok">✓ Solved: '+z.ans[0].toUpperCase()+'</p><p>'+z.intro+'</p>'+z.q+'<p class="story">'+r.af+'</p>'+evlist(z.ev)+'<button class="wide" data-f="hall">Back to London</button>';return show(h+'</div>')}
+if(S.sol[r.id]){h+='<p class="ok">✓ Solved: '+ansLabel(z)+'</p><p>'+z.intro+'</p>'+z.q+'<p class="story">'+AF(r)+'</p>'+evlist(z.ev)+'<button class="wide" data-f="hall">Back to London</button>';return show(h+'</div>')}
 h+='<p>'+z.intro+'</p>'+z.q+'<p class="sm">'+z.a+'</p>';
 if(z.type=="pick"){h+='<div class="opts">';z.opts.forEach(function(o,k){h+='<button data-f="pick1" data-a="'+i+'" data-b="'+k+'">'+o+'</button>'});h+='</div>'}
 else h+='<input id="ans" data-i="'+i+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your answer" enterkeyhint="go"><button data-f="answer" data-a="'+i+'">Submit</button>';
@@ -579,20 +647,20 @@ for(var k=0;k<hu;k++)h+='<div class="hint">Hint '+(k+1)+': '+z.h[k]+'</div>';
 show(h+'</div>',!!msg);if(msg){var m=document.getElementById("msg");if(m&&m.scrollIntoView)m.scrollIntoView({block:"center"})}}
 function hint(i){i=+i;var r=RM[i],hu=S.hu[r.id]||0;if(hu>=3)return pz(i,"No more hints for this puzzle.");if(S.coins<1)return pz(i,"No coins left. Examine more objects: each new one earns a coin. Catching a lie earns one too.");S.coins--;S.hu[r.id]=hu+1;pz(i,"Hint revealed.",1)}
 var WRM=["✗ Not quite. Somewhere out on the river a foghorn groans, as if in sympathy.","✗ That’s not it. Look again at what is in front of you.","✗ No. The fog thickens at the window."];
-function wrong(i){var r=RM[i];S.wr[r.id]=(S.wr[r.id]||0)+1;var w=S.wr[r.id],m=WRM[(w-1)%WRM.length];if(w>=2&&(S.hu[r.id]||0)<3)m+=" A hint might help: tap 💡 below.";pz(i,m)}
+function wrong(i){var r=RM[i];S.wr[r.id]=(S.wr[r.id]||0)+1;var w=S.wr[r.id],m=WRM[(w-1)%WRM.length];if(w>=(hard()?3:2)&&(S.hu[r.id]||0)<3)m+=" A hint might help: tap 💡 below.";pz(i,m)}
 function answer(i){i=+i;var r=RM[i],el=document.getElementById("ans");if(!el)return;var v=norm(el.value);if(!v)return pz(i,"Write an answer first.");
-if(r.pz.ans.map(norm).indexOf(v)>-1)return solve(i);wrong(i)}
-function pick1(i,k){i=+i;var r=RM[i],o=r.pz.opts[+k];if(r.pz.ans.indexOf(o)>-1)return solve(i);wrong(i)}
-function solve(i){var r=RM[i],pts=Math.max(10,100-10*(S.wr[r.id]||0));S.sol[r.id]=1;S.score+=pts;give(r.pz.ev,1);sting(1);
-var h='<div>'+bar()+'<h2>✓ Solved! +'+pts+' picarats</h2>'+art(r.img)+'<p class="story">'+r.af+'</p>'+evlist(r.pz.ev,1);
+if(Z(r).ans.map(norm).indexOf(v)>-1)return solve(i);wrong(i)}
+function pick1(i,k){i=+i;var r=RM[i],z=Z(r),o=z.opts[+k];if(z.ans.indexOf(o)>-1)return solve(i);wrong(i)}
+function solve(i){var r=RM[i],z=Z(r),pts=Math.max(10,100-10*(S.wr[r.id]||0));S.sol[r.id]=1;S.score+=pts;give(z.ev,1);sting(1);
+var h='<div>'+bar()+'<h2>✓ Solved! +'+pts+' picarats</h2>'+art(r.img)+'<p class="story">'+AF(r)+'</p>'+evlist(z.ev,1);
 var a=act();h+='<button class="wide" data-f="hall">'+(a>S.actSeen?'The case turns...':'Back to London')+'</button><button class="wide ghost" data-f="room" data-a="'+i+'">Stay in '+r.n+'</button>';show(h+'</div>')}
-function evlist(ids,nw){return ids.map(function(id){var e=E[id];return '<div class="ev'+(nw?' new':'')+'"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+e.d+'</span></div>'}).join("")}
+function evlist(ids,nw){return ids.map(function(id){var e=E[id];return '<div class="ev'+(nw?' new':'')+'"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+ed(e)+'</span></div>'}).join("")}
 
 /* ---------- casebook and timeline ---------- */
 function tabs(on){return '<div class="tabs"><button class="'+(on==0?'on':'off')+'" data-f="book">Evidence</button><button class="'+(on==1?'on':'off')+'" data-f="timeline">Timeline</button><button class="'+(on==2?'on':'off')+'" data-f="suspects">People</button></div>'}
 function book(){bg("");var h='<div>'+bar()+back("hall",null,"London")+'<h2>📓 Casebook</h2>'+tabs(0);
 if(!S.evo.length)h+='<p class="sm">Nothing yet. Search the places on your list.</p>';
-["p","t","d"].forEach(function(k){var l=S.evo.filter(function(id){return E[id].k==k});if(!l.length)return;h+='<h3>'+KIND[k]+' ('+l.length+')</h3>'+l.slice().reverse().map(function(id){var e=E[id];return '<div class="ev"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+e.d+'</span></div>'}).join("")});
+["p","t","d"].forEach(function(k){var l=S.evo.filter(function(id){return E[id].k==k});if(!l.length)return;h+='<h3>'+KIND[k]+' ('+l.length+')</h3>'+l.slice().reverse().map(function(id){var e=E[id];return '<div class="ev"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+ed(e)+'</span></div>'}).join("")});
 show(h+'</div>')}
 function timeline(){bg("");var h='<div>'+bar()+back("hall",null,"London")+'<h2>🕰️ Wednesday to Saturday</h2>'+tabs(1)+'<p class="sm">The days fill in as you learn the truth.</p><div class="tl">';
 var known=0;TL.forEach(function(e){var kn=!e.k||e.k.some(has);if(kn)known++;var x=e.x;if(kn&&e.alt&&(typeof e.alt=="function"?e.alt():has(e.alt)))x=e.ax;
@@ -618,7 +686,7 @@ function ask(i,k){i=+i;k=+k;var q=P[i].ask[k];S.asked[i+"_"+k]=1;if(q.give)give(
 function present(i){i=+i;var p=P[i];var h='<div>'+bar()+back("talk",i,p.n)+'<h2>Challenge '+p.n+'</h2>';var j=activeLie(i);if(j>-1)h+='<div class="'+(lieOpen(i)?'lie':'said')+'"><b>Statement</b><br>'+p.lies[j].s+'</div>';
 h+='<p class="sm">'+(j>-1?'Tap the clue from your casebook that proves this statement false.':'Tap any clue to see their reaction.')+'</p>';
 if(!S.evo.length)h+='<p class="sm">Your casebook is empty. Search the places first.</p>';
-["p","t","d"].forEach(function(k){var l=S.evo.filter(function(id){return E[id].k==k});if(!l.length)return;h+='<h3>'+KIND[k]+'</h3>';l.slice().reverse().forEach(function(id){var e=E[id];h+='<button class="ev" data-f="doPresent" data-a="'+i+'" data-b="'+id+'"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+e.d+'</span></button>'})});
+["p","t","d"].forEach(function(k){var l=S.evo.filter(function(id){return E[id].k==k});if(!l.length)return;h+='<h3>'+KIND[k]+'</h3>';l.slice().reverse().forEach(function(id){var e=E[id];h+='<button class="ev" data-f="doPresent" data-a="'+i+'" data-b="'+id+'"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+ed(e)+'</span></button>'})});
 h+=back("talk",i,"Back to "+p.n);show(h+'</div>')}
 var DEF=["‘I don’t see what that has to do with me, Inspector.’","They look at it, then at you, and say nothing.","‘Is that meant to frighten me?’","‘You’ll forgive me if I fail to see the connection.’"];
 /* a need entry may be "a+b": both must be held, and presenting either counts */
@@ -636,13 +704,13 @@ else say+='<div class="nudge">💡 Try presenting <b>'+own[0].split("+").map(fun
 talk(i,say)}
 
 /* ---------- accusation ---------- */
-var STEPS=[["motive","Motive","Why would they kill Dr Marsh? Choose the evidence that shows what drove the killer."],["means","Means","How was it done? Choose the evidence that ties the killer to the poison."],["opp","Opportunity","When? Choose the evidence that shows the killer was free, and near the Temple Stairs, at half past ten on Friday."]];
+var STEPS=[["motive","Motive","Why this person? Choose the evidence that shows what they would lose if Marsh named the Steward."],["means","Means","How was the dose given? Choose the evidence that puts the chloral and the morphia in this person's hands."],["opp","Opportunity","Where were they at half past ten? Choose the evidence that puts this person out by the river in time to seat Marsh on the stairs."]];
 function accuse(){if(!allSolved())return hall();bg("bt");ACC={};var h='<div>'+bar()+back("hall",null,"London")+'<h2>⚖️ The Accusation</h2><p>It is Sunday night. The inquest sits in the morning. You set out your casebook on Lady Ashcombe’s kitchen table. Name the killer, then prove it.</p><p class="sm">Check your timeline first. Someone has been very careful to point you the wrong way.</p>'+(has("restored")?'':'<p class="sm">🔒 One blotted line still hides a word. Are you sure you are ready?</p>');
 P.forEach(function(p,i){h+='<div class="sus">'+face(i)+'<b>'+p.n+'</b>, '+sr(i)+'<br>'+sprof(i)+'<button class="wide" data-f="accuse2" data-a="'+i+'">Accuse '+p.n+'</button></div>'});show(h+'</div>')}
 function accuse2(s,step){if(s!=null&&s!=="")ACC.s=+s;step=+(step||0);var st=STEPS[step];var h='<div>'+bar()+back("accuse",null,"Choose again")+'<h2>⚖️ '+P[ACC.s].n+': '+st[1]+'</h2><p class="act">Step '+(step+1)+' of 3</p><p class="sm">'+st[2]+'</p>';
-["p","t","d"].forEach(function(k){var l=S.evo.filter(function(id){return E[id].k==k});if(!l.length)return;h+='<h3>'+KIND[k]+'</h3>';l.slice().reverse().forEach(function(id){var e=E[id];h+='<button class="ev" data-f="pick" data-a="'+step+'" data-b="'+id+'"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+e.d+'</span></button>'})});show(h+'</div>')}
+["p","t","d"].forEach(function(k){var l=S.evo.filter(function(id){return E[id].k==k});if(!l.length)return;h+='<h3>'+KIND[k]+'</h3>';l.slice().reverse().forEach(function(id){var e=E[id];h+='<button class="ev" data-f="pick" data-a="'+step+'" data-b="'+id+'"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+ed(e)+'</span></button>'})});show(h+'</div>')}
 function pick(step,id){step=+step;ACC[STEPS[step][0]]=id;if(step<2)return accuse2(null,step+1);
-var h='<div>'+bar()+'<h2>⚖️ Your case</h2><div class="sus">'+face(ACC.s)+'<b>'+P[ACC.s].n+'</b>, '+sr(ACC.s)+'</div>';STEPS.forEach(function(st){var e=E[ACC[st[0]]];h+='<p class="act">'+st[1]+'</p><div class="ev"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+e.d+'</span></div>'});
+var h='<div>'+bar()+'<h2>⚖️ Your case</h2><div class="sus">'+face(ACC.s)+'<b>'+P[ACC.s].n+'</b>, '+sr(ACC.s)+'</div>';STEPS.forEach(function(st){var e=E[ACC[st[0]]];h+='<p class="act">'+st[1]+'</p><div class="ev"><span class="ic">'+e.i+'</span><span><b>'+e.t+'</b>'+ed(e)+'</span></div>'});
 h+='<button class="wide" data-f="verdict">Make the accusation</button><button class="wide ghost" data-f="accuse">Start the accusation again</button>';show(h+'</div>')}
 var OKS={motive:["dates","agnes","confession"],means:["flask","register"],opp:["pell","muddy","riverturn","bootwelt"]};
 var TEA='<p class="story">That evening, at Campden Hill, Crowe brings you tea in his black cotton gloves and sets it down without a sound. ‘Will that be all, sir?’</p>';
@@ -651,16 +719,19 @@ var WRONG=["Dr Evelyn Hale is convicted on the syringe from her theatre and the 
 "Hester Kell is convicted on her own token and her trade. The magistrate calls her ‘a corrupter of the river’. She goes to Holloway. Within a week the docks have found another supplier, and the trade goes on as before.",
 "Thomas Lane is hanged on his own register and the morphia behind the curtain. Lady Ashcombe sits through every day of the trial and does not speak. She has lost her son twice.",
 "Edmund is hanged on the mud, the debt and the lie about Leeds. He swears to the end that he never left the card table, and that Crowe came in muddy. Nobody listens to a gambler."];
-function verdict(){var s=ACC.s,h;S.ended=1;
-if(s!=CROWE){h='<div class="center"><div class="big">🌑</div><h1>The Wrong Person</h1>'+art("b1")+'<p class="story">'+WRONG[s]+'</p>'+TEA+'<p class="sub">The real killer walked free. Look again at who read the case to you, and at your timeline.</p><button class="wide" data-f="reopen">Reopen the case</button><button class="wide ghost" data-f="newgame">Start a new investigation</button></div>';sting();return show(h)}
+var P3L='<a class="btnlink" href="../blackthorn3/">Play Part 3: The Quiet Account</a>';
+function saveResult(kind){var lies=0;for(var k in (S.caught||{}))if(S.caught[k])lies++;try{localStorage.setItem("blackthorn2_result",JSON.stringify({ending:kind,score:S.score||0,diff:S.diff||"std",lies:lies}))}catch(e){}}
+function modeLine(){return '<p class="sub">'+(hard()?"Very Hard":"Standard")+" · "+playFmt(S.play||playNow())+"</p>"}
+function verdict(){var s=ACC.s,h;S.ended=1;playPause();
+if(s!=CROWE){saveResult("wrong");h='<div class="center"><div class="big">🌑</div><h1>The Wrong Person</h1>'+art("b1")+'<p class="story">'+WRONG[s]+'</p>'+TEA+'<p class="sub">The real killer walked free. Look again at who read the case to you, and at your timeline.</p>'+modeLine()+'<button class="wide" data-f="reopen">Reopen the case</button>'+P3L+'<button class="wide ghost" data-f="newgame">Start a new investigation</button></div>';sting();return show(h)}
 var full=OKS.motive.indexOf(ACC.motive)>-1&&OKS.means.indexOf(ACC.means)>-1&&OKS.opp.indexOf(ACC.opp)>-1;
 if(!full){var miss=STEPS.filter(function(st){return OKS[st[0]].indexOf(ACC[st[0]])<0}).map(function(st){return st[1].toLowerCase()});
-h='<div class="center"><div class="big">🕯️</div><h1>A Thin Case</h1>'+art("b7")+'<p class="story">You name Crowe. Mrs Pell sits down very suddenly. Crowe says nothing at all. But your case for '+miss.join(" and ")+' will not stand up, and in the morning the magistrate will not commit a servant on ‘a lady’s cook’s say-so and some mud’.</p><p class="story">Crowe is released into Lady Ashcombe’s service. In March, Agnes dies at St Agatha’s, and Crowe disappears. A letter in his precise hand reaches you at the Yard: ‘I am sorry, sir. You were kind to me.’</p><p class="sub">Right person, thin proof. Pick evidence that truly proves motive, means and opportunity.</p><button class="wide" data-f="reopen">Reopen the case</button><button class="wide ghost" data-f="newgame">Start a new investigation</button></div>';sting();return show(h)}
-h='<div class="center"><div class="big">⚖️</div><h1>Case Closed</h1>'+art("b7")+'</div><div><div class="clue"><p><b>The truth.</b> William Crowe was the Steward. On the Mondays Lord Ashcombe was in London, he carried Pike’s forged prescriptions from the Whitby chemist for Dr Marsh, and Marsh kept his sister Agnes at St Agatha’s for nothing.</p><p>On Wednesday Marsh’s letter came to your lodgings. Crowe steamed it open and read that Marsh would name the Steward. On Thursday, as ‘W. Stewart’, he took syringe No. 7 from the St Lazarus theatre, bought chloral at Lane’s, and asked Hester Kell for a token. On Friday he bought the rest of the dose and sent Marsh a note signed ‘V.’.</p><p>At half past ten, in the fog, he met Marsh on the Temple Stairs with a lantern and a flask: ‘the Inspector’s compliments, sir, against the cold’. He helped him down to step 8, put the token in his pocket and the clean syringe in his hand, and took the flask away. At a quarter past eleven he came to the club to wait with you, with the river on his boots.</p></div>'+face(CROWE,"lg")+'<p class="story" style="clear:both">Crowe takes off his black gloves, one finger at a time, and lays them on the table. ‘He’d have named me on Friday, sir, and they’d have turned her into the street by Monday.’ He asks only that Agnes be cared for. Lady Ashcombe, white to the lips, says that she will pay.</p><p class="story">At the door, between two constables, he stops and looks back at you. ‘Dr Marsh wasn’t the top of it, sir. Ask who paid him.’</p><p class="sub">You earned '+S.score+' of '+MAXS+' picarats.</p><p class="sm">To be continued in Part 3.</p><button class="wide" data-f="newgame">Play again</button><button class="wide ghost" data-f="reopen">Back to London</button><button class="wide ghost" data-f="title">Title screen</button></div>';sting(1);show(h)}
-function reopen(){S.ended=0;save();hall()}
+saveResult("thin");h='<div class="center"><div class="big">🕯️</div><h1>A Thin Case</h1>'+art("b7")+'<p class="story">You name Crowe. Mrs Pell sits down very suddenly. Crowe says nothing at all. But your case for '+miss.join(" and ")+' will not stand up, and in the morning the magistrate will not commit a servant on ‘a lady’s cook’s say-so and some mud’.</p><p class="story">Crowe is released into Lady Ashcombe’s service. In March, Agnes dies at St Agatha’s, and Crowe disappears. A letter in his precise hand reaches you at the Yard: ‘I am sorry, sir. You were kind to me.’</p><p class="sub">Right person, thin proof. Pick evidence that truly proves motive, means and opportunity.</p>'+modeLine()+'<button class="wide" data-f="reopen">Reopen the case</button>'+P3L+'<button class="wide ghost" data-f="newgame">Start a new investigation</button></div>';sting();return show(h)}
+h='<div class="center"><div class="big">⚖️</div><h1>Case Closed</h1>'+art("b7")+'</div><div><div class="clue"><p><b>The truth.</b> William Crowe was the Steward. On the Mondays Lord Ashcombe was in London, he carried Pike’s forged prescriptions from the Whitby chemist for Dr Marsh, and Marsh kept his sister Agnes at St Agatha’s for nothing.</p><p>On Wednesday Marsh’s letter came to your lodgings. Crowe steamed it open and read that Marsh would name the Steward. On Thursday, as ‘W. Stewart’, he took syringe No. 7 from the St Lazarus theatre, bought chloral at Lane’s, and asked Hester Kell for a token. On Friday he bought the rest of the dose and sent Marsh a note signed ‘V.’.</p><p>At half past ten, in the fog, he met Marsh on the Temple Stairs with a lantern and a flask: ‘the Inspector’s compliments, sir, against the cold’. He helped him down to step 8, put the token in his pocket and the clean syringe in his hand, and took the flask away. At a quarter past eleven he came to the club to wait with you, with the river on his boots.</p></div>'+face(CROWE,"lg")+'<p class="story" style="clear:both">Crowe takes off his black gloves, one finger at a time, and lays them on the table. ‘He’d have named me on Friday, sir, and they’d have turned her into the street by Monday.’ He asks only that Agnes be cared for. Lady Ashcombe, white to the lips, says that she will pay.</p><p class="story">At the door, between two constables, he stops and looks back at you. ‘Dr Marsh wasn’t the top of it, sir. Ask who paid him.’</p><p class="sub">You earned '+S.score+' of '+MAXS+' picarats. '+(hard()?"Very Hard":"Standard")+' · '+playFmt(S.play||playNow())+'.</p><p class="sm">Dr Marsh was not the top of it. Part 3 asks who paid him.</p>'+P3L+'<button class="wide" data-f="newgame">Play again</button><button class="wide ghost" data-f="reopen">Back to London</button><button class="wide ghost" data-f="title">Title screen</button></div>';saveResult("full");sting(1);show(h)}
+function reopen(){S.ended=0;playStart();save();hall()}
 
 /* ---------- events ---------- */
-var F={cont:cont,newgame:function(a){newgame(a)},newgame2:function(){newgame(null,1)},closeModal:closeModal,intro:intro,hall:hall,locked:locked,actok:actok,restart:restart,title:title,room:function(a){room(a)},hot:hot,pz:function(a){pz(a)},hint:hint,answer:answer,pick1:pick1,book:book,timeline:timeline,suspects:suspects,talk:function(a){talk(a)},ask:ask,present:present,doPresent:doPresent,accuse:accuse,accuse2:function(a){accuse2(a,0)},pick:pick,verdict:verdict,reopen:reopen,mute:function(){toggleMute()}};
+var F={cont:cont,newgame:function(a){newgame(a)},newgame2:function(a){newgame(null,1,a)},closeModal:closeModal,intro:intro,hall:hall,locked:locked,actok:actok,restart:restart,title:title,room:function(a){room(a)},hot:hot,pz:function(a){pz(a)},hint:hint,answer:answer,pick1:pick1,book:book,timeline:timeline,suspects:suspects,talk:function(a){talk(a)},ask:ask,present:present,doPresent:doPresent,accuse:accuse,accuse2:function(a){accuse2(a,0)},pick:pick,verdict:verdict,reopen:reopen,mute:function(){toggleMute()},setdiff:function(a){setdiff(a)}};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(!b||b.disabled)return;initAudio();var f=F[b.dataset.f];if(f){e.preventDefault();f(b.dataset.a,b.dataset.b)}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="ans"){e.preventDefault();answer(e.target.dataset.i)}});
 
