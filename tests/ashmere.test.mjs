@@ -169,8 +169,8 @@ async function play(page, hard) {
   await fit(page);
 
   const open = hard
-    ? ["next", "next", "alarm", "next", "next", "lie", "next"]
-    : ["next", "next", "door", "next", "next", "truth", "next"];
+    ? ["next", "next", "next", "alarm", "next", "next", "lie", "next"]
+    : ["next", "next", "next", "door", "next", "next", "truth", "next"];
   for (const id of open) await choose(page, id);
   assert((await scene(page)) === "generator", await scene(page));
   await generator(page, hard);
@@ -186,10 +186,12 @@ async function play(page, hard) {
     assert((await scene(page)) === "gen_done", await scene(page));
     await choose(page, "next");
     await choose(page, "open");
+    await choose(page, "next");
     await choose(page, "shove");
     await choose(page, "next");
     await choose(page, "comfort");
   }
+  await choose(page, "next");
   await choose(page, "next");
   await choose(page, hard ? "scaffold" : "bakery");
   assert((await scene(page)) === "pharmacy", await scene(page));
@@ -213,6 +215,9 @@ async function play(page, hard) {
     : ["E", "E", "N", "N", "N", "N"];
   await nave(page, dirs);
   await choose(page, hard ? "leavebook" : "carry");
+  assert((await page.locator("#timebar").count()) === 0, "timer running on the bell story page");
+  await choose(page, "next");
+  assert((await page.locator("#timebar").count()) === 1, "bell choice page has no timer");
   await choose(page, hard ? "cut" : "ring");
   if (hard) {
     const body = await page.locator("#app").innerText();
@@ -261,7 +266,11 @@ async function silence(page) {
   await choose(page, "next");
   await choose(page, "next");
   assert((await scene(page)) === "bay", await scene(page));
-  await page.waitForFunction(() => /You do not move/.test(document.body.innerText), null, { timeout: 12000 });
+  assert((await page.locator("#timebar").count()) === 0, "timer on the bay story page");
+  await choose(page, "next");
+  assert((await scene(page)) === "bay_go", await scene(page));
+  assert((await page.locator("#timebar").count()) === 1, "choice page has no timer");
+  await page.waitForFunction(() => /You do not move/.test(document.body.innerText), null, { timeout: 15000 });
   assert((await scene(page)) === "corridor", await scene(page));
   const saved = await page.evaluate(() => localStorage.getItem("ashmere_ep1_v1"));
   assert(saved && saved.includes("froze"), "silence saved");
@@ -272,6 +281,7 @@ async function resume(page) {
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: "domcontentloaded" });
   await click(page, '[data-act="begin"]');
+  await choose(page, "next");
   await choose(page, "next");
   await choose(page, "next");
   await choose(page, "door");

@@ -43,13 +43,15 @@ At the wagon, if the bite was hidden:
 
 If the bite was not hidden, or Callum is dead or shut in the box: run to Noah and he lives; run to the path, or do nothing, and he dies; the wedge keeps both. Jonah lives. Maeve is not bitten.
 
-Tess Briggs lives through this episode. Without glucose she is shaky, and the crossing gives you less time. Ivy lives either with you or bolted in the tower. Dana Holt lives. Maeve lives. A burned hand or a bitten arm is still living.
+Tess Briggs lives through this episode. Without glucose she is shaky on the path. Ivy lives either with you or bolted in the tower. Dana Holt lives. Maeve lives. A burned hand or a bitten arm is still living.
 
 Wick Farm hears a real warning only if you ring three strokes. One slipped stroke is a maybe. Silence is no warning.
 
 ## Timed choices
 
-The bar is the decision running out. The quiet line is the same as waiting. On these beats the quiet line is: do nothing in bay two, freeze in the sluice, stay on the pavement, let the rope slip, stand still at the wagon.
+Each of these is two pages. The first is the story, and you leave it with Continue, in your own time. The second is only the choice. The bar is ten seconds, and it does not start until that page. The quiet line is the same as waiting it out.
+
+The quiet lines are: do nothing in bay two, freeze in the sluice, stay on the pavement, let the rope slip, stand still at the wagon.
 
 Doing nothing in the bay costs Jonah's ease. Freezing in the sluice kills Callum. Staying on the pavement makes the man at the shelter see you. A slipped rope is one stroke, not three. Standing still at the wagon means Jonah chooses Tess, and Noah dies.
 
@@ -90,7 +92,7 @@ Altar is up the screen, north. The font is to the right, east. Red tiles are ins
 
 From the porch, two paces towards the font, then four towards the altar. In the direction buttons: font, font, altar, altar, altar, altar.
 
-Five falls back to the porch, and Ivy opens the gallery. That way is loud, and the crossing is shorter for it.
+Five falls back to the porch, and Ivy opens the gallery. That way is loud. The field can hear it. The choice at the wagon is still ten seconds.
 
 ### The signal box
 

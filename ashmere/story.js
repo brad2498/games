@@ -772,12 +772,22 @@
     bg: "ward",
     who: "callum",
     say: "Bay two",
-    time: 7,
     body: [
       "Priya Shah is in the bed by the window. An hour ago she had a fever and a bite on her wrist from the driver they pulled out of the ditch on the bypass. Maeve called it a contaminated wound and wrote him up for antibiotics the town does not have.",
       "Priya is sitting up. The sheet is on the floor. Her eyes are open and they are not looking at anything you can name. The driver is not in this bay. Callum took him down to the sluice for clean linen, and Callum has not come back.",
-      "The stuck bell is useless. You have a few seconds before she gets her feet on the lino."
+      "The stuck bell is useless. She is getting her feet onto the lino."
     ],
+    choices: [{ id: "next", label: "Continue", next: "bay_go" }]
+  });
+
+  add("bay_go", {
+    place: "Bay Two",
+    clock: "02:16",
+    bg: "ward",
+    who: "callum",
+    say: "Bay two",
+    time: 10,
+    body: ["Priya is up. The door, the alarm, or the drip stand."],
     choices: [
       { id: "alarm", label: "Hit the alarm anyway", next: "corridor", flag: { opener: "alarm" }, major: "When Priya sat up, you hit the stuck alarm." },
       { id: "door", label: "Shut the bay door", next: "corridor", flag: { opener: "door" }, major: "When Priya sat up, you shut the bay door." },
@@ -943,11 +953,21 @@
     bg: "ward",
     who: "callum",
     say: "Callum",
-    time: 6,
     body: [
-      "The bolt is loud. The driver turns at the sound, and a second shape, the one Callum counted, rises from behind the sink. Callum shoves the linen trolley and it is not enough. His hand is on the door frame. Yours can be on him, or on the trolley, or nowhere.",
-      "Jonah is in the way, brave and narrow. Maeve says your name once, not loudly."
+      "The bolt is loud. The driver turns at the sound, and a second shape, the one Callum counted, rises from behind the sink. Callum shoves the linen trolley and it is not enough. His hand is on the door frame.",
+      "Jonah is in the way, brave and narrow. Maeve says your name once, not loudly. Your hands can go to the trolley, or to Callum, or nowhere."
     ],
+    choices: [{ id: "next", label: "Continue", next: "sluice_go" }]
+  });
+
+  add("sluice_go", {
+    place: "The sluice",
+    clock: "02:57",
+    bg: "ward",
+    who: "callum",
+    say: "Callum",
+    time: 10,
+    body: ["His hand is on the frame. The trolley, or him, or nothing."],
     choices: [
       { id: "shove", label: "Shove the trolley into them, then drag him.", next: "sluice_clean", trust: { maeve: 1, jonah: 1 }, flag: { sluiceHow: "clean", callum: "clean" }, remember: "jonah", memory: "You went into the sluice and brought Callum out.", major: "You brought Callum out of the sluice clean." },
       { id: "drag", label: "Drag him now. Don't wait for the trolley.", next: "sluice_bitten", trust: { maeve: 1 }, flag: { sluiceHow: "bitten", callum: "bitten" }, major: "You dragged Callum out. He was bitten on the way." },
@@ -1071,7 +1091,6 @@
     bg: "street",
     who: "jonah",
     say: "Jonah",
-    time: 7,
     body: function (S) {
       var extra = "You go out the side door in a line: Maeve, then Jonah, then you.";
       if (S.flag.callum === "clean" || S.flag.callum === "bitten") extra = "Callum comes too, sleeve down, walking as if walking is a professional duty. Maeve has the drug key. You have the spanner.";
@@ -1084,6 +1103,17 @@
         "The bakery alley is on your left. The scaffold over Fenwick's is on your right. The shelter itself is a glass box with one way in."
       ];
     },
+    choices: [{ id: "next", label: "Continue", next: "shelter_go" }]
+  });
+
+  add("shelter_go", {
+    place: "The bus shelter",
+    clock: "03:26",
+    bg: "street",
+    who: "jonah",
+    say: "Jonah",
+    time: 10,
+    body: ["He is off the kerb. The alley, the scaffold, or the wait."],
     choices: [
       { id: "bakery", label: "Through the bakery alley", next: "pharmacy", flag: { shelter: "bakery" }, major: "At the shelter, you cut through the bakery alley." },
       { id: "scaffold", label: "Under the chemist's scaffold", next: "pharmacy", flag: { shelter: "scaffold" }, major: "At the shelter, you went under the scaffold." },
@@ -1359,7 +1389,6 @@
     bg: "church",
     who: "ivy",
     say: "Ivy",
-    time: 8,
     body: function (S) {
       var p = "Ivy puts the rope in reach and does not put it in your hand. That part is yours.";
       if (S.flag.promise === "yes") p = "\"You promised,\" Ivy says. \"Three strokes. Ned and Ruth. Then we go to the crossing and we are not heroes about it.\"";
@@ -1371,6 +1400,17 @@
         "Three strokes will cross the fen. No strokes will keep this church a secret. The rope does not care which of you is right."
       ];
     },
+    choices: [{ id: "next", label: "Continue", next: "bell_go" }]
+  });
+
+  add("bell_go", {
+    place: "The bell rope",
+    clock: "05:36",
+    bg: "church",
+    who: "ivy",
+    say: "Ivy",
+    time: 10,
+    body: ["The rope is in reach. Three strokes, or none."],
     choices: function (S) {
       var broken = S.flag.promise === "yes" ? -1 : 0;
       return [
@@ -1552,12 +1592,13 @@
       if (S.flag.hidBite) lines.push("Callum is on the steps below you, sleeve down, too quiet. He said he was catching his breath. His breath is wrong.");
       if (S.flag.callumBox) lines.push("The inner door of the box is already half shut. Callum is on the living side of it, for as long as that word holds.");
       if (S.flag.bell === "ring") lines.push("The field is closer than it was. The bell bought this hurry.");
+      if (S.flag.naveLoud) lines.push("The gallery stair was loud. The field has had time to hear a living person in the church.");
+      if (S.flag.earlyHorde) lines.push("The road horn has already stirred the nearer field.");
       if (!S.flag.hasGlucose) lines.push("Tess, on the path, is grey around the mouth. The glucose is in a cellar you have already left.");
-      var secs = ASH.climaxSeconds(S);
-      lines.push("You have a few seconds. " + secs + " of them, and then the wagon, or Jonah, will choose without you.");
+      lines.push("When you step out, the lane will give you ten seconds. Then the wagon, or Jonah, will choose without you.");
       return lines;
     },
-    choices: [{ id: "next", label: "Choose", next: "climax" }]
+    choices: [{ id: "next", label: "Continue", next: "climax" }]
   });
 
   add("climax", {
@@ -1566,10 +1607,8 @@
     bg: "crossing",
     who: "tess",
     say: "The lane",
-    time: function (S) { return ASH.climaxSeconds(S); },
-    body: [
-      "Noah is under the wagon. Tess and Jonah are on the path. The chain is singing. If you stand still, someone else will spend their body on a choice."
-    ],
+    time: 10,
+    body: ["The chain is singing. Noah is under the wagon. Tess and Jonah are on the path."],
     choices: function (S) {
       var list = [
         { id: "noah", label: "Run to Noah, under the wagon.", next: "route_end", flag: { climax: "noah" }, major: "At the wagon, you ran to Noah." },
@@ -1895,6 +1934,73 @@
     return S;
   };
 
+  ASH.LOOKS = {
+    intro: "Ashmere at night from the rise: brick terraces, the church tower, a moon, frost on the glass.",
+    ch_ward: "Chapter card. The cottage hospital, one storey, a bell that will not ring.",
+    bay: "Bay two. Priya Shah sitting up in the bed by the window, the sheet on the floor.",
+    bay_go: "Close on Priya on her feet. A bay door, a stuck alarm, a drip stand. A choice, almost no text.",
+    corridor: "Hospital corridor, lights dipping. Jonah Hart with a folded blanket.",
+    jonah_line: "Jonah at the dark end of the corridor. Maeve Quinn arriving, coat half on.",
+    maeve_ask: "Maeve in the office doorway, keys in hand, asking what you saw.",
+    plan: "The office. A drugs chart used as a map. Callum's voice through the wall.",
+    generator: "Boiler room. A green generator, an August plate, Maeve holding the torch.",
+    route_after_gen: "No picture. The night passes straight through.",
+    maeve_notes: "Boiler room in the new light. Maeve reading Priya's chart aloud.",
+    gen_done: "Boiler room. Thin yellow light holding in the corridor beyond.",
+    sluice_door: "Sluice fire door, wired glass. Callum and the standing driver beyond it.",
+    sluice_timed: "The sluice opening. The driver turning, a second shape by the sink, Callum's hand on the frame.",
+    sluice_go: "Tight on the doorway: the linen trolley, Callum's hand, the gap. A choice, almost no text.",
+    sluice_clean: "Corridor lino. Callum sitting, cuff torn but the skin whole. The door shut.",
+    sluice_bitten: "Callum on the lino. Torn cuff, a dark oval on the arm. Jonah turned away.",
+    sluice_sealed: "The bolted sluice door. A hand on the wired glass. Jonah beside it.",
+    sluice_froze: "Maeve shutting the sluice herself. Jonah on the lino with the blanket.",
+    callum_arm: "Close on Callum's arm and a clean towel. Maeve's back at the drug cupboard.",
+    jonah_after: "Staff room. A clock ten minutes wrong. Jonah with a glass of water.",
+    ch_street: "Chapter card. Frost on the parked cars. The newsagent's light left on.",
+    shelter: "High street at night. A man in a hi-vis jacket at the bus shelter timetable.",
+    shelter_go: "The man coming off the kerb. Bakery alley one side, chemist's scaffold the other. A choice.",
+    pharmacy: "Fenwick's chemist. The keypad, the intact window, bottles in the dark.",
+    arthur: "Arthur Fenwick on the floor behind his counter, one arm towards the phone, his coat nearby.",
+    crown: "The Crown and Anchor, the only lit window. Noah on the door chain. Tess in a school jumper. A photo of a coach driver.",
+    deal: "The bar. A padlocked cellar hatch. The pharmacy bag. Tess and Noah.",
+    cellar: "A dry pub cellar. Tins, water cans, a torch, an old haversack.",
+    cellar_done: "Back in the bar. The packed bag. Tess looking to see if the glucose is in it.",
+    radio: "Back room. The parish radio on a beer crate. A fete poster peeling off the wall.",
+    dana_talk: "The same back room, the set live. Dana is a voice in a cold car, not a face in the room.",
+    dana_name: "Back room. Noah in the doorway with a crate, not close enough to hear.",
+    ch_church: "Chapter card. Church Lane, and the tower of St Olave's ahead.",
+    road: "Church Lane at night. The group on the verge. A yew and the dark tower.",
+    porch: "The shut porch door. Ivy's voice through the wood. Cold hymn-book dark.",
+    nave: "The nave aisle. Pews, damp, and the dead who got up in them. The vestry door far off.",
+    vestry: "The vestry. A parish register in a carrier bag. The bell rope through the ceiling. The nave door thumping.",
+    bell: "Ivy and the hemp bell rope. Dust coming off the bolt. Jonah and Tess ready to run.",
+    bell_go: "The rope in reach, nothing else. A choice, almost no text.",
+    route_ivy: "No picture. The night passes straight through.",
+    ivy_comes: "The tower stair. Ivy in her coat, coming down, the vestry key in her hand.",
+    ivy_stays: "The tower door from the slit. The bolt going home. A dark tower against the sky.",
+    ch_gate: "Chapter card. A stopped goods train across Wick Lane level crossing.",
+    crossing: "The crossing at night. Three wagons, an open cab, the gate chained to the last wagon. The signal box on stilts.",
+    route_box: "No picture. The night passes straight through.",
+    callum_shuts: "The signal box steps. Callum stopped outside, sleeve down, not coming in.",
+    signal: "Inside the signal box. Black levers, a pinch bar under the window, Noah's shoulders under the wagon.",
+    climax_setup: "From the box window: the wagon shifting, Noah pinned by the chain, Tess slipped on the marsh path.",
+    climax: "The crossing at the moment of the choice. Wagon, path, singing chain. Almost no text.",
+    route_end: "No picture. The night passes straight through.",
+    res_both: "The wagon stopped by a pinch bar. Noah clear, Tess on the verge in Jonah's arms.",
+    res_both_bitten: "The same stopped wagon. Maeve still on the bar, sleeve jerked, Callum coming off the steps wrong.",
+    res_noah: "Noah on his knees by the rail. Tess and Jonah already up the bank.",
+    res_noah_jonah: "Noah clear. Jonah still on the wrong side of the rail as Callum comes down the steps.",
+    res_path: "The marsh verge. Tess and Jonah up. The wagon and the chain where Noah was.",
+    res_path_bitten: "The verge, Tess very still. Maeve coming up the bank with one arm behind her back.",
+    res_froze: "The signal box steps, you unmoving. Jonah between Tess and the rail. The wagon taking the chain.",
+    res_froze_bitten: "Jonah with Tess on the grass. Maeve at the box door as Callum reaches her.",
+    cliff: "Grey dawn. Dana's patrol car. A pale coach, two headlights, a man in a hi-vis jacket whose head is at the wrong angle. Tess at your sleeve.",
+    summary: "Dawn over the lane. The night's choices, and who is left. No new action."
+  };
+  Object.keys(ASH.scenes).forEach(function (id) {
+    if (ASH.LOOKS[id]) ASH.scenes[id].look = ASH.LOOKS[id];
+  });
+
   ASH.selfCheck = function () {
     function assert(cond, msg) {
       if (!cond) throw new Error(msg || "assert");
@@ -1971,7 +2077,7 @@
     noise = ASH.radioPick("hard", noise, "trent");
     assert(noise.noise && !noise.win, "noise");
 
-    var happy = ["next", "next", "door", "next", "next", "truth", "next", "puzzle", "next", "open", "shove", "next", "comfort", "next", "bakery", "puzzle", "cover", "ask", "honest", "puzzle", "next", "puzzle", "report", "next", "next", "promise", "puzzle", "carry", "ring", "next", "next", "next", "puzzle", "next"];
+    var happy = ["next", "next", "next", "door", "next", "next", "truth", "next", "puzzle", "next", "open", "next", "shove", "next", "comfort", "next", "next", "bakery", "puzzle", "cover", "ask", "honest", "puzzle", "next", "puzzle", "report", "next", "next", "promise", "puzzle", "carry", "next", "ring", "next", "next", "next", "puzzle", "next"];
     var S = ASH.play("std", happy);
     assert(S.scene === "climax", "happy reaches climax " + S.scene);
     assert(ASH.bothAvailable(S), "both available trust " + S.trust.maeve);
@@ -1986,7 +2092,7 @@
       assert(c.scene === "summary", id + " ends " + c.scene);
     });
 
-    var hide = ["next", "next", "stand", "next", "next", "truth", "next", "puzzle", "next", "open", "drag", "next", "hide", "quiet", "next", "wait", "puzzle", "leave", "pass", "honest", "puzzle", "next", "puzzle", "report", "next", "next", "dodge", "puzzle", "carry", "ring", "next", "next", "next", "puzzle", "next"];
+    var hide = ["next", "next", "next", "stand", "next", "next", "truth", "next", "puzzle", "next", "open", "next", "drag", "next", "hide", "quiet", "next", "next", "wait", "puzzle", "leave", "pass", "honest", "puzzle", "next", "puzzle", "report", "next", "next", "dodge", "puzzle", "carry", "next", "ring", "next", "next", "next", "puzzle", "next"];
     var H = ASH.play("std", hide);
     assert(H.scene === "climax" && H.flag.hidBite && ASH.bothAvailable(H), "hide climax");
     var hideEnds = { both: "res_both_bitten", noah: "res_noah_jonah", path: "res_path_bitten", silence: "res_froze_bitten" };
@@ -1996,18 +2102,18 @@
       assert(c.scene === hideEnds[id], id + " -> " + c.scene + " wanted " + hideEnds[id]);
     });
 
-    var grim = ["next", "next", "alarm", "next", "next", "lie", "next", "puzzle", "double", "next", "seal", "next", "harsh", "next", "scaffold", "puzzle", "loot", "pass", "name", "puzzle", "next", "puzzle", "riot", "confess", "next", "next", "refuse", "puzzle", "leavebook", "cut", "next", "next", "next", "puzzle", "next", "noah", "next", "next"];
+    var grim = ["next", "next", "next", "alarm", "next", "next", "lie", "next", "puzzle", "double", "next", "seal", "next", "harsh", "next", "next", "scaffold", "puzzle", "loot", "pass", "name", "puzzle", "next", "puzzle", "riot", "confess", "next", "next", "refuse", "puzzle", "leavebook", "next", "cut", "next", "next", "next", "puzzle", "next", "noah", "next", "next"];
     var G = ASH.play("hard", grim);
     assert(G.scene === "summary", "grim summary " + G.scene);
     assert(G.seen.maeve_notes && G.seen.sluice_sealed && G.seen.dana_name && G.seen.ivy_stays, "grim scenes");
     assert(G.seen.res_noah && G.flag.noahAlive && !G.flag.ivyWith, "grim flags");
     assert(!ASH.bothAvailable(G) || G.flag.climax === "noah", "grim choice");
 
-    var froze = ["next", "next", "door", "next", "next", "soft", "next", "puzzle", "next", "open", "silence"];
+    var froze = ["next", "next", "next", "door", "next", "next", "soft", "next", "puzzle", "next", "open", "next", "silence"];
     var F = ASH.play("std", froze);
     assert(F.seen.sluice_froze && F.flag.callum === "dead", "froze sluice");
 
-    var tell = ["next", "next", "door", "next", "next", "truth", "next", "puzzle", "next", "open", "drag", "next", "tell", "comfort", "next", "bakery", "puzzle", "cover", "ask", "refuse", "puzzle", "next", "puzzle", "report", "next", "next", "promise", "puzzle", "jonah", "silence", "next", "next", "next", "next"];
+    var tell = ["next", "next", "next", "door", "next", "next", "truth", "next", "puzzle", "next", "open", "next", "drag", "next", "tell", "comfort", "next", "next", "bakery", "puzzle", "cover", "ask", "refuse", "puzzle", "next", "puzzle", "report", "next", "next", "promise", "puzzle", "jonah", "next", "silence", "next", "next", "next", "next"];
     var T = ASH.play("std", tell);
     assert(T.seen.callum_shuts, "box scene " + T.scene);
     assert(T.scene === "signal" || T.seen.signal, "reached signal");
@@ -2041,6 +2147,18 @@
     });
     assert(bodies[0] !== bodies[1] && bodies[2] !== bodies[3], "opener text");
     assert(!/[\u2014\u2013]/.test(JSON.stringify(ASH.copy)), "dash in copy");
+    Object.keys(ASH.scenes).forEach(function (id) {
+      var sc = ASH.scenes[id];
+      assert(sc.look && sc.look.length > 12, "look missing for " + id);
+      if (!sc.time) return;
+      assert(sc.time === 10, id + " timer is " + sc.time);
+      var st = ASH.fresh("std");
+      st.scene = id;
+      st.flag.promise = "yes";
+      st.flag.hasGlucose = true;
+      var w = ASH.getBody(st).join(" ").split(/\s+/).filter(Boolean).length;
+      assert(w <= 24, id + " still has " + w + " words under the timer");
+    });
     return true;
   };
 })(typeof window !== "undefined" ? window : globalThis);
