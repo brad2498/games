@@ -1997,8 +1997,88 @@
     cliff: "Grey dawn. Dana's patrol car. A pale coach, two headlights, a man in a hi-vis jacket whose head is at the wrong angle. Tess at your sleeve.",
     summary: "Dawn over the lane. The night's choices, and who is left. No new action."
   };
+  var ART = {
+    intro: "art/town.jpg",
+    ch_ward: "art/hospital_exterior.jpg",
+    bay: "art/bay_two.jpg",
+    bay_go: "art/bay_two.jpg",
+    corridor: "art/corridor.jpg",
+    jonah_line: "art/corridor.jpg",
+    maeve_ask: "art/corridor.jpg",
+    plan: "art/office.jpg",
+    generator: "art/boiler.jpg",
+    maeve_notes: "art/boiler.jpg",
+    gen_done: "art/boiler.jpg",
+    sluice_door: "art/sluice.jpg",
+    sluice_timed: "art/sluice.jpg",
+    sluice_go: "art/sluice.jpg",
+    sluice_clean: "art/corridor.jpg",
+    sluice_bitten: "art/corridor.jpg",
+    sluice_sealed: "art/corridor.jpg",
+    sluice_froze: "art/corridor.jpg",
+    callum_arm: "art/corridor.jpg",
+    jonah_after: "art/office.jpg",
+    ch_street: "art/street.jpg",
+    shelter: "art/bus_shelter.jpg",
+    shelter_go: "art/bus_shelter.jpg",
+    pharmacy: "art/pharmacy.jpg",
+    arthur: "art/pharmacy.jpg",
+    crown: "art/pub.jpg",
+    deal: "art/pub.jpg",
+    cellar: "art/cellar.jpg",
+    radio: "art/pub_back.jpg",
+    dana_talk: "art/pub_back.jpg",
+    dana_name: "art/pub_back.jpg",
+    ch_church: "art/church_lane.jpg",
+    road: "art/church_lane.jpg",
+    porch: "art/church_porch.jpg",
+    nave: "art/nave_dead.jpg",
+    vestry: "art/vestry.jpg",
+    bell: "art/bell_tower.jpg",
+    bell_go: "art/bell_tower.jpg",
+    ivy_comes: "art/bell_tower.jpg",
+    ivy_stays: "art/vestry.jpg",
+    ch_gate: "art/crossing.jpg",
+    crossing: "art/crossing.jpg",
+    callum_shuts: "art/signal_box_ext.jpg",
+    signal: "art/signal_box.jpg",
+    climax_setup: "art/signal_box.jpg",
+    climax: "art/crossing.jpg",
+    res_both: "art/crossing.jpg",
+    res_both_bitten: "art/crossing.jpg",
+    res_noah: "art/crossing.jpg",
+    res_noah_jonah: "art/crossing.jpg",
+    res_path: "art/marsh_path.jpg",
+    res_path_bitten: "art/marsh_path.jpg",
+    res_froze: "art/signal_box_ext.jpg",
+    res_froze_bitten: "art/signal_box_ext.jpg",
+    cliff: "art/cliff.jpg",
+    summary: "art/dawn_lane.jpg"
+  };
+  var sluiceFigures = [
+    { src: "art/zombie_patient.webp", motion: "sway", place: "left", scale: "small", delay: -2.1 },
+    { src: "art/zombie_coach_driver.webp", motion: "sway", place: "centre", delay: 0 }
+  ];
+  var LAYERS = {
+    bay_go: [{ src: "art/zombie_patient.webp", motion: "breathe", place: "centre", delay: 0 }],
+    sluice_timed: sluiceFigures,
+    sluice_go: sluiceFigures,
+    shelter_go: [{ src: "art/zombie_hivis_man.webp", motion: "sway", place: "centre", delay: -1.4 }],
+    nave: [
+      { src: "art/zombie_townsperson.webp", motion: "sway", place: "left", scale: "small", delay: -2.6 },
+      { src: "art/zombie_churchgoer.webp", motion: "breathe", place: "right", delay: -0.8 }
+    ],
+    cliff: [
+      { src: "art/zombie_coach_driver.webp", motion: "sway", place: "centre", delay: 0 },
+      { src: "art/zombie_coach_passenger.webp", motion: "drift", place: "right", scale: "small", delay: -1.7 }
+    ]
+  };
+  var LAMPS = { crown: 1, deal: 1, vestry: 1, ivy_stays: 1, signal: 1, climax_setup: 1, radio: 1, dana_talk: 1, dana_name: 1 };
   Object.keys(ASH.scenes).forEach(function (id) {
     if (ASH.LOOKS[id]) ASH.scenes[id].look = ASH.LOOKS[id];
+    if (ART[id]) ASH.scenes[id].image = ART[id];
+    if (LAYERS[id]) ASH.scenes[id].layers = LAYERS[id];
+    if (LAMPS[id]) ASH.scenes[id].lamp = true;
   });
 
   ASH.selfCheck = function () {

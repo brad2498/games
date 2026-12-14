@@ -25,16 +25,22 @@ button:disabled{opacity:.4}
 .bar .grow{flex:1;min-width:0}
 .bar small{display:block;color:var(--dim);font-size:.78rem}
 .bar button{min-height:44px;padding:6px 10px;background:transparent;flex:0 0 auto}
-.stage{height:200px;border-radius:14px;margin:12px 0;position:relative;overflow:hidden;border:1px solid var(--line)}
+.stage{height:min(56vw,320px);min-height:188px;border-radius:14px;margin:12px 0;position:relative;overflow:hidden;border:1px solid var(--line)}
 .stage-fall,.stage-fall svg{width:100%;height:100%;display:block}
-.stage-photo{position:absolute;inset:-8%;z-index:1;background-size:cover;background-position:center;opacity:0;transition:opacity .4s;animation:drift 32s ease-in-out infinite alternate}
+.stage-photo{position:absolute;inset:-7%;z-index:1;background-size:cover;background-position:center;opacity:0;animation:bgdrift 36s ease-in-out infinite alternate}
 .stage-photo.on{opacity:1}
+.stage-scrim{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(to top,rgba(16,14,12,.9) 0%,rgba(16,14,12,.28) 32%,rgba(16,14,12,.34) 100%)}
 .stage-layers{position:absolute;inset:0;z-index:3;pointer-events:none}
-.layer{position:absolute;bottom:0;left:16%;height:94%;max-width:68%;object-fit:contain;transform-origin:50% 100%}
-.layer.sway{animation:sway 5.6s ease-in-out infinite}
-.layer.breathe{animation:breathe 4.8s ease-in-out infinite}
-.layer.drift{animation:layerdrift 16s ease-in-out infinite alternate}
+.layer{position:absolute;bottom:-1%;height:74%;width:auto;max-width:46%;object-fit:contain;object-position:center bottom;transform-origin:50% 100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.65)) brightness(.86);-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 18%);mask-image:linear-gradient(to top,transparent 0%,#000 18%)}
+.layer.small{height:56%;max-width:34%}
+.layer.left{left:1%}
+.layer.centre{left:30%}
+.layer.right{right:1%;left:auto}
+.layer.sway{animation:sway 6.2s ease-in-out infinite alternate}
+.layer.breathe{animation:breathe 4.6s ease-in-out infinite}
+.layer.drift{animation:zdrift 9s ease-in-out infinite alternate}
 .stage.rain:after{content:"";position:absolute;inset:-40% -20%;z-index:2;background:repeating-linear-gradient(104deg,transparent 0 10px,rgba(255,255,255,.045) 11px 12px);animation:rain .8s linear infinite;pointer-events:none}
+.stage.lamp:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(226,161,90,.08);opacity:0;animation:lamper 7.5s ease-in-out infinite}
 .kicker{letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-size:.78rem;margin:0}
 h1{font-weight:normal;font-size:2.4rem;margin:.1em 0;letter-spacing:.02em}
 h2{font-weight:normal;color:var(--amber);font-size:1.35rem;margin:.2em 0 .4em}
@@ -84,13 +90,26 @@ a{color:var(--amber)}
 code{font-family:ui-monospace,monospace}
 @keyframes rain{to{transform:translateY(12px)}}
 @keyframes flicker{0%,100%{opacity:1}45%{opacity:.55}50%{opacity:.9}70%{opacity:.4}}
-@keyframes drift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(-2%,-1%,0)}}
-@keyframes sway{0%,100%{transform:rotate(-0.7deg)}50%{transform:rotate(0.9deg)}}
-@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
-@keyframes layerdrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(6px,-4px,0)}}
+@keyframes bgdrift{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.06) translate3d(-1.5%,0,0)}}
+@keyframes sway{from{transform:rotate(-1.2deg) translateX(-4px)}to{transform:rotate(1.2deg) translateX(4px)}}
+@keyframes breathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.015) translateY(-2px)}}
+@keyframes zdrift{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+@keyframes lamper{0%,100%{opacity:0}45%{opacity:.35}70%{opacity:1}84%{opacity:.15}}
 .flicker{animation:flicker 2.8s infinite}
-@media (prefers-reduced-motion:reduce){.stage.rain:after,.flicker,.stage-photo,.layer{animation:none}}
-@media (max-width:480px){h1{font-size:2rem}.stage{height:170px}}
+@media (prefers-reduced-motion:reduce){
+  .stage.rain:after,.flicker,.stage-photo,.layer,.stage.lamp:before{animation:none}
+  .stage-photo{transform:none}
+}
+@media (max-width:480px){
+  h1{font-size:2rem}
+  .stage{height:min(52vw,220px);min-height:176px}
+  .layer{height:70%;max-width:42%}
+  .layer.small{height:52%;max-width:30%}
+}
+@media (min-width:800px){
+  .stage{height:300px}
+  .layer{height:78%}
+}
 </style>
 </head>
 <body>
@@ -307,22 +326,61 @@ code{font-family:ui-monospace,monospace}
      image is a path such as "art/bay.jpg". layers is a list of
      { src, motion } where motion is sway, breathe, or drift.
      If the file is missing, the drawn scene stays. */
+  var warmed = {};
+  function warm(url) {
+    if (!url || warmed[url]) return;
+    warmed[url] = true;
+    var img = new Image();
+    img.src = url;
+  }
+  function preloadId(id) {
+    var sc = ASH.scenes[id];
+    if (!sc) return;
+    if (sc.image) warm(sc.image);
+    (sc.layers || []).forEach(function (layer) { if (layer && layer.src) warm(layer.src); });
+    var more = {
+      route_after_gen: ["maeve_notes", "gen_done"],
+      route_ivy: ["ivy_comes", "ivy_stays"],
+      route_box: ["callum_shuts", "signal"],
+      route_end: ["res_both", "res_both_bitten", "res_noah", "res_noah_jonah", "res_path", "res_path_bitten", "res_froze", "res_froze_bitten"]
+    }[id];
+    if (!more) return;
+    more.forEach(function (nextId) {
+      var n = ASH.scenes[nextId];
+      if (!n) return;
+      if (n.image) warm(n.image);
+      (n.layers || []).forEach(function (layer) { if (layer && layer.src) warm(layer.src); });
+    });
+  }
+  function preloadAhead(sc) {
+    if (!sc) return;
+    var list = [];
+    try { list = typeof sc.choices === "function" && S ? sc.choices(S) : (sc.choices || []); } catch (e) { list = []; }
+    if (!list || !list.forEach) list = [];
+    list.forEach(function (c) { if (c && typeof c.next === "string") preloadId(c.next); });
+    var after = { generator: ["gen_done", "maeve_notes"], pharmacy: ["arthur"], cellar: ["cellar_done"], radio: ["dana_talk"], nave: ["vestry"], signal: ["climax_setup"] }[sc.id];
+    if (after) after.forEach(preloadId);
+    if (sc.id === "dana_talk") { preloadId("dana_name"); preloadId("ch_church"); }
+  }
   function mountStage(parent, sc) {
     var kind = (sc && sc.bg) || "town";
     var drawn = scenery(kind);
-    var stage = el("div", "stage " + kind + (drawn.rain ? " rain" : ""));
+    var stage = el("div", "stage " + kind + (drawn.rain ? " rain" : "") + (sc && sc.lamp ? " lamp" : ""));
     stage.style.background = drawn.sky;
     var fall = el("div", "stage-fall");
     fall.innerHTML = drawn.svg;
     stage.appendChild(fall);
-    var src = sc && (sc.image || sc.bgImage);
+    var src = sc && sc.image;
     if (src) {
       var photo = el("div", "stage-photo");
       photo.style.backgroundImage = "url(\"" + String(src).replace(/"/g, "") + "\")";
+      var show = function () { photo.classList.add("on"); fall.style.visibility = "hidden"; };
       var probe = new Image();
-      probe.onload = function () { photo.classList.add("on"); fall.style.visibility = "hidden"; };
+      probe.onload = show;
       probe.src = src;
+      if (probe.complete && probe.naturalWidth) show();
       stage.appendChild(photo);
+      warm(src);
     }
     var layers = (sc && sc.layers) || [];
     if (layers.length) {
@@ -330,14 +388,19 @@ code{font-family:ui-monospace,monospace}
       layers.forEach(function (layer) {
         if (!layer || !layer.src) return;
         var motion = layer.motion === "breathe" || layer.motion === "drift" ? layer.motion : "sway";
-        var im = el("img", "layer " + motion);
+        var place = layer.place === "left" || layer.place === "right" ? layer.place : "centre";
+        var im = el("img", "layer " + motion + " " + place + (layer.scale === "small" ? " small" : ""));
         im.alt = "";
         im.src = layer.src;
+        if (layer.delay) im.style.animationDelay = layer.delay + "s";
         box.appendChild(im);
+        warm(layer.src);
       });
       stage.appendChild(box);
     }
+    stage.appendChild(el("div", "stage-scrim"));
     parent.appendChild(stage);
+    if (sc && sc.id) preloadAhead(sc);
   }
 
   function showToast(text) {
@@ -911,7 +974,7 @@ code{font-family:ui-monospace,monospace}
     flushPlay();
     save();
     app.appendChild(bar("Dawn", "Friday"));
-    mountStage(app, { bg: "dawn" });
+    mountStage(app, ASH.scenes.summary);
     var k = el("p", "kicker"); k.textContent = "Episode One"; app.appendChild(k);
     var h = el("h1"); h.textContent = "The Stuck Bell"; app.appendChild(h);
     var sub = el("p", "dim");
@@ -931,6 +994,9 @@ code{font-family:ui-monospace,monospace}
     var note = el("p", "dim");
     note.textContent = "Kept in this browser. There is no server behind this page, so these are only your choices.";
     app.appendChild(note);
+    var credit = el("p", "dim");
+    credit.textContent = "Illustrations: AI-generated original artwork created for Ashmere.";
+    app.appendChild(credit);
     var again = btn("Play the night again", { "data-act": "again" }, "primary");
     again.addEventListener("click", function () { confirmBegin(); });
     app.appendChild(again);
@@ -984,7 +1050,8 @@ code{font-family:ui-monospace,monospace}
     app.innerHTML = "";
     app.dataset.scene = "title";
     app.appendChild(bar("Ashmere", ""));
-    mountStage(app, { bg: "town" });
+    mountStage(app, { bg: "town", image: "art/town.jpg" });
+    warm("art/hospital_exterior.jpg");
     var bell = el("div", "center");
     bell.innerHTML = '<svg viewBox="0 0 80 70" width="90" height="78" aria-hidden="true"><path d="M40 6 v10" stroke="#e2a15a" stroke-width="3"/><path d="M22 28 Q40 8 58 28 V48 Q40 62 22 48 Z" fill="#2a2118" stroke="#e2a15a"/><circle cx="48" cy="50" r="4" fill="#e2a15a"/></svg>';
     app.appendChild(bell);
