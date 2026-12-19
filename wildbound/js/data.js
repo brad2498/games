@@ -1,0 +1,412 @@
+/* Wildbound content: monsters, cards, relics, type chart. UK spelling in all player-facing text. */
+(function (global) {
+  const ELEMENTS = {
+    ember: { id: "ember", name: "Ember", colour: "#e07040" },
+    tide: { id: "tide", name: "Tide", colour: "#3aa0c8" },
+    thorn: { id: "thorn", name: "Thorn", colour: "#5aaa58" },
+    storm: { id: "storm", name: "Storm", colour: "#e0c040" },
+    stone: { id: "stone", name: "Stone", colour: "#b0a090" },
+    blight: { id: "blight", name: "Blight", colour: "#b070c8" }
+  };
+
+  /* Attacker element -> defender element. 1.5 strong, 0.67 weak. */
+  const CHART = {
+    ember: { thorn: 1.5, blight: 1.5, tide: 0.67, stone: 0.67 },
+    tide: { ember: 1.5, stone: 1.5, thorn: 0.67, storm: 0.67 },
+    thorn: { tide: 1.5, stone: 1.5, ember: 0.67, blight: 0.67 },
+    storm: { tide: 1.5, blight: 1.5, stone: 0.67, thorn: 0.67 },
+    stone: { storm: 1.5, ember: 1.5, tide: 0.67, thorn: 0.67 },
+    blight: { thorn: 1.5, storm: 1.5, ember: 0.67, tide: 0.67 }
+  };
+
+  function matchup(atk, def) {
+    if (!atk || !def) return 1;
+    return (CHART[atk] && CHART[atk][def]) || 1;
+  }
+
+  const CARDS = {
+    step: {
+      id: "step", name: "Step", cost: 0, kind: "move", range: "move1",
+      owner: "shared", text: "Move 1 tile."
+    },
+    dash: {
+      id: "dash", name: "Dash", cost: 1, kind: "move", range: "move2",
+      owner: "shared", text: "Move up to 2 tiles."
+    },
+    guard: {
+      id: "guard", name: "Guard", cost: 1, kind: "skill", range: "self",
+      armour: 5, owner: "shared", text: "Gain 5 armour."
+    },
+    capture_seal: {
+      id: "capture_seal", name: "Capture Seal", cost: 1, kind: "capture", range: "capture",
+      owner: "shared", bonus: 0, text: "Attempt to bind a wild monster in range. Odds rise as its HP falls."
+    },
+    tag_strike: {
+      id: "tag_strike", name: "Tag Strike", cost: 1, kind: "tag", range: "self",
+      dmg: 5, owner: "shared", text: "Swap in a squadmate and strike an adjacent foe for 5."
+    },
+    greater_seal: {
+      id: "greater_seal", name: "Greater Seal", cost: 1, kind: "capture", range: "capture",
+      owner: "shared", bonus: 0.18, text: "A stronger bind. Capture odds +18%."
+    },
+    bind_pulse: {
+      id: "bind_pulse", name: "Bind Pulse", cost: 1, kind: "capture", range: "capture3",
+      owner: "shared", bonus: 0.08, text: "Bind a wild monster up to 3 tiles away. Odds +8%."
+    },
+
+    ember_claw: {
+      id: "ember_claw", name: "Ember Claw", cost: 1, kind: "attack", range: "melee",
+      dmg: 7, element: "ember", owner: "cinderkit", text: "Melee. Deal 7 Ember damage."
+    },
+    cinder_dash: {
+      id: "cinder_dash", name: "Cinder Dash", cost: 1, kind: "attack", range: "move2",
+      dmg: 3, element: "ember", status: "burn", owner: "cinderkit",
+      text: "Move up to 2 tiles, then Burn an adjacent foe and deal 3."
+    },
+    flare_burst: {
+      id: "flare_burst", name: "Flare Burst", cost: 2, kind: "attack", range: "aoe",
+      dmg: 5, element: "ember", owner: "cinderkit", text: "AoE around you. Deal 5 Ember damage."
+    },
+
+    tide_slap: {
+      id: "tide_slap", name: "Tide Slap", cost: 1, kind: "attack", range: "melee",
+      dmg: 6, element: "tide", owner: "ripplet", text: "Melee. Deal 6 Tide damage."
+    },
+    current_step: {
+      id: "current_step", name: "Current Step", cost: 0, kind: "move", range: "move1",
+      armour: 3, owner: "ripplet", text: "Move 1 tile and gain 3 armour."
+    },
+    riptide: {
+      id: "riptide", name: "Riptide", cost: 2, kind: "attack", range: "line",
+      dmg: 8, element: "tide", status: "chill", owner: "ripplet",
+      text: "Line attack. Deal 8 Tide damage and Chill."
+    },
+
+    vine_lash: {
+      id: "vine_lash", name: "Vine Lash", cost: 1, kind: "attack", range: "line",
+      dmg: 6, element: "thorn", owner: "brambling", text: "Line attack. Deal 6 Thorn damage."
+    },
+    root_guard: {
+      id: "root_guard", name: "Root Guard", cost: 1, kind: "skill", range: "self",
+      armour: 7, owner: "brambling", text: "Gain 7 armour."
+    },
+    thorn_burst: {
+      id: "thorn_burst", name: "Thorn Burst", cost: 2, kind: "attack", range: "aoe",
+      dmg: 4, element: "thorn", status: "blight", owner: "brambling",
+      text: "AoE around you. Deal 4 Thorn damage and Blight."
+    },
+
+    zap_bite: {
+      id: "zap_bite", name: "Zap Bite", cost: 1, kind: "attack", range: "melee",
+      dmg: 6, element: "storm", status: "shock", owner: "sparkmite",
+      text: "Melee. Deal 6 Storm damage and Shock."
+    },
+    static_hop: {
+      id: "static_hop", name: "Static Hop", cost: 0, kind: "move", range: "move1",
+      owner: "sparkmite", text: "Move 1 tile."
+    },
+    arc_line: {
+      id: "arc_line", name: "Arc Line", cost: 2, kind: "attack", range: "line",
+      dmg: 7, element: "storm", owner: "sparkmite", text: "Line attack. Deal 7 Storm damage."
+    },
+
+    stone_bash: {
+      id: "stone_bash", name: "Stone Bash", cost: 1, kind: "attack", range: "melee",
+      dmg: 8, element: "stone", owner: "pebblit", text: "Melee. Deal 8 Stone damage."
+    },
+    shell_up: {
+      id: "shell_up", name: "Shell Up", cost: 1, kind: "skill", range: "self",
+      armour: 8, owner: "pebblit", text: "Gain 8 armour."
+    },
+    pebble_roll: {
+      id: "pebble_roll", name: "Pebble Roll", cost: 1, kind: "attack", range: "move2",
+      dmg: 4, element: "stone", owner: "pebblit", text: "Move up to 2 tiles and deal 4 to an adjacent foe."
+    },
+
+    spore_puff: {
+      id: "spore_puff", name: "Spore Puff", cost: 1, kind: "attack", range: "ranged",
+      dmg: 5, element: "blight", status: "blight", owner: "gloomcap",
+      text: "Ranged. Deal 5 Blight damage and Blight."
+    },
+    cap_guard: {
+      id: "cap_guard", name: "Cap Guard", cost: 1, kind: "skill", range: "self",
+      armour: 5, heal: 2, owner: "gloomcap", text: "Gain 5 armour and heal 2."
+    },
+    toxic_cloud: {
+      id: "toxic_cloud", name: "Toxic Cloud", cost: 2, kind: "attack", range: "aoe",
+      dmg: 4, element: "blight", owner: "gloomcap", text: "AoE around you. Deal 4 Blight damage."
+    },
+
+    ice_needle: {
+      id: "ice_needle", name: "Ice Needle", cost: 1, kind: "attack", range: "ranged",
+      dmg: 6, element: "tide", status: "chill", owner: "frostling",
+      text: "Ranged. Deal 6 Tide damage and Chill."
+    },
+    frost_step: {
+      id: "frost_step", name: "Frost Step", cost: 0, kind: "move", range: "move1",
+      owner: "frostling", text: "Move 1 tile."
+    },
+    hail: {
+      id: "hail", name: "Hail", cost: 2, kind: "attack", range: "aoe",
+      dmg: 5, element: "tide", owner: "frostling", text: "AoE around you. Deal 5 Tide damage."
+    },
+
+    ember_wing: {
+      id: "ember_wing", name: "Ember Wing", cost: 1, kind: "attack", range: "melee",
+      dmg: 6, element: "ember", owner: "ashwing", text: "Melee. Deal 6 Ember damage."
+    },
+    ash_cloud: {
+      id: "ash_cloud", name: "Ash Cloud", cost: 1, kind: "skill", range: "melee",
+      status: "burn", owner: "ashwing", text: "Burn an adjacent foe."
+    },
+    ash_dive: {
+      id: "ash_dive", name: "Ash Dive", cost: 2, kind: "attack", range: "move2",
+      dmg: 8, element: "ember", owner: "ashwing", text: "Move up to 2 tiles, then deal 8 Ember to an adjacent foe."
+    },
+
+    moss_slam: {
+      id: "moss_slam", name: "Moss Slam", cost: 1, kind: "attack", range: "melee",
+      dmg: 7, element: "thorn", owner: "mossback", text: "Melee. Deal 7 Thorn damage."
+    },
+    photosynth: {
+      id: "photosynth", name: "Photosynth", cost: 1, kind: "skill", range: "self",
+      heal: 5, owner: "mossback", text: "Heal 5 HP."
+    },
+    vine_wall: {
+      id: "vine_wall", name: "Vine Wall", cost: 1, kind: "skill", range: "self",
+      armour: 6, owner: "mossback", text: "Gain 6 armour."
+    },
+
+    spark_dive: {
+      id: "spark_dive", name: "Spark Dive", cost: 1, kind: "attack", range: "melee",
+      dmg: 7, element: "storm", owner: "voltkite", text: "Melee. Deal 7 Storm damage."
+    },
+    gust: {
+      id: "gust", name: "Gust", cost: 0, kind: "move", range: "move2",
+      owner: "voltkite", text: "Move up to 2 tiles."
+    },
+    thunder: {
+      id: "thunder", name: "Thunder", cost: 2, kind: "attack", range: "ranged",
+      dmg: 9, element: "storm", status: "shock", owner: "voltkite",
+      text: "Ranged. Deal 9 Storm damage and Shock."
+    },
+
+    dew_bounce: {
+      id: "dew_bounce", name: "Dew Bounce", cost: 1, kind: "attack", range: "melee",
+      dmg: 6, element: "tide", owner: "dewling", text: "Melee. Deal 6 Tide damage."
+    },
+    puddle_skip: {
+      id: "puddle_skip", name: "Puddle Skip", cost: 0, kind: "move", range: "move1",
+      heal: 1, owner: "dewling", text: "Move 1 tile and heal 1."
+    },
+    splash_ring: {
+      id: "splash_ring", name: "Splash Ring", cost: 2, kind: "attack", range: "aoe",
+      dmg: 4, element: "tide", status: "chill", owner: "dewling",
+      text: "AoE around you. Deal 4 Tide damage and Chill."
+    },
+
+    boulder_fist: {
+      id: "boulder_fist", name: "Boulder Fist", cost: 1, kind: "attack", range: "melee",
+      dmg: 10, element: "stone", owner: "boulderkin", text: "Melee. Deal 10 Stone damage."
+    },
+    fortify: {
+      id: "fortify", name: "Fortify", cost: 1, kind: "skill", range: "self",
+      armour: 10, owner: "boulderkin", text: "Gain 10 armour."
+    },
+    quake: {
+      id: "quake", name: "Quake", cost: 2, kind: "attack", range: "aoe",
+      dmg: 6, element: "stone", owner: "boulderkin", text: "AoE around you. Deal 6 Stone damage."
+    },
+
+    shade_bite: {
+      id: "shade_bite", name: "Shade Bite", cost: 1, kind: "attack", range: "melee",
+      dmg: 7, element: "blight", status: "blight", owner: "nightshade",
+      text: "Melee. Deal 7 Blight damage and Blight."
+    },
+    night_veil: {
+      id: "night_veil", name: "Night Veil", cost: 1, kind: "skill", range: "self",
+      armour: 6, owner: "nightshade", text: "Gain 6 armour."
+    },
+    petal_storm: {
+      id: "petal_storm", name: "Petal Storm", cost: 2, kind: "attack", range: "aoe",
+      dmg: 5, element: "blight", owner: "nightshade", text: "AoE around you. Deal 5 Blight damage."
+    },
+
+    wyrm_fang: {
+      id: "wyrm_fang", name: "Wyrm Fang", cost: 1, kind: "attack", range: "melee",
+      dmg: 9, element: "ember", owner: "cinderwyrm", text: "Melee. Deal 9 Ember damage."
+    },
+    inferno_line: {
+      id: "inferno_line", name: "Inferno Line", cost: 2, kind: "attack", range: "line",
+      dmg: 10, element: "ember", status: "burn", owner: "cinderwyrm",
+      text: "Line attack. Deal 10 Ember damage and Burn."
+    },
+    magma_guard: {
+      id: "magma_guard", name: "Magma Guard", cost: 1, kind: "skill", range: "self",
+      armour: 8, owner: "cinderwyrm", text: "Gain 8 armour."
+    }
+  };
+
+  const MONSTERS = {
+    cinderkit: {
+      id: "cinderkit", name: "Cinderkit", element: "ember", role: "starter",
+      hp: 42, atk: 7, move: 1,
+      trait: { id: "kindling", name: "Kindling", text: "The first hit each fight applies Burn." },
+      cards: ["ember_claw", "cinder_dash", "flare_burst"],
+      blurb: "A fox kit whose tail never quite goes out."
+    },
+    ripplet: {
+      id: "ripplet", name: "Ripplet", element: "tide", role: "starter",
+      hp: 44, atk: 6, move: 1,
+      trait: { id: "undertow", name: "Undertow", text: "The first hit each fight applies Chill." },
+      cards: ["tide_slap", "current_step", "riptide"],
+      blurb: "An otter sprite that rides every current."
+    },
+    brambling: {
+      id: "brambling", name: "Brambling", element: "thorn", role: "starter",
+      hp: 46, atk: 6, move: 1,
+      trait: { id: "leaflitter", name: "Leaf Litter", text: "Heal 2 at the end of your turn while standing in tall grass." },
+      cards: ["vine_lash", "root_guard", "thorn_burst"],
+      blurb: "A hedgehog of living bramble and bright leaves."
+    },
+    sparkmite: {
+      id: "sparkmite", name: "Sparkmite", element: "storm", role: "wild",
+      hp: 22, atk: 6, move: 1,
+      trait: { id: "staticcoat", name: "Static Coat", text: "Attackers who hit it in melee gain Shock." },
+      cards: ["zap_bite", "static_hop", "arc_line"],
+      blurb: "A beetle crackling with stored lightning."
+    },
+    pebblit: {
+      id: "pebblit", name: "Pebblit", element: "stone", role: "wild",
+      hp: 26, atk: 7, move: 1,
+      trait: { id: "pebblehide", name: "Pebble Hide", text: "Starts each fight with 4 armour." },
+      cards: ["stone_bash", "shell_up", "pebble_roll"],
+      blurb: "A turtle whose shell is a river stone."
+    },
+    gloomcap: {
+      id: "gloomcap", name: "Gloomcap", element: "blight", role: "wild",
+      hp: 20, atk: 5, move: 1,
+      trait: { id: "sporeveil", name: "Spore Veil", text: "When hit, Blight the attacker." },
+      cards: ["spore_puff", "cap_guard", "toxic_cloud"],
+      blurb: "A shy mushroom that leaks violet spores."
+    },
+    frostling: {
+      id: "frostling", name: "Frostling", element: "tide", role: "wild",
+      hp: 21, atk: 6, move: 1,
+      trait: { id: "rime", name: "Rime", text: "Its attacks Chill on hit." },
+      cards: ["ice_needle", "frost_step", "hail"],
+      blurb: "A crystal sprite born of winter dew."
+    },
+    ashwing: {
+      id: "ashwing", name: "Ashwing", element: "ember", role: "wild",
+      hp: 20, atk: 6, move: 2,
+      trait: { id: "cinderdust", name: "Cinder Dust", text: "Leaves Burn on the tile it last left." },
+      cards: ["ember_wing", "ash_cloud", "ash_dive"],
+      blurb: "A moth whose wings shed warm ash."
+    },
+    mossback: {
+      id: "mossback", name: "Mossback", element: "thorn", role: "wild",
+      hp: 28, atk: 6, move: 1,
+      trait: { id: "sunbask", name: "Sun Bask", text: "Heal 2 whenever it gains armour." },
+      cards: ["moss_slam", "photosynth", "vine_wall"],
+      blurb: "A tortoise garden that walks."
+    },
+    voltkite: {
+      id: "voltkite", name: "Voltkite", element: "storm", role: "wild",
+      hp: 19, atk: 7, move: 2,
+      trait: { id: "slipstream", name: "Slipstream", text: "The first Step or Dash each turn costs 0." },
+      cards: ["spark_dive", "gust", "thunder"],
+      blurb: "A kite bird that rides storm fronts."
+    },
+    dewling: {
+      id: "dewling", name: "Dewling", element: "tide", role: "wild",
+      hp: 23, atk: 5, move: 1,
+      trait: { id: "dewdrops", name: "Dew Drops", text: "Heal 1 at the start of each of your turns." },
+      cards: ["dew_bounce", "puddle_skip", "splash_ring"],
+      blurb: "A frog of morning dew and pond light."
+    },
+    boulderkin: {
+      id: "boulderkin", name: "Boulderkin", element: "stone", role: "elite",
+      hp: 38, atk: 9, move: 1,
+      trait: { id: "bedrock", name: "Bedrock", text: "Takes 2 less damage from each hit." },
+      cards: ["boulder_fist", "fortify", "quake"],
+      blurb: "An elite golem of stacked ridge stone."
+    },
+    nightshade: {
+      id: "nightshade", name: "Nightshade", element: "blight", role: "elite",
+      hp: 34, atk: 8, move: 1,
+      trait: { id: "nightbloom", name: "Night Bloom", text: "Applies Blight whenever it deals damage." },
+      cards: ["shade_bite", "night_veil", "petal_storm"],
+      blurb: "An elite bloom that hunts after dusk."
+    },
+    cinderwyrm: {
+      id: "cinderwyrm", name: "Cinderwyrm", element: "ember", role: "boss",
+      hp: 64, atk: 10, move: 1,
+      trait: { id: "furnaceheart", name: "Furnace Heart", text: "Ember vents heal it for 3 instead of burning it." },
+      cards: ["wyrm_fang", "inferno_line", "magma_guard"],
+      blurb: "Act boss. A wyrm coiled around the caldera shrine."
+    }
+  };
+
+  const RELICS = {
+    binding_charm: {
+      id: "binding_charm", name: "Binding Charm",
+      text: "Capture odds +12%."
+    },
+    tag_bell: {
+      id: "tag_bell", name: "Tag Bell",
+      text: "The first swap each fight costs 0 energy."
+    },
+    ember_heart: {
+      id: "ember_heart", name: "Ember Heart",
+      text: "Ember attacks deal +2 damage."
+    },
+    tide_pearl: {
+      id: "tide_pearl", name: "Tide Pearl",
+      text: "Tide hits apply Chill."
+    },
+    thorn_crown: {
+      id: "thorn_crown", name: "Thorn Crown",
+      text: "Start each fight with 4 armour."
+    },
+    storm_coil: {
+      id: "storm_coil", name: "Storm Coil",
+      text: "Draw 1 extra card each turn."
+    },
+    stone_idol: {
+      id: "stone_idol", name: "Stone Idol",
+      text: "Every squadmate gains +6 max HP."
+    },
+    blight_vial: {
+      id: "blight_vial", name: "Blight Vial",
+      text: "Blighted foes have +18% capture odds."
+    },
+    lucky_seal: {
+      id: "lucky_seal", name: "Lucky Seal",
+      text: "The first Capture card each fight costs 0."
+    },
+    hunters_pack: {
+      id: "hunters_pack", name: "Hunter's Pack",
+      text: "Card rewards offer 4 choices instead of 3."
+    }
+  };
+
+  const STARTERS = ["cinderkit", "ripplet", "brambling"];
+  const WILD_POOL = ["sparkmite", "pebblit", "gloomcap", "frostling", "ashwing", "mossback", "voltkite", "dewling"];
+  const ELITE_POOL = ["boulderkin", "nightshade"];
+  const SHARED_STARTER_DECK = [
+    "step", "step", "dash", "guard", "guard", "capture_seal", "capture_seal", "tag_strike"
+  ];
+
+  const STATUS_INFO = {
+    burn: { name: "Burn", text: "Takes 2 damage at end of turn." },
+    chill: { name: "Chill", text: "Moves 1 fewer tile." },
+    shock: { name: "Shock", text: "Next hit against it deals +3." },
+    blight: { name: "Blight", text: "Deals 2 less damage." }
+  };
+
+  global.WBData = {
+    ELEMENTS, CHART, CARDS, MONSTERS, RELICS, STARTERS, WILD_POOL, ELITE_POOL,
+    SHARED_STARTER_DECK, STATUS_INFO, matchup
+  };
+})(window);

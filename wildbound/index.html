@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1014">
+<link rel="icon" href="data:,">
+<title>Wildbound</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">WILDBOUND</div>
+    <div class="top-actions">
+      <button class="icon-btn" id="mute-btn" type="button" data-testid="mute">Mute</button>
+    </div>
+  </header>
+
+  <section class="screen on" id="screen-title">
+    <div class="center">
+      <h1>Wildbound</h1>
+      <p class="sub">A monster-capturing roguelike tactical deckbuilder.</p>
+      <div class="hero-art" id="title-art"></div>
+      <p>Bind wild monsters, swap your squad, and hunt across a branching road to the caldera.</p>
+      <button id="btn-start" type="button" data-testid="start-run">Begin the hunt</button>
+      <button id="btn-continue" class="ghost" type="button" style="display:none" data-testid="continue-run">Continue</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-starters">
+    <h2>Choose your starter</h2>
+    <p class="sub">Each starter brings signature cards, an element, and a passive trait.</p>
+    <div class="starter-grid" id="starter-grid"></div>
+  </section>
+
+  <section class="screen" id="screen-map">
+    <h2>The wild road</h2>
+    <p class="sub">Pick a connected node. Gold outlines mark the paths ahead.</p>
+    <div class="map-wrap"><div class="map" id="map"></div></div>
+    <h3>Squad</h3>
+    <div class="squad-col" id="map-squad"></div>
+    <h3>Relics</h3>
+    <div class="relics" id="map-relics"></div>
+    <p class="meta" id="map-deck"></p>
+  </section>
+
+  <section class="screen" id="screen-battle">
+    <div class="battle-layout">
+      <aside class="squad-col" id="battle-squad"></aside>
+      <div>
+        <div class="grid-panel">
+          <div class="intent-row" id="intent-row"></div>
+          <div class="grid" id="grid"></div>
+        </div>
+        <div class="meta"><span id="turn-label"></span> · <span id="armour"></span></div>
+        <div id="player-status"></div>
+        <div class="relics" id="battle-relics"></div>
+      </div>
+    </div>
+    <div class="hand-wrap">
+      <div class="energy" id="energy">Energy 3/3</div>
+      <div class="hintbar" id="hint" data-testid="hint"></div>
+      <div class="hand" id="hand"></div>
+      <div class="battle-actions">
+        <button id="btn-end" type="button" data-testid="end-turn">End turn</button>
+      </div>
+      <div class="log" id="battle-log"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-capture">
+    <div class="center">
+      <div class="seal-anim"><div class="ring"></div><div class="ring"></div></div>
+      <div class="portrait" id="capture-art"></div>
+      <h2 id="capture-name">Bound</h2>
+      <p class="sub" id="capture-blurb"></p>
+      <div class="battle-actions" id="capture-actions" style="justify-content:center"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-reward">
+    <h2 id="reward-title">Hunt rewards</h2>
+    <p class="sub">Choose one boon, or skip.</p>
+    <h3>New card</h3>
+    <div class="reward-grid" id="reward-cards"></div>
+    <h3>Recruit</h3>
+    <div class="reward-grid" id="reward-recruit"></div>
+    <div id="reward-special">
+      <h3>Essence</h3>
+      <button id="reward-essence" type="button" data-testid="reward-essence">Claim a relic essence</button>
+    </div>
+    <div class="battle-actions">
+      <button id="reward-heal" type="button" data-testid="reward-heal">Heal the squad</button>
+      <button id="reward-skip" class="ghost" type="button" data-testid="reward-skip">Skip</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-camp">
+    <h2>Campfire</h2>
+    <p class="sub">Rest and mend, or sharpen a card.</p>
+    <button id="camp-heal" type="button" data-testid="camp-heal">Heal the squad</button>
+    <h3>Upgrade a card</h3>
+    <div class="reward-grid" id="camp-upgrades"></div>
+  </section>
+
+  <section class="screen" id="screen-shrine">
+    <h2>Relic shrine</h2>
+    <p class="sub">A charm waits in the stones. Choose one.</p>
+    <div class="relic-grid" id="shrine-offers"></div>
+  </section>
+
+  <section class="screen" id="screen-victory">
+    <div class="center">
+      <h1>Act complete</h1>
+      <p>The Cinderwyrm is bound to the caldera, and your squad walks on.</p>
+      <button id="btn-again" type="button">Hunt again</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-defeat">
+    <div class="center">
+      <h1>The squad has fallen</h1>
+      <p>Every monster fainted. The wild road claims another hunt.</p>
+      <button id="btn-again-2" type="button">Try again</button>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="seal-overlay">
+  <div class="seal-anim"><div class="ring"></div><div class="ring"></div></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  document.getElementById("title-art").innerHTML =
+    ["cinderkit", "ripplet", "brambling"].map(function (id) {
+      return '<div class="portrait">' + WBArt.creature(id) + "</div>";
+    }).join("");
+</script>
+</body>
+</html>
