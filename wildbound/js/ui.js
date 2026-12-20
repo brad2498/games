@@ -162,15 +162,18 @@
         if (tile.terrain === "grass") inner += '<span class="terrain-label">Grass</span>';
         if (tile.terrain === "vent") inner += '<span class="terrain-label">Vent</span>';
         if (playerHere) {
-          inner += '<div class="unit idle" data-unit="player">' + Art.creature(b.player.monsterId) + "</div>";
+          inner += '<div class="unit idle" data-unit="player">' + Art.creature(b.player.monsterId, { face: "right" }) + "</div>";
           inner += '<div class="mini-hp"><i style="width:' + hpPct(b.player.hp, b.player.maxHp) + '%"></i></div>';
           inner += '<div class="uname">' + b.player.name + " " + b.player.hp + "</div>";
         } else if (enemy) {
+          const role = D.MONSTERS[enemy.monsterId].role;
+          const scale = role === "elite" || role === "boss" ? role : "";
           inner += '<div class="intent-tag">' + intentText(enemy) + "</div>";
           if (def && def.kind === "capture" && mark) {
             inner += '<div class="odds">' + Math.round(E.captureOdds(run, enemy, inst) * 100) + "%</div>";
           }
-          inner += '<div class="unit idle enemy" data-unit="' + enemy.id + '">' + Art.creature(enemy.monsterId) + "</div>";
+          inner += '<div class="unit idle enemy' + (scale ? " " + scale : "") + '" data-unit="' + enemy.id + '">' +
+            Art.creature(enemy.monsterId, { face: "left", scale: scale }) + "</div>";
           inner += '<div class="mini-hp"><i style="width:' + hpPct(enemy.hp, enemy.maxHp) + '%"></i></div>';
           inner += '<div class="uname">' + enemy.name + " " + enemy.hp + "</div>";
         }
@@ -337,7 +340,19 @@
     else renderTitle();
   }
 
-  function setHint(t) { hint = t; if ($("hint")) $("hint").textContent = t; }
+  function setHint(t, monsterId) {
+    hint = t;
+    if ($("hint")) $("hint").textContent = t;
+    const art = $("hint-art");
+    if (!art) return;
+    if (monsterId) {
+      art.innerHTML = Art.creature(monsterId);
+      art.classList.add("on");
+    } else {
+      art.innerHTML = "";
+      art.classList.remove("on");
+    }
+  }
 
   function onClick(ev) {
     const t = ev.target.closest("button, .card, .tile, .node, .pick, .squad-slot");
@@ -411,7 +426,9 @@
         const enemy = run.battle.enemies.find((e) => e.hp > 0 && e.x === x && e.y === y);
         if (enemy) {
           setHint(enemy.name + " · " + intentText(enemy) + " · HP " + enemy.hp + "/" + enemy.maxHp +
-            " · Capture " + Math.round(E.captureOdds(run, enemy, null) * 100) + "%");
+            " · Capture " + Math.round(E.captureOdds(run, enemy, null) * 100) + "%", enemy.monsterId);
+        } else if (run.battle.player.x === x && run.battle.player.y === y) {
+          setHint(run.battle.player.name + " · HP " + run.battle.player.hp + "/" + run.battle.player.maxHp, run.battle.player.monsterId);
         } else {
           const tile = run.battle.tiles[y][x];
           const names = { plain: "Open ground.", grass: "Tall grass: capture odds rise, Thorn allies heal.", vent: "Ember vent: burns whoever ends the turn here.", pillar: "Stone pillar: blocks movement and line attacks." };
