@@ -42,8 +42,8 @@
       owner: "shared", bonus: 0, text: "Attempt to bind a wild monster in range. Odds rise as its HP falls."
     },
     tag_strike: {
-      id: "tag_strike", name: "Tag Strike", cost: 1, kind: "tag", range: "self",
-      dmg: 5, owner: "shared", text: "Swap in a squadmate and strike an adjacent foe for 5."
+      id: "tag_strike", name: "Tag Strike", cost: 1, kind: "attack", range: "melee",
+      dmg: 5, owner: "shared", text: "The selected monster strikes an adjacent foe for 5."
     },
     greater_seal: {
       id: "greater_seal", name: "Greater Seal", cost: 1, kind: "capture", range: "capture",
@@ -271,77 +271,77 @@
     },
     sparkmite: {
       id: "sparkmite", name: "Sparkmite", element: "storm", role: "wild",
-      hp: 22, atk: 6, move: 1,
+      hp: 30, atk: 6, move: 1,
       trait: { id: "staticcoat", name: "Static Coat", text: "Attackers who hit it in melee gain Shock." },
       cards: ["zap_bite", "static_hop", "arc_line"],
       blurb: "A beetle crackling with stored lightning."
     },
     pebblit: {
       id: "pebblit", name: "Pebblit", element: "stone", role: "wild",
-      hp: 26, atk: 7, move: 1,
+      hp: 34, atk: 7, move: 1,
       trait: { id: "pebblehide", name: "Pebble Hide", text: "Starts each fight with 4 armour." },
       cards: ["stone_bash", "shell_up", "pebble_roll"],
       blurb: "A turtle whose shell is a river stone."
     },
     gloomcap: {
       id: "gloomcap", name: "Gloomcap", element: "blight", role: "wild",
-      hp: 20, atk: 5, move: 1,
+      hp: 28, atk: 6, move: 1,
       trait: { id: "sporeveil", name: "Spore Veil", text: "When hit, Blight the attacker." },
       cards: ["spore_puff", "cap_guard", "toxic_cloud"],
       blurb: "A shy mushroom that leaks violet spores."
     },
     frostling: {
       id: "frostling", name: "Frostling", element: "tide", role: "wild",
-      hp: 21, atk: 6, move: 1,
+      hp: 29, atk: 6, move: 1,
       trait: { id: "rime", name: "Rime", text: "Its attacks Chill on hit." },
       cards: ["ice_needle", "frost_step", "hail"],
       blurb: "A crystal sprite born of winter dew."
     },
     ashwing: {
       id: "ashwing", name: "Ashwing", element: "ember", role: "wild",
-      hp: 20, atk: 6, move: 2,
+      hp: 28, atk: 7, move: 2,
       trait: { id: "cinderdust", name: "Cinder Dust", text: "Leaves Burn on the tile it last left." },
       cards: ["ember_wing", "ash_cloud", "ash_dive"],
       blurb: "A moth whose wings shed warm ash."
     },
     mossback: {
       id: "mossback", name: "Mossback", element: "thorn", role: "wild",
-      hp: 28, atk: 6, move: 1,
+      hp: 36, atk: 7, move: 1,
       trait: { id: "sunbask", name: "Sun Bask", text: "Heal 2 whenever it gains armour." },
       cards: ["moss_slam", "photosynth", "vine_wall"],
       blurb: "A tortoise garden that walks."
     },
     voltkite: {
       id: "voltkite", name: "Voltkite", element: "storm", role: "wild",
-      hp: 19, atk: 7, move: 2,
+      hp: 27, atk: 7, move: 2,
       trait: { id: "slipstream", name: "Slipstream", text: "The first Step or Dash each turn costs 0." },
       cards: ["spark_dive", "gust", "thunder"],
       blurb: "A kite bird that rides storm fronts."
     },
     dewling: {
       id: "dewling", name: "Dewling", element: "tide", role: "wild",
-      hp: 23, atk: 5, move: 1,
+      hp: 31, atk: 6, move: 1,
       trait: { id: "dewdrops", name: "Dew Drops", text: "Heal 1 at the start of each of your turns." },
       cards: ["dew_bounce", "puddle_skip", "splash_ring"],
       blurb: "A frog of morning dew and pond light."
     },
     boulderkin: {
       id: "boulderkin", name: "Boulderkin", element: "stone", role: "elite",
-      hp: 38, atk: 9, move: 1,
+      hp: 56, atk: 10, move: 1,
       trait: { id: "bedrock", name: "Bedrock", text: "Takes 2 less damage from each hit." },
       cards: ["boulder_fist", "fortify", "quake"],
       blurb: "An elite golem of stacked ridge stone."
     },
     nightshade: {
       id: "nightshade", name: "Nightshade", element: "blight", role: "elite",
-      hp: 34, atk: 8, move: 1,
+      hp: 50, atk: 9, move: 1,
       trait: { id: "nightbloom", name: "Night Bloom", text: "Applies Blight whenever it deals damage." },
       cards: ["shade_bite", "night_veil", "petal_storm"],
       blurb: "An elite bloom that hunts after dusk."
     },
     cinderwyrm: {
       id: "cinderwyrm", name: "Cinderwyrm", element: "ember", role: "boss",
-      hp: 64, atk: 10, move: 1,
+      hp: 96, atk: 11, move: 1,
       trait: { id: "furnaceheart", name: "Furnace Heart", text: "Ember vents heal it for 3 instead of burning it." },
       cards: ["wyrm_fang", "inferno_line", "magma_guard"],
       blurb: "Act boss. A wyrm coiled around the caldera shrine."
@@ -355,7 +355,7 @@
     },
     tag_bell: {
       id: "tag_bell", name: "Tag Bell",
-      text: "The first swap each fight costs 0 energy."
+      text: "Start each fight with 1 extra energy."
     },
     ember_heart: {
       id: "ember_heart", name: "Ember Heart",
@@ -367,7 +367,7 @@
     },
     thorn_crown: {
       id: "thorn_crown", name: "Thorn Crown",
-      text: "Start each fight with 4 armour."
+      text: "Every deployed monster starts each fight with 4 armour."
     },
     storm_coil: {
       id: "storm_coil", name: "Storm Coil",
@@ -375,7 +375,7 @@
     },
     stone_idol: {
       id: "stone_idol", name: "Stone Idol",
-      text: "Every squadmate gains +6 max HP."
+      text: "Every owned monster gains +6 max HP."
     },
     blight_vial: {
       id: "blight_vial", name: "Blight Vial",
@@ -402,11 +402,20 @@
     burn: { name: "Burn", text: "Takes 2 damage at end of turn." },
     chill: { name: "Chill", text: "Moves 1 fewer tile." },
     shock: { name: "Shock", text: "Next hit against it deals +3." },
-    blight: { name: "Blight", text: "Deals 2 less damage." }
+    blight: { name: "Blight", text: "Deals 2 less damage." },
+    wet: { name: "Wet", text: "Soaked by Tide. Shock can Conduct." },
+    vulnerable: { name: "Vulnerable", text: "Takes 4 extra damage from the next hit." }
   };
+
+  const COMBOS = [
+    { id: "shatter", name: "Shatter", text: "Chill plus Shock deals bonus damage and applies Vulnerable." },
+    { id: "wildfire", name: "Wildfire", text: "Burn plus Blight or a Thorn hit splashes damage to adjacent foes." },
+    { id: "conduct", name: "Conduct", text: "Wet or Tide plus Shock chains damage to a nearby foe." },
+    { id: "flank", name: "Flank", text: "Hitting a foe beside another squad monster deals +30% damage, at least +2." }
+  ];
 
   global.WBData = {
     ELEMENTS, CHART, CARDS, MONSTERS, RELICS, STARTERS, WILD_POOL, ELITE_POOL,
-    SHARED_STARTER_DECK, STATUS_INFO, matchup
+    SHARED_STARTER_DECK, STATUS_INFO, COMBOS, matchup
   };
 })(window);

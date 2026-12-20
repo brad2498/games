@@ -6,8 +6,8 @@
   const Sfx = global.WBAudio;
 
   let run = null;
-  let hint = "Choose a starter to begin the hunt.";
-  let lastFx = [];
+  let hint = "Choose your squad and begin the hunt.";
+  let starterPick = D.STARTERS.slice();
 
   const $ = (id) => document.getElementById(id);
 
@@ -29,8 +29,20 @@
   function statusPips(st) {
     if (!st) return "";
     return '<div class="status-pips">' + Object.keys(st).map((k) =>
-      '<span class="pip">' + D.STATUS_INFO[k].name + "</span>"
+      '<span class="pip">' + ((D.STATUS_INFO[k] && D.STATUS_INFO[k].name) || k) + "</span>"
     ).join("") + "</div>";
+  }
+
+  function showToast() {
+    const el = $("toast");
+    if (!el) return;
+    if (run && run.toast) {
+      el.textContent = run.toast;
+      el.classList.add("on");
+      if (/level|empowered/i.test(run.toast)) Sfx.level();
+      run.toast = null;
+      setTimeout(() => el.classList.remove("on"), 2200);
+    }
   }
 
   function renderTitle() {
@@ -42,21 +54,24 @@
     show("starters");
     $("starter-grid").innerHTML = D.STARTERS.map((id) => {
       const m = D.MONSTERS[id];
+      const on = starterPick.indexOf(id) !== -1;
       return (
-        '<button class="pick" data-starter="' + id + '" data-testid="starter-' + id + '">' +
+        '<button class="pick' + (on ? " chosen" : "") + '" data-toggle-starter="' + id + '" data-testid="starter-' + id + '">' +
         '<div class="portrait">' + Art.creature(id) + "</div>" +
         "<b>" + m.name + "</b> " + elemBadge(m.element) +
         '<p class="sub">' + m.blurb + "</p>" +
         '<p class="meta">HP ' + m.hp + " · " + m.trait.name + ": " + m.trait.text + "</p>" +
+        '<p class="meta">' + (on ? "In starting squad" : "Tap to add") + "</p>" +
         "</button>"
       );
     }).join("");
+    $("starter-count").textContent = starterPick.length + " of 3 starters selected.";
   }
 
   function renderMap() {
     show("map");
     const avail = E.availableNodes(run);
-    const html = run.map.rows.map((row) => {
+    $("map").innerHTML = run.map.rows.map((row) => {
       return '<div class="map-row">' + row.map((n) => {
         const open = avail.indexOf(n.id) !== -1;
         const done = run.path.indexOf(n.id) !== -1;
@@ -69,8 +84,8 @@
         );
       }).join("") + "</div>";
     }).join("");
-    $("map").innerHTML = html;
-    $("map-squad").innerHTML = squadStrip();
+    $("map-squad").innerHTML = squadStrip(run.squad, true);
+    $("map-reserve").innerHTML = run.reserve.length ? squadStrip(run.reserve, false) : '<p class="meta">Reserve Box is empty.</p>';
     $("map-relics").innerHTML = relicStrip();
     $("map-deck").textContent = "Deck: " + run.deck.length + " cards";
     const wrap = document.querySelector(".map-wrap");
@@ -79,15 +94,15 @@
     if (openNode) openNode.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
-  function squadStrip() {
-    return run.squad.map((s, i) => {
+  function squadStrip(list, active) {
+    return list.map((s) => {
       const m = D.MONSTERS[s.monsterId];
       return (
-        '<div class="squad-slot' + (i === run.active ? " active" : "") + (s.fainted ? " fainted" : "") + '">' +
+        '<div class="squad-slot' + (s.fainted ? " fainted" : "") + '">' +
         '<div class="portrait">' + Art.creature(s.monsterId) + "</div>" +
         "<b>" + m.name + "</b> " + elemBadge(m.element) +
         '<div class="hpbar"><i style="width:' + hpPct(s.hp, s.maxHp) + '%"></i></div>' +
-        '<div class="meta">' + s.hp + "/" + s.maxHp + (i === run.active ? " · Active" : "") + "</div></div>"
+        '<div class="meta">Lv ' + (s.level || 1) + " · " + s.hp + "/" + s.maxHp + (active ? " · Active" : " · Reserve") + "</div></div>"
       );
     }).join("");
   }
@@ -107,12 +122,19 @@
 
   function highlightMap() {
     const b = run.battle;
-    const inst = selectedInst();
     const marks = {};
+    if (b.phase === "formation" && b.formationPick) {
+      for (let y = 0; y < E.ROWS; y++) {
+        for (let x = 0; x < 2; x++) {
+          if (b.tiles[y][x].terrain !== "pillar") marks[x + "," + y] = "hl-move";
+        }
+      }
+      return marks;
+    }
+    const inst = selectedInst();
     if (!inst) return marks;
     const def = E.cardDef(inst);
-    const targets = E.validTargets(run, inst);
-    targets.forEach((t) => {
+    E.validTargets(run, inst).forEach((t) => {
       let kind = "hl-atk";
       if (def.kind === "move" || def.range === "move1" || def.range === "move2") kind = "hl-move";
       if (def.kind === "capture") kind = "hl-cap";
@@ -121,20 +143,37 @@
     return marks;
   }
 
+  function intentText(enemy) {
+    const it = enemy.intent;
+    if (!it) return "";
+    const who = it.targetName ? " → " + it.targetName : "";
+    if (it.kind === "attack") return "Strike " + it.dmg + who;
+    if (it.kind === "guard") return "Guard " + it.armour;
+    if (it.kind === "status") return it.label + who;
+    if (it.kind === "advance") return "Advance" + who;
+    return (it.label || "") + who;
+  }
+
+  function targetedBy(battle, ally) {
+    return battle.enemies.filter((e) => e.hp > 0 && e.intent && e.intent.targetId === ally.id);
+  }
+
   function renderBattle() {
     show("battle");
     window.scrollTo(0, 0);
     const b = run.battle;
-    $("battle-squad").innerHTML = run.squad.map((s, i) => {
-      const m = D.MONSTERS[s.monsterId];
+    const caster = E.selectedAlly(b);
+    $("battle-squad").innerHTML = b.allies.map((a) => {
+      const m = D.MONSTERS[a.monsterId];
+      const sel = caster && caster.id === a.id;
       return (
-        '<button class="squad-slot' + (i === run.active ? " active" : "") + (s.fainted ? " fainted" : "") +
-        '" data-swap="' + i + '" data-testid="swap-' + i + '">' +
-        '<div class="portrait">' + Art.creature(s.monsterId) + "</div>" +
+        '<button class="squad-slot' + (sel ? " active" : "") + (a.hp <= 0 ? " fainted" : "") +
+        '" data-ally="' + a.id + '" data-testid="ally-' + a.monsterId + '">' +
+        '<div class="portrait">' + Art.creature(a.monsterId) + "</div>" +
         "<b>" + m.name + "</b> " + elemBadge(m.element) +
-        '<div class="hpbar"><i style="width:' + hpPct(s.hp, s.maxHp) + '%"></i></div>' +
-        '<div class="meta">' + Math.max(0, i === run.active ? b.player.hp : s.hp) + "/" + s.maxHp +
-        (i === run.active ? " · Active" : " · Bench") + "</div>" +
+        '<div class="hpbar"><i style="width:' + hpPct(Math.max(0, a.hp), a.maxHp) + '%"></i></div>' +
+        '<div class="meta">' + Math.max(0, a.hp) + "/" + a.maxHp + " · Armour " + (a.armour || 0) + "</div>" +
+        statusPips(a.statuses) +
         '<div class="meta">' + m.trait.name + "</div></button>"
       );
     }).join("");
@@ -142,29 +181,28 @@
     const marks = highlightMap();
     const inst = selectedInst();
     const def = inst ? E.cardDef(inst) : null;
-
-    let intents = "";
-    for (let x = 0; x < E.COLS; x++) {
-      const foe = b.enemies.find((e) => e.hp > 0 && e.x === x && e.intent);
-      intents += '<div class="intent-cell">' + (foe ? intentText(foe) : "") + "</div>";
-    }
-    $("intent-row").innerHTML = intents;
+    $("formation-bar").style.display = b.phase === "formation" ? "flex" : "none";
 
     let grid = "";
     for (let y = 0; y < E.ROWS; y++) {
       for (let x = 0; x < E.COLS; x++) {
         const tile = b.tiles[y][x];
         const mark = marks[x + "," + y] || "";
-        const playerHere = b.player.x === x && b.player.y === y && b.player.hp > 0;
-        const enemy = b.enemies.find((e) => e.hp > 0 && e.x === x && e.y === y);
+        const ally = E.allyAt(b, x, y);
+        const enemy = E.enemyAt(b, x, y);
         let inner = "";
         if (tile.terrain === "pillar") inner += '<div class="pillar-block"></div>';
         if (tile.terrain === "grass") inner += '<span class="terrain-label">Grass</span>';
         if (tile.terrain === "vent") inner += '<span class="terrain-label">Vent</span>';
-        if (playerHere) {
-          inner += '<div class="unit idle" data-unit="player">' + Art.creature(b.player.monsterId, { face: "right" }) + "</div>";
-          inner += '<div class="mini-hp"><i style="width:' + hpPct(b.player.hp, b.player.maxHp) + '%"></i></div>';
-          inner += '<div class="uname">' + b.player.name + " " + b.player.hp + "</div>";
+        if (ally) {
+          const selected = caster && caster.id === ally.id;
+          const casting = def && E.casterFor(run, inst) && E.casterFor(run, inst).id === ally.id;
+          inner += '<div class="unit idle' + (selected ? " selected" : "") + (casting ? " casting" : "") + '" data-unit="' + ally.id + '">' +
+            Art.creature(ally.monsterId, { face: "right" }) + "</div>";
+          const threats = targetedBy(b, ally);
+          if (threats.length) inner += '<div class="target-badge">Target</div>';
+          inner += '<div class="mini-hp"><i style="width:' + hpPct(ally.hp, ally.maxHp) + '%"></i></div>';
+          inner += '<div class="uname">' + ally.name + " " + ally.hp + "</div>";
         } else if (enemy) {
           const role = D.MONSTERS[enemy.monsterId].role;
           const scale = role === "elite" || role === "boss" ? role : "";
@@ -172,22 +210,25 @@
           if (def && def.kind === "capture" && mark) {
             inner += '<div class="odds">' + Math.round(E.captureOdds(run, enemy, inst) * 100) + "%</div>";
           }
+          if (def && def.dmg && mark && caster && E.isFlanked(b, caster, enemy)) {
+            inner += '<div class="flank-badge">FLANK</div>';
+          }
           inner += '<div class="unit idle enemy' + (scale ? " " + scale : "") + '" data-unit="' + enemy.id + '">' +
             Art.creature(enemy.monsterId, { face: "left", scale: scale }) + "</div>";
           inner += '<div class="mini-hp"><i style="width:' + hpPct(enemy.hp, enemy.maxHp) + '%"></i></div>';
           inner += '<div class="uname">' + enemy.name + " " + enemy.hp + "</div>";
         }
         grid +=
-          '<button class="tile ' + tile.terrain + " " + mark + (enemy ? " enemy" : "") +
+          '<button class="tile ' + tile.terrain + " " + mark + (enemy ? " enemy" : "") + (ally ? " ally" : "") +
           '" data-x="' + x + '" data-y="' + y + '" data-testid="tile-' + x + "-" + y + '">' +
           inner + "</button>";
       }
     }
     $("grid").innerHTML = grid;
-    $("energy").textContent = "Energy " + b.energy + "/" + b.maxEnergy;
-    $("armour").textContent = "Armour " + (b.player.armour || 0);
-    $("turn-label").textContent = "Turn " + b.turn;
-    $("player-status").innerHTML = statusPips(b.player.statuses);
+    $("energy").textContent = "Energy " + (b.phase === "formation" ? b.maxEnergy : b.energy) + "/" + b.maxEnergy;
+    $("armour").textContent = caster ? ("Caster " + caster.name + " · Armour " + (caster.armour || 0)) : "No caster";
+    $("turn-label").textContent = b.phase === "formation" ? "Formation" : ("Turn " + b.turn);
+    $("player-status").innerHTML = caster ? statusPips(caster.statuses) : "";
     $("hint").textContent = hint;
     $("battle-log").textContent = (b.log || []).slice(-3).join(" ");
     $("battle-relics").innerHTML = relicStrip();
@@ -198,8 +239,9 @@
       const owner = c.owner === "shared" ? "shared" : (D.MONSTERS[c.owner] ? D.MONSTERS[c.owner].element : "shared");
       const cost = E.cardCost(run, cInst);
       const sel = b.selected === uid ? " sel" : "";
+      const ownerLive = c.owner === "shared" || b.allies.some((a) => a.monsterId === c.owner && a.hp > 0);
       return (
-        '<button class="card ' + owner + sel + '" data-card="' + uid + '" data-testid="card-' + c.id + '">' +
+        '<button class="card ' + owner + sel + (ownerLive ? "" : " spent") + '" data-card="' + uid + '" data-testid="card-' + c.id + '">' +
         '<span class="cost">' + cost + "</span>" +
         '<div class="badge">' + (c.owner === "shared" ? "Squad" : D.MONSTERS[c.owner].name) + "</div>" +
         "<h3>" + c.name + "</h3><p>" + c.text + "</p></button>"
@@ -209,52 +251,41 @@
     playFx(b);
   }
 
-  function intentText(enemy) {
-    const it = enemy.intent;
-    if (!it) return "";
-    if (it.kind === "attack") return "Strike " + it.dmg;
-    if (it.kind === "guard") return "Guard " + it.armour;
-    if (it.kind === "status") return it.label;
-    if (it.kind === "advance") return "Advance";
-    return it.label || "";
-  }
-
   function playFx(b) {
     const fx = b.fx || [];
     if (!fx.length) return;
     fx.forEach((f) => {
       if (f.type === "hit") {
         Sfx.hit();
-        const tile = document.querySelector('.tile[data-x="' + f.x + '"][data-y="' + f.y + '"] .unit');
-        if (tile) {
-          tile.classList.add("hit");
-          setTimeout(() => tile.classList.remove("hit"), 280);
+        const unit = document.querySelector('.tile[data-x="' + f.x + '"][data-y="' + f.y + '"] .unit');
+        if (unit) {
+          unit.classList.add("hit");
+          setTimeout(() => unit.classList.remove("hit"), 280);
         }
       }
       if (f.type === "super") Sfx.superHit();
+      if (f.type === "flank") Sfx.flank();
+      if (f.type === "combo") Sfx.combo();
       if (f.type === "lunge") {
-        const tile = document.querySelector('.tile[data-x="' + f.x + '"][data-y="' + f.y + '"] .unit');
-        if (tile) {
-          tile.classList.add("lunge");
-          setTimeout(() => tile.classList.remove("lunge"), 280);
+        const unit = document.querySelector('.tile[data-x="' + f.x + '"][data-y="' + f.y + '"] .unit');
+        if (unit) {
+          unit.classList.add("lunge");
+          setTimeout(() => unit.classList.remove("lunge"), 280);
         }
       }
-      if (f.type === "dmg") {
+      if (f.type === "dmg" || f.type === "flank" || f.type === "combo") {
         const tile = document.querySelector('.tile[data-x="' + f.x + '"][data-y="' + f.y + '"]');
         if (tile) {
           const n = document.createElement("div");
-          n.className = "float-dmg" + (f.label === "Super" ? " super" : "");
-          n.textContent = "-" + f.amount;
-          n.style.left = "30%";
-          n.style.top = "20%";
+          n.className = "float-dmg" + (f.label === "Super" || f.type === "flank" || f.type === "combo" ? " super" : "");
+          n.textContent = f.type === "combo" ? f.name : (f.type === "flank" ? "FLANK" : ("-" + f.amount));
+          n.style.left = "18%";
+          n.style.top = "12%";
           tile.appendChild(n);
           setTimeout(() => n.remove(), 800);
         }
       }
-      if (f.type === "swap") Sfx.swap();
-      if (f.type === "capture") {
-        Sfx.captureShake();
-      }
+      if (f.type === "capture") Sfx.captureShake();
     });
     b.fx = [];
   }
@@ -270,13 +301,8 @@
     $("capture-blurb").textContent = m.blurb + " " + m.trait.name + ": " + m.trait.text;
     const full = run.squad.length >= 3;
     $("capture-actions").innerHTML = full
-      ? (
-        run.squad.map((s, i) =>
-          '<button data-replace="' + i + '" data-testid="replace-' + i + '">Swap into slot ' + (i + 1) + ": " +
-          D.MONSTERS[s.monsterId].name + "</button>"
-        ).join("") +
+      ? '<button data-reserve="1" data-testid="send-reserve">Send to Reserve Box</button>' +
         '<button data-harvest="1" data-testid="harvest-card">Harvest a signature card</button>'
-      )
       : '<button data-join="1" data-testid="join-squad">Add to squad</button>' +
         '<button data-harvest="1" data-testid="harvest-card">Harvest a signature card</button>';
   }
@@ -287,10 +313,7 @@
     $("reward-title").textContent = r.bossClear ? "The caldera falls silent" : "Hunt rewards";
     $("reward-cards").innerHTML = r.cards.map((id) => {
       const c = D.CARDS[id];
-      return (
-        '<button class="pick" data-reward-card="' + id + '" data-testid="reward-card-' + id + '">' +
-        "<b>" + c.name + "</b><p>" + c.text + "</p></button>"
-      );
+      return '<button class="pick" data-reward-card="' + id + '" data-testid="reward-card-' + id + '"><b>' + c.name + "</b><p>" + c.text + "</p></button>";
     }).join("");
     $("reward-recruit").innerHTML = (r.recruitIds || []).map((id) => {
       const m = D.MONSTERS[id];
@@ -301,6 +324,29 @@
       );
     }).join("") || '<p class="meta">No recruit available.</p>';
     $("reward-special").style.display = r.special ? "block" : "none";
+  }
+
+  function memberCard(s, zone) {
+    const m = D.MONSTERS[s.monsterId];
+    const picked = run.squadPick === s.uid;
+    return (
+      '<button class="pick' + (picked ? " chosen" : "") + '" data-squad-uid="' + s.uid + '" data-testid="' + zone + "-" + s.monsterId + '">' +
+      '<div class="portrait">' + Art.creature(s.monsterId) + "</div>" +
+      "<b>" + m.name + "</b> " + elemBadge(m.element) +
+      '<p class="meta">Level ' + (s.level || 1) + " · XP " + (s.xp || 0) + " · HP " + s.hp + "/" + s.maxHp +
+      " · Attack +" + (s.atkBonus || 0) + "</p>" +
+      '<p class="meta">' + m.trait.name + ": " + m.trait.text + "</p>" +
+      '<p class="meta">Cards: ' + m.cards.map((id) => D.CARDS[id].name).join(", ") + "</p>" +
+      "</button>"
+    );
+  }
+
+  function renderSquad() {
+    show("squad");
+    $("squad-active").innerHTML = run.squad.map((s) => memberCard(s, "active")).join("");
+    $("squad-reserve").innerHTML = run.reserve.length
+      ? run.reserve.map((s) => memberCard(s, "reserve")).join("")
+      : '<p class="meta">No monsters in the Reserve Box.</p>';
   }
 
   function renderCamp() {
@@ -319,10 +365,6 @@
     }).join("");
   }
 
-  function renderEnd(kind) {
-    show(kind);
-  }
-
   function render() {
     if (!run) run = E.newRun();
     $("mute-btn").textContent = Sfx.isMuted() ? "Unmute" : "Mute";
@@ -330,14 +372,15 @@
     if (s === "title") renderTitle();
     else if (s === "starters") renderStarters();
     else if (s === "map") renderMap();
+    else if (s === "squad") renderSquad();
     else if (s === "battle") renderBattle();
     else if (s === "capture") renderCapture();
     else if (s === "reward") renderReward();
     else if (s === "camp") renderCamp();
     else if (s === "shrine") renderShrine();
-    else if (s === "victory") renderEnd("victory");
-    else if (s === "defeat") renderEnd("defeat");
+    else if (s === "victory" || s === "defeat") show(s);
     else renderTitle();
+    showToast();
   }
 
   function setHint(t, monsterId) {
@@ -356,6 +399,10 @@
 
   function onClick(ev) {
     const t = ev.target.closest("button, .card, .tile, .node, .pick, .squad-slot");
+    if (ev.target.id === "help-close" || ev.target.id === "help-overlay") {
+      $("help-overlay").classList.remove("on");
+      return;
+    }
     if (!t) return;
     Sfx.unlock();
 
@@ -365,21 +412,50 @@
       render();
       return;
     }
+    if (t.id === "help-btn") {
+      $("help-overlay").classList.add("on");
+      return;
+    }
     if (t.id === "btn-start") {
       run = E.newRun();
+      starterPick = D.STARTERS.slice();
       run.screen = "starters";
       render();
       return;
     }
     if (t.id === "btn-continue") {
       const loaded = E.load();
-      if (loaded && loaded.starter) { run = loaded; Sfx.setMuted(!!run.muted); render(); }
+      if (loaded && loaded.squad && loaded.squad.length) { run = loaded; Sfx.setMuted(!!run.muted); render(); }
       return;
     }
-    if (t.dataset.starter) {
+    if (t.dataset.toggleStarter) {
+      const id = t.dataset.toggleStarter;
+      const ix = starterPick.indexOf(id);
+      if (ix === -1) starterPick.push(id);
+      else if (starterPick.length > 1) starterPick.splice(ix, 1);
+      render();
+      return;
+    }
+    if (t.id === "btn-begin-squad") {
       Sfx.map();
-      E.startRun(run, t.dataset.starter);
+      E.startRun(run, starterPick);
       hint = "Choose a path on the wild road.";
+      render();
+      return;
+    }
+    if (t.id === "btn-squad") {
+      E.openSquad(run);
+      render();
+      return;
+    }
+    if (t.id === "btn-squad-back") {
+      E.closeSquad(run);
+      render();
+      return;
+    }
+    if (t.dataset.squadUid) {
+      if (run.squadPick && run.squadPick !== t.dataset.squadUid) E.swapSquadSlots(run, run.squadPick, t.dataset.squadUid);
+      else E.pickSquadMember(run, t.dataset.squadUid);
       render();
       return;
     }
@@ -387,7 +463,20 @@
       Sfx.map();
       const res = E.enterNode(run, t.dataset.node);
       if (!res.ok) setHint(res.reason);
-      hint = "Tap a card, then a highlighted tile.";
+      hint = "Set formation, then play cards.";
+      render();
+      return;
+    }
+    if (t.id === "btn-start-battle") {
+      E.beginBattle(run);
+      setHint("Tap a card, then a highlighted tile.");
+      render();
+      return;
+    }
+    if (t.dataset.ally && run.screen === "battle") {
+      E.selectAlly(run, t.dataset.ally);
+      const ally = run.battle.allies.find((a) => a.id === t.dataset.ally);
+      if (ally) setHint(ally.name + " is the selected caster.", ally.monsterId);
       render();
       return;
     }
@@ -397,24 +486,9 @@
       const inst = E.instByUid(run, t.dataset.card);
       const def = E.cardDef(inst);
       if (run.battle && run.battle.selected) {
-        if (def.kind === "tag") setHint("Choose a benched squadmate to tag in.");
-        else if (def.kind === "capture") setHint("Tap a wild monster in range. Odds are shown on the tile.");
-        else setHint("Tap a highlighted tile to play " + def.name + ".");
-      }
-      render();
-      return;
-    }
-    if (t.dataset.swap != null && run.screen === "battle") {
-      const ix = Number(t.dataset.swap);
-      if (run.battle.pendingTag && run.battle.selected) {
-        const inst = E.instByUid(run, run.battle.selected);
-        const res = E.playCard(run, inst.uid, run.battle.player.x, run.battle.player.y, { squadIndex: ix });
-        if (!res.ok) setHint(res.reason);
-        else setHint("Tagged in " + D.MONSTERS[run.squad[run.active].monsterId].name + ".");
-      } else {
-        const res = E.swapActive(run, ix);
-        if (!res.ok) setHint(res.reason);
-        else setHint("Swapped to " + D.MONSTERS[run.squad[run.active].monsterId].name + ".");
+        const caster = E.casterFor(run, inst);
+        if (def.kind === "capture") setHint("Tap a wild monster in range. Odds are shown on the tile.");
+        else setHint((caster ? caster.name + " will cast " : "Cast ") + def.name + ". Tap a highlighted tile.");
       }
       render();
       return;
@@ -422,24 +496,43 @@
     if (t.dataset.x != null && run.screen === "battle") {
       const x = Number(t.dataset.x);
       const y = Number(t.dataset.y);
-      if (!run.battle.selected) {
-        const enemy = run.battle.enemies.find((e) => e.hp > 0 && e.x === x && e.y === y);
-        if (enemy) {
-          setHint(enemy.name + " · " + intentText(enemy) + " · HP " + enemy.hp + "/" + enemy.maxHp +
-            " · Capture " + Math.round(E.captureOdds(run, enemy, null) * 100) + "%", enemy.monsterId);
-        } else if (run.battle.player.x === x && run.battle.player.y === y) {
-          setHint(run.battle.player.name + " · HP " + run.battle.player.hp + "/" + run.battle.player.maxHp, run.battle.player.monsterId);
+      const ally = E.allyAt(run.battle, x, y);
+      if (run.battle.phase === "formation") {
+        if (ally) {
+          E.selectAlly(run, ally.id);
+          setHint("Tap another left-column tile to move or swap " + ally.name + ".", ally.monsterId);
         } else {
-          const tile = run.battle.tiles[y][x];
-          const names = { plain: "Open ground.", grass: "Tall grass: capture odds rise, Thorn allies heal.", vent: "Ember vent: burns whoever ends the turn here.", pillar: "Stone pillar: blocks movement and line attacks." };
-          setHint(names[tile.terrain] || "Open ground.");
+          const res = E.reposition(run, x, y);
+          if (!res.ok) setHint(res.reason);
+          else setHint("Formation updated.");
+        }
+        render();
+        return;
+      }
+      if (!run.battle.selected) {
+        if (ally) {
+          E.selectAlly(run, ally.id);
+          setHint(ally.name + " selected. Shared cards cast from this monster.", ally.monsterId);
+        } else {
+          const enemy = E.enemyAt(run.battle, x, y);
+          if (enemy) {
+            const caster = E.selectedAlly(run.battle);
+            const flank = caster && E.isFlanked(run.battle, caster, enemy);
+            setHint(enemy.name + " · " + intentText(enemy) + " · HP " + enemy.hp + "/" + enemy.maxHp +
+              " · Capture " + Math.round(E.captureOdds(run, enemy, null) * 100) + "%" +
+              (flank ? " · FLANK" : ""), enemy.monsterId);
+          } else {
+            const tile = run.battle.tiles[y][x];
+            const names = { plain: "Open ground.", grass: "Tall grass: capture odds rise, Thorn allies heal.", vent: "Ember vent: burns whoever ends the turn here.", pillar: "Stone pillar: blocks movement and line attacks." };
+            setHint(names[tile.terrain] || "Open ground.");
+          }
         }
         renderBattle();
         return;
       }
       const res = E.playCard(run, run.battle.selected, x, y);
       if (!res.ok) setHint(res.reason);
-      else if (res.captured) { Sfx.captureClick(); setHint("The seal holds."); }
+      else if (res.captured) { Sfx.captureClick(); setHint(res.duplicate ? "Duplicate empowered." : "The seal holds."); }
       else if (res.captured === false) { Sfx.captureFail(); setHint("The seal failed."); }
       else setHint("Card played.");
       render();
@@ -451,65 +544,21 @@
       render();
       return;
     }
-    if (t.dataset.join) {
-      E.resolveCaptureChoice(run, "join");
-      render();
-      return;
-    }
-    if (t.dataset.harvest) {
-      E.resolveCaptureChoice(run, "harvest");
-      render();
-      return;
-    }
-    if (t.dataset.replace != null) {
-      E.resolveCaptureChoice(run, { replace: Number(t.dataset.replace) });
-      render();
-      return;
-    }
-    if (t.dataset.rewardCard) {
-      E.claimReward(run, { type: "card", cardId: t.dataset.rewardCard });
-      render();
-      return;
-    }
-    if (t.dataset.recruit) {
-      E.claimReward(run, { type: "recruit", monsterId: t.dataset.recruit });
-      render();
-      return;
-    }
-    if (t.id === "reward-heal") {
-      E.claimReward(run, { type: "heal" });
-      render();
-      return;
-    }
-    if (t.id === "reward-essence") {
-      E.claimReward(run, { type: "essence" });
-      render();
-      return;
-    }
-    if (t.id === "reward-skip") {
-      E.claimReward(run, { type: "skip" });
-      render();
-      return;
-    }
-    if (t.id === "camp-heal") {
-      E.campHeal(run);
-      Sfx.heal();
-      render();
-      return;
-    }
-    if (t.dataset.upgrade) {
-      E.campUpgrade(run, t.dataset.upgrade);
-      render();
-      return;
-    }
-    if (t.dataset.relic) {
-      E.chooseRelic(run, t.dataset.relic);
-      render();
-      return;
-    }
+    if (t.dataset.join) { E.resolveCaptureChoice(run, "join"); render(); return; }
+    if (t.dataset.reserve) { E.resolveCaptureChoice(run, "reserve"); render(); return; }
+    if (t.dataset.harvest) { E.resolveCaptureChoice(run, "harvest"); render(); return; }
+    if (t.dataset.rewardCard) { E.claimReward(run, { type: "card", cardId: t.dataset.rewardCard }); render(); return; }
+    if (t.dataset.recruit) { E.claimReward(run, { type: "recruit", monsterId: t.dataset.recruit }); render(); return; }
+    if (t.id === "reward-heal") { E.claimReward(run, { type: "heal" }); render(); return; }
+    if (t.id === "reward-essence") { E.claimReward(run, { type: "essence" }); render(); return; }
+    if (t.id === "reward-skip") { E.claimReward(run, { type: "skip" }); render(); return; }
+    if (t.id === "camp-heal") { E.campHeal(run); Sfx.heal(); render(); return; }
+    if (t.dataset.upgrade) { E.campUpgrade(run, t.dataset.upgrade); render(); return; }
+    if (t.dataset.relic) { E.chooseRelic(run, t.dataset.relic); render(); return; }
     if (t.id === "btn-again" || t.id === "btn-again-2") {
       E.clearSave();
       run = E.newRun();
+      starterPick = D.STARTERS.slice();
       run.screen = "starters";
       render();
     }
@@ -519,9 +568,10 @@
     document.body.addEventListener("click", onClick);
     const loaded = E.load();
     run = E.newRun();
-    if (loaded && loaded.starter && loaded.screen !== "title") {
+    if (loaded && loaded.squad && loaded.squad.length && loaded.screen !== "title") {
       $("btn-continue").style.display = "inline-block";
     }
+    $("help-body").innerHTML = D.COMBOS.map((c) => "<p><b>" + c.name + ".</b> " + c.text + "</p>").join("");
     render();
   }
 
@@ -534,6 +584,7 @@
     newGame(seed) {
       E.clearSave();
       run = E.newRun(seed);
+      starterPick = D.STARTERS.slice();
       run.screen = "starters";
       render();
       return run;

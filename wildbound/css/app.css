@@ -72,6 +72,7 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
 #reward-recruit .pick { text-align: center; }
 #reward-recruit .portrait { width: 112px; height: 112px; }
 .pick:hover, .pick:focus { border-color: var(--gold); }
+.pick.chosen { border-color: var(--gold); box-shadow: 0 0 12px #d4b06a55; }
 .portrait {
   width: 112px; height: 112px; margin: 0 auto 8px; display: block;
   filter: drop-shadow(0 0 10px #000a);
@@ -139,7 +140,7 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
   padding: 8px; text-align: left; width: 100%;
 }
-.squad-slot.active { border-color: var(--gold); box-shadow: 0 0 10px #d4b06a33; }
+.squad-slot.active { border-color: var(--gold); box-shadow: 0 0 0 2px #d4b06a, 0 0 12px #d4b06a55; }
 .squad-slot.fainted { opacity: 0.4; }
 .squad-slot .portrait { width: 64px; height: 64px; }
 .hpbar, .enbar {
@@ -171,6 +172,12 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
 .tile.hl-atk { outline: 2px solid #e07040; }
 .tile.hl-cap { outline: 2px solid #d4b06a; }
 .tile .unit { position: absolute; inset: 4% 6% 16%; z-index: 1; }
+.tile .unit.selected, .tile .unit.casting {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #d4b06a88;
+}
 .tile .unit.elite { inset: 0 2% 12%; }
 .tile .unit.boss { inset: -8% -4% 8%; }
 .tile .uname {
@@ -188,6 +195,12 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
   font-size: 0.58rem; background: #000a; border-radius: 4px; padding: 1px 2px;
   color: #f0d9a0; text-align: center; z-index: 2;
 }
+.tile .target-badge, .tile .flank-badge {
+  position: absolute; top: 16px; left: 2px; right: 2px; z-index: 2;
+  font-size: 0.58rem; text-align: center; border-radius: 4px; padding: 1px 2px;
+}
+.tile .target-badge { background: #5a2030cc; color: #ffd0d0; }
+.tile .flank-badge { top: 28px; background: #3a3010cc; color: #ffe680; }
 .tile .odds {
   position: absolute; top: 16px; left: 2px; right: 2px; text-align: center;
   font-size: 0.62rem; color: var(--gold); z-index: 2;
@@ -236,6 +249,7 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
   min-height: 148px; text-align: left; position: relative;
 }
 .card.sel { border-color: var(--gold); box-shadow: 0 0 12px #d4b06a66; transform: translateY(-4px); }
+.card.spent { opacity: 0.45; }
 .card .cost {
   position: absolute; top: 6px; right: 6px; width: 22px; height: 22px;
   border-radius: 50%; background: #1a3040; border: 1px solid var(--tide);
@@ -292,6 +306,19 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
 }
 .status-pips { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 3px; }
 .pip { font-size: 0.62rem; padding: 0 4px; border-radius: 4px; background: #0006; }
+.overlay.help { pointer-events: auto; }
+.formation-bar {
+  display: none; align-items: center; justify-content: space-between; gap: 8px;
+  background: #1a2420; border: 1px solid var(--gold); border-radius: 10px;
+  padding: 8px 10px; margin-bottom: 8px; color: var(--gold); font-size: 0.9rem;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  background: #1c2818; border: 1px solid var(--gold); color: var(--gold);
+  padding: 10px 14px; border-radius: 10px; display: none; z-index: 30;
+}
+.toast.on { display: block; }
+#help-body p { margin: 8px 0; color: var(--txt); }
 
 @media (max-width: 760px) {
   .battle-layout { grid-template-columns: 1fr; }
