@@ -23,18 +23,16 @@
       <h1>Wildbound</h1>
       <p class="sub">A monster-capturing roguelike tactical deckbuilder.</p>
       <div class="hero-art" id="title-art"></div>
-      <p>Deploy up to three monsters, bind wild creatures, and hunt across a branching road to the caldera.</p>
+      <p>Choose one starter, capture wild monsters to grow a squad of three, and hunt across a branching road to the caldera.</p>
       <button id="btn-start" type="button" data-testid="start-run">Begin the hunt</button>
       <button id="btn-continue" class="ghost" type="button" style="display:none" data-testid="continue-run">Continue</button>
     </div>
   </section>
 
   <section class="screen" id="screen-starters">
-    <h2>Choose your starting squad</h2>
-    <p class="sub">All three starters are selected by default. Tap to field 1, 2, or 3 for a smaller challenge.</p>
+    <h2>Choose your starter</h2>
+    <p class="sub">Pick one starter. Capture wild monsters at low health to grow your battle squad to three.</p>
     <div class="starter-grid" id="starter-grid"></div>
-    <p class="meta" id="starter-count">3 of 3 starters selected.</p>
-    <button id="btn-begin-squad" type="button" data-testid="begin-squad">Begin the hunt</button>
   </section>
 
   <section class="screen" id="screen-map">
@@ -65,9 +63,10 @@
 
   <section class="screen" id="screen-battle">
     <div class="formation-bar" id="formation-bar">
-      <span>Formation: tap a monster, then a tile in the left two columns.</span>
+      <span>Formation: tap a monster, then a left-column tile. Swap reserves after you see the enemy lineup.</span>
       <button id="btn-start-battle" type="button" data-testid="start-battle">Start Battle</button>
     </div>
+    <div class="formation-reserve" id="formation-reserve"></div>
     <div class="battle-layout">
       <aside class="squad-col" id="battle-squad"></aside>
       <div>
@@ -86,6 +85,9 @@
       <div class="hand" id="hand"></div>
       <div class="battle-actions">
         <button id="btn-end" type="button" data-testid="end-turn">End turn</button>
+        <button id="btn-auto" type="button" data-testid="auto-toggle">Auto: Off</button>
+        <button id="btn-speed" type="button" data-testid="speed-toggle">Speed 1x</button>
+        <button id="btn-cycle" class="ghost" type="button" data-testid="cycle-card">Cycle for 2 armour</button>
       </div>
       <div class="log" id="battle-log"></div>
     </div>

@@ -6,8 +6,10 @@
   const Sfx = global.WBAudio;
 
   let run = null;
-  let hint = "Choose your squad and begin the hunt.";
-  let starterPick = D.STARTERS.slice();
+  let hint = "Choose one starter and begin the hunt.";
+  let autoOn = false;
+  let speed = 1;
+  let autoTimer = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -54,18 +56,15 @@
     show("starters");
     $("starter-grid").innerHTML = D.STARTERS.map((id) => {
       const m = D.MONSTERS[id];
-      const on = starterPick.indexOf(id) !== -1;
       return (
-        '<button class="pick' + (on ? " chosen" : "") + '" data-toggle-starter="' + id + '" data-testid="starter-' + id + '">' +
+        '<button class="pick" data-starter="' + id + '" data-testid="starter-' + id + '">' +
         '<div class="portrait">' + Art.creature(id) + "</div>" +
         "<b>" + m.name + "</b> " + elemBadge(m.element) +
         '<p class="sub">' + m.blurb + "</p>" +
-        '<p class="meta">HP ' + m.hp + " · " + m.trait.name + ": " + m.trait.text + "</p>" +
-        '<p class="meta">' + (on ? "In starting squad" : "Tap to add") + "</p>" +
+        '<p class="meta">HP ' + m.hp + " · " + D.roleName(m.archetype) + " · " + m.trait.name + ": " + m.trait.text + "</p>" +
         "</button>"
       );
     }).join("");
-    $("starter-count").textContent = starterPick.length + " of 3 starters selected.";
   }
 
   function renderMap() {
@@ -102,7 +101,7 @@
         '<div class="portrait">' + Art.creature(s.monsterId) + "</div>" +
         "<b>" + m.name + "</b> " + elemBadge(m.element) +
         '<div class="hpbar"><i style="width:' + hpPct(s.hp, s.maxHp) + '%"></i></div>' +
-        '<div class="meta">Lv ' + (s.level || 1) + " · " + s.hp + "/" + s.maxHp + (active ? " · Active" : " · Reserve") + "</div></div>"
+        '<div class="meta">Lv ' + (s.level || 1) + " · " + D.roleName(m.archetype) + " · " + s.hp + "/" + s.maxHp + (active ? " · Active" : " · Reserve") + "</div></div>"
       );
     }).join("");
   }
@@ -150,7 +149,8 @@
     if (it.kind === "attack") return "Strike " + it.dmg + who;
     if (it.kind === "guard") return "Guard " + it.armour;
     if (it.kind === "status") return it.label + who;
-    if (it.kind === "advance") return "Advance" + who;
+    if (it.kind === "advance") return (it.label || "Advance") + who;
+    if (it.kind === "pickup") return "Pickup";
     return (it.label || "") + who;
   }
 
@@ -174,7 +174,7 @@
         '<div class="hpbar"><i style="width:' + hpPct(Math.max(0, a.hp), a.maxHp) + '%"></i></div>' +
         '<div class="meta">' + Math.max(0, a.hp) + "/" + a.maxHp + " · Armour " + (a.armour || 0) + "</div>" +
         statusPips(a.statuses) +
-        '<div class="meta">' + m.trait.name + "</div></button>"
+        '<div class="meta">' + D.roleName(m.archetype) + " · " + m.trait.name + "</div></button>"
       );
     }).join("");
 
@@ -182,6 +182,22 @@
     const inst = selectedInst();
     const def = inst ? E.cardDef(inst) : null;
     $("formation-bar").style.display = b.phase === "formation" ? "flex" : "none";
+    const reserveBox = $("formation-reserve");
+    if (b.phase === "formation" && run.reserve.length) {
+      reserveBox.classList.add("on");
+      reserveBox.innerHTML = '<span class="meta">Reserve:</span>' + run.reserve.map((s) =>
+        '<button class="ghost" data-reserve-swap="' + s.uid + '" data-testid="reserve-swap-' + s.monsterId + '">' +
+        D.MONSTERS[s.monsterId].name + "</button>"
+      ).join("") + run.squad.map((s) =>
+        '<button class="ghost" data-active-swap="' + s.uid + '" data-testid="active-swap-' + s.monsterId + '">' +
+        D.MONSTERS[s.monsterId].name + "</button>"
+      ).join("");
+    } else {
+      reserveBox.classList.remove("on");
+      reserveBox.innerHTML = "";
+    }
+    $("btn-auto").textContent = autoOn ? "Auto: On" : "Auto: Off";
+    $("btn-speed").textContent = "Speed " + speed + "x";
 
     let grid = "";
     for (let y = 0; y < E.ROWS; y++) {
@@ -190,10 +206,18 @@
         const mark = marks[x + "," + y] || "";
         const ally = E.allyAt(b, x, y);
         const enemy = E.enemyAt(b, x, y);
+        const cache = E.cacheAt(b, x, y);
+        const pickup = E.pickupAt(b, x, y);
         let inner = "";
         if (tile.terrain === "pillar") inner += '<div class="pillar-block"></div>';
         if (tile.terrain === "grass") inner += '<span class="terrain-label">Grass</span>';
         if (tile.terrain === "vent") inner += '<span class="terrain-label">Vent</span>';
+        if (pickup && !ally && !enemy) inner += '<div class="pickup" title="' + D.PICKUPS[pickup.kind].name + '">' + Art.pickupIcon(pickup.kind) + "</div>";
+        if (cache) {
+          inner += '<div class="cache" title="' + cache.name + '">' + Art.cacheIcon(cache.kind) + "</div>";
+          inner += '<div class="cache-hp"><i style="width:' + hpPct(cache.hp, cache.maxHp) + '%"></i></div>';
+          inner += '<div class="uname">' + cache.name + " " + cache.hp + "</div>";
+        }
         if (ally) {
           const selected = caster && caster.id === ally.id;
           const casting = def && E.casterFor(run, inst) && E.casterFor(run, inst).id === ally.id;
@@ -219,7 +243,7 @@
           inner += '<div class="uname">' + enemy.name + " " + enemy.hp + "</div>";
         }
         grid +=
-          '<button class="tile ' + tile.terrain + " " + mark + (enemy ? " enemy" : "") + (ally ? " ally" : "") +
+          '<button class="tile ' + tile.terrain + " " + mark + (enemy ? " enemy" : "") + (ally ? " ally" : "") + (cache ? " has-cache" : "") + (pickup ? " has-pickup" : "") +
           '" data-x="' + x + '" data-y="' + y + '" data-testid="tile-' + x + "-" + y + '">' +
           inner + "</button>";
       }
@@ -236,15 +260,17 @@
     $("hand").innerHTML = b.hand.map((uid) => {
       const cInst = E.instByUid(run, uid);
       const c = E.cardDef(cInst);
-      const owner = c.owner === "shared" ? "shared" : (D.MONSTERS[c.owner] ? D.MONSTERS[c.owner].element : "shared");
+      const el = D.cardElement(c);
+      const theme = el || "neutral";
       const cost = E.cardCost(run, cInst);
       const sel = b.selected === uid ? " sel" : "";
-      const ownerLive = c.owner === "shared" || b.allies.some((a) => a.monsterId === c.owner && a.hp > 0);
+      const usable = E.cardUsable(run, cInst);
+      const lock = !usable && el ? '<span class="lock">Needs ' + D.ELEMENTS[el].name + "</span>" : "";
       return (
-        '<button class="card ' + owner + sel + (ownerLive ? "" : " spent") + '" data-card="' + uid + '" data-testid="card-' + c.id + '">' +
+        '<button class="card ' + theme + sel + (usable ? "" : " locked") + '" data-card="' + uid + '" data-testid="card-' + c.id + '">' +
         '<span class="cost">' + cost + "</span>" +
-        '<div class="badge">' + (c.owner === "shared" ? "Squad" : D.MONSTERS[c.owner].name) + "</div>" +
-        "<h3>" + c.name + "</h3><p>" + c.text + "</p></button>"
+        '<div class="badge">' + (el ? D.ELEMENTS[el].name : "Neutral") + (c.owner !== "shared" && D.MONSTERS[c.owner] ? " · " + D.roleName(D.MONSTERS[c.owner].archetype) : "") + "</div>" +
+        "<h3>" + c.name + "</h3><p>" + c.text + "</p>" + lock + "</button>"
       );
     }).join("");
 
@@ -334,7 +360,7 @@
       '<div class="portrait">' + Art.creature(s.monsterId) + "</div>" +
       "<b>" + m.name + "</b> " + elemBadge(m.element) +
       '<p class="meta">Level ' + (s.level || 1) + " · XP " + (s.xp || 0) + " · HP " + s.hp + "/" + s.maxHp +
-      " · Attack +" + (s.atkBonus || 0) + "</p>" +
+      " · Attack +" + (s.atkBonus || 0) + " · " + D.roleName(m.archetype) + "</p>" +
       '<p class="meta">' + m.trait.name + ": " + m.trait.text + "</p>" +
       '<p class="meta">Cards: ' + m.cards.map((id) => D.CARDS[id].name).join(", ") + "</p>" +
       "</button>"
@@ -418,7 +444,6 @@
     }
     if (t.id === "btn-start") {
       run = E.newRun();
-      starterPick = D.STARTERS.slice();
       run.screen = "starters";
       render();
       return;
@@ -428,17 +453,9 @@
       if (loaded && loaded.squad && loaded.squad.length) { run = loaded; Sfx.setMuted(!!run.muted); render(); }
       return;
     }
-    if (t.dataset.toggleStarter) {
-      const id = t.dataset.toggleStarter;
-      const ix = starterPick.indexOf(id);
-      if (ix === -1) starterPick.push(id);
-      else if (starterPick.length > 1) starterPick.splice(ix, 1);
-      render();
-      return;
-    }
-    if (t.id === "btn-begin-squad") {
+    if (t.dataset.starter) {
       Sfx.map();
-      E.startRun(run, starterPick);
+      E.startRun(run, t.dataset.starter);
       hint = "Choose a path on the wild road.";
       render();
       return;
@@ -471,6 +488,20 @@
       E.beginBattle(run);
       setHint("Tap a card, then a highlighted tile.");
       render();
+      if (autoOn) scheduleAuto();
+      return;
+    }
+    if (t.dataset.reserveSwap) {
+      run._reservePick = t.dataset.reserveSwap;
+      setHint("Now tap an active monster to swap in from the Reserve Box.");
+      render();
+      return;
+    }
+    if (t.dataset.activeSwap && run._reservePick) {
+      E.formationSwapReserve(run, run._reservePick, t.dataset.activeSwap);
+      run._reservePick = null;
+      setHint("Reserve swap complete.");
+      render();
       return;
     }
     if (t.dataset.ally && run.screen === "battle") {
@@ -487,7 +518,8 @@
       const def = E.cardDef(inst);
       if (run.battle && run.battle.selected) {
         const caster = E.casterFor(run, inst);
-        if (def.kind === "capture") setHint("Tap a wild monster in range. Odds are shown on the tile.");
+        if (!E.cardUsable(run, inst)) setHint("Needs " + D.ELEMENTS[D.cardElement(def)].name + ". Tap Cycle for 2 armour.");
+        else if (def.kind === "capture") setHint("Tap a wild monster in range. Odds are shown on the tile.");
         else setHint((caster ? caster.name + " will cast " : "Cast ") + def.name + ". Tap a highlighted tile.");
       }
       render();
@@ -522,9 +554,15 @@
               " · Capture " + Math.round(E.captureOdds(run, enemy, null) * 100) + "%" +
               (flank ? " · FLANK" : ""), enemy.monsterId);
           } else {
-            const tile = run.battle.tiles[y][x];
-            const names = { plain: "Open ground.", grass: "Tall grass: capture odds rise, Thorn allies heal.", vent: "Ember vent: burns whoever ends the turn here.", pillar: "Stone pillar: blocks movement and line attacks." };
-            setHint(names[tile.terrain] || "Open ground.");
+            const cache = E.cacheAt(run.battle, x, y);
+            const pickup = E.pickupAt(run.battle, x, y);
+            if (cache) setHint(cache.name + " · HP " + cache.hp + "/" + cache.maxHp + ". Attack it to break the cache.");
+            else if (pickup) setHint(D.PICKUPS[pickup.kind].name + ": " + D.PICKUPS[pickup.kind].text);
+            else {
+              const tile = run.battle.tiles[y][x];
+              const names = { plain: "Open ground.", grass: "Tall grass: capture odds rise, Thorn allies heal.", vent: "Ember vent: burns whoever ends the turn here.", pillar: "Stone pillar: blocks movement and line attacks." };
+              setHint(names[tile.terrain] || "Open ground.");
+            }
           }
         }
         renderBattle();
@@ -542,6 +580,26 @@
       E.endTurn(run);
       setHint("The wild monsters act. Your turn again.");
       render();
+      if (autoOn) scheduleAuto();
+      return;
+    }
+    if (t.id === "btn-auto") {
+      autoOn = !autoOn;
+      render();
+      if (autoOn) scheduleAuto();
+      else if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      return;
+    }
+    if (t.id === "btn-speed") {
+      speed = speed === 1 ? 2 : (speed === 2 ? 3 : 1);
+      document.documentElement.style.setProperty("--battle-speed", String(speed));
+      render();
+      return;
+    }
+    if (t.id === "btn-cycle") {
+      if (run.battle && run.battle.selected) E.cycleCard(run, run.battle.selected);
+      else setHint("Select a locked card, or tap it to cycle for 2 armour.");
+      render();
       return;
     }
     if (t.dataset.join) { E.resolveCaptureChoice(run, "join"); render(); return; }
@@ -558,10 +616,21 @@
     if (t.id === "btn-again" || t.id === "btn-again-2") {
       E.clearSave();
       run = E.newRun();
-      starterPick = D.STARTERS.slice();
+      autoOn = false;
       run.screen = "starters";
       render();
     }
+  }
+
+  function scheduleAuto() {
+    if (autoTimer) clearTimeout(autoTimer);
+    if (!autoOn) return;
+    autoTimer = setTimeout(() => {
+      if (!autoOn || !run || run.screen !== "battle" || !run.battle || run.battle.over) return;
+      E.autoAct(run);
+      render();
+      if (autoOn && run.screen === "battle" && run.battle && !run.battle.over) scheduleAuto();
+    }, Math.round(520 / speed));
   }
 
   function boot() {
@@ -584,7 +653,7 @@
     newGame(seed) {
       E.clearSave();
       run = E.newRun(seed);
-      starterPick = D.STARTERS.slice();
+      autoOn = false;
       run.screen = "starters";
       render();
       return run;

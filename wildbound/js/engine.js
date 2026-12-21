@@ -2,8 +2,8 @@
 (function (global) {
   const D = global.WBData;
   const COLS = 6;
-  const ROWS = 4;
-  const SAVE_KEY = "wildbound-run-v2";
+  const ROWS = 6;
+  const SAVE_KEY = "wildbound-run-v3";
   const XP_NEED = { 1: 3, 2: 7 };
 
   let rngState = 1;
@@ -142,17 +142,16 @@
     };
   }
 
-  function startRun(run, starterIds) {
-    const ids = (starterIds && starterIds.length ? starterIds : D.STARTERS).filter((id) => D.MONSTERS[id] && D.MONSTERS[id].role === "starter");
-    if (!ids.length) return run;
-    run.starter = ids[0];
-    run.starterPick = ids.slice();
-    run.squad = ids.map((id) => makeSquadMember(run, id));
+  function startRun(run, starterId) {
+    const id = Array.isArray(starterId) ? starterId[0] : starterId;
+    const def = D.MONSTERS[id];
+    if (!def || def.role !== "starter") return run;
+    run.starter = id;
+    run.starterPick = [id];
+    run.squad = [makeSquadMember(run, id)];
     run.reserve = [];
     run.active = 0;
-    let deckIds = D.SHARED_STARTER_DECK.slice();
-    ids.forEach((id) => { deckIds = deckIds.concat(D.MONSTERS[id].cards); });
-    run.deck = deckIds.map((id) => makeCardInst(id, false));
+    run.deck = D.SHARED_STARTER_DECK.concat(def.cards).map((cid) => makeCardInst(cid, false));
     run.relics = [];
     run.map = generateMap();
     run.nodeId = null;
@@ -161,7 +160,7 @@
     run.battle = null;
     run.reward = null;
     run.toast = null;
-    run.log = ["Your squad of " + ids.length + " stepped onto the wild road."];
+    run.log = [def.name + " stepped onto the wild road. Capture wild monsters to grow the squad."];
     save(run);
     return run;
   }
@@ -244,12 +243,21 @@
     return battle.enemies.find((e) => e.hp > 0 && e.x === x && e.y === y) || null;
   }
 
+  function cacheAt(battle, x, y) {
+    return (battle.caches || []).find((c) => c.hp > 0 && c.x === x && c.y === y) || null;
+  }
+
+  function pickupAt(battle, x, y) {
+    return (battle.pickups || []).find((p) => p.x === x && p.y === y) || null;
+  }
+
   function unitAt(battle, x, y) {
     return allyAt(battle, x, y) || enemyAt(battle, x, y);
   }
 
   function occupied(battle, x, y, ignoreId) {
     if (tileAt(battle, x, y).terrain === "pillar") return true;
+    if (cacheAt(battle, x, y)) return true;
     const u = unitAt(battle, x, y);
     if (!u) return false;
     if (ignoreId && u.id === ignoreId) return false;
@@ -280,9 +288,9 @@
     const spots = [];
     for (let y = 0; y < ROWS; y++) for (let x = 2; x < COLS - 1; x++) spots.push({ x, y });
     const shuffled = shuffle(spots);
-    shuffled.slice(0, 4).forEach((p) => { tiles[p.y][p.x].terrain = "grass"; });
-    shuffled.slice(4, 6).forEach((p) => { tiles[p.y][p.x].terrain = "vent"; });
-    shuffled.slice(6, 8).forEach((p) => { if (tiles[p.y][p.x].terrain === "plain") tiles[p.y][p.x].terrain = "pillar"; });
+    shuffled.slice(0, 6).forEach((p) => { tiles[p.y][p.x].terrain = "grass"; });
+    shuffled.slice(6, 9).forEach((p) => { tiles[p.y][p.x].terrain = "vent"; });
+    shuffled.slice(9, 12).forEach((p) => { if (tiles[p.y][p.x].terrain === "plain") tiles[p.y][p.x].terrain = "pillar"; });
     return tiles;
   }
 
@@ -297,19 +305,21 @@
     return preferRight ? { x: 5, y: 0 } : { x: 0, y: 0 };
   }
 
-  function makeEnemy(monsterId, battle) {
+  function makeEnemy(monsterId, battle, hpScale) {
     const def = D.MONSTERS[monsterId];
     const spawn = emptySpawn(battle, true);
+    const hp = Math.max(8, Math.round(def.hp * (hpScale || 1)));
     return {
       id: uid("en"),
       side: "enemy",
       monsterId,
       name: def.name,
       element: def.element,
+      role: def.archetype || "striker",
       x: spawn.x,
       y: spawn.y,
-      hp: def.hp,
-      maxHp: def.hp,
+      hp,
+      maxHp: hp,
       armour: def.trait.id === "pebblehide" ? 4 : 0,
       atk: def.atk,
       statuses: {},
@@ -320,12 +330,13 @@
 
   function encounterFor(node, run) {
     const size = run.squad.length;
-    if (node.type === "boss") return { kind: "boss", ids: ["cinderwyrm", pick(D.WILD_POOL), pick(D.WILD_POOL)] };
-    if (node.type === "elite") return { kind: "elite", ids: [pick(D.ELITE_POOL), pick(D.WILD_POOL), pick(D.WILD_POOL)] };
-    const n = size >= 3 ? (run.wins < 1 ? 2 : 3) : (run.wins < 2 ? 1 : 2);
+    if (node.type === "boss") return { kind: "boss", ids: ["cinderwyrm", pick(D.WILD_POOL), pick(D.WILD_POOL)], hpScale: 1 };
+    if (node.type === "elite") return { kind: "elite", ids: [pick(D.ELITE_POOL), pick(D.WILD_POOL), pick(D.WILD_POOL)], hpScale: 1 };
+    if (run.wins < 2 || size === 1) return { kind: "wild", ids: [pick(D.WILD_POOL)], hpScale: run.wins === 0 ? 0.62 : 0.78 };
+    const n = size >= 3 ? 3 : 2;
     const ids = [];
     for (let i = 0; i < n; i++) ids.push(pick(D.WILD_POOL));
-    return { kind: "wild", ids };
+    return { kind: "wild", ids, hpScale: 1 };
   }
 
   function livingSquad(run) {
@@ -337,12 +348,28 @@
     return livingAllies(battle).find((a) => a.id === battle.selectedAlly) || livingAllies(battle)[0] || null;
   }
 
+  function cardNeedsElement(def) {
+    return D.cardElement(def);
+  }
+
+  function livingOfElement(battle, element) {
+    return livingAllies(battle).filter((a) => a.element === element);
+  }
+
+  function cardUsable(run, inst) {
+    const def = cardDef(inst);
+    const el = cardNeedsElement(def);
+    if (!el) return !!selectedAlly(run.battle);
+    return livingOfElement(run.battle, el).length > 0;
+  }
+
   function casterFor(run, inst) {
     const def = cardDef(inst);
-    if (def.owner && def.owner !== "shared") {
-      return livingAllies(run.battle).find((a) => a.monsterId === def.owner) || null;
-    }
-    return selectedAlly(run.battle);
+    const el = cardNeedsElement(def);
+    if (!el) return selectedAlly(run.battle);
+    const selected = selectedAlly(run.battle);
+    if (selected && selected.element === el) return selected;
+    return livingOfElement(run.battle, el)[0] || null;
   }
 
   function syncSquadFromBattle(run) {
@@ -356,7 +383,7 @@
   }
 
   function deployAllies(run, battle) {
-    const spots = [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }, { x: 0, y: 3 }, { x: 1, y: 1 }];
+    const spots = [{ x: 0, y: 1 }, { x: 0, y: 2 }, { x: 0, y: 3 }, { x: 0, y: 4 }, { x: 1, y: 2 }];
     battle.allies = [];
     run.squad.forEach((m, i) => {
       if (m.fainted || m.hp <= 0) return;
@@ -376,6 +403,7 @@
         armour: (def.trait.id === "pebblehide" ? 4 : 0) + (hasRelic(run, "thorn_crown") ? 4 : 0),
         statuses: {},
         trait: def.trait,
+        role: def.archetype || "striker",
         firstHitUsed: false,
         atkBonus: m.atkBonus || 0
       });
@@ -390,6 +418,10 @@
       tiles: generateTiles(),
       allies: [],
       enemies: [],
+      pickups: [],
+      caches: [],
+      berryBoost: false,
+      cacheBroken: false,
       energy: 4 + (hasRelic(run, "tag_bell") ? 1 : 0),
       maxEnergy: 4 + (hasRelic(run, "tag_bell") ? 1 : 0),
       drawPile: shuffle(run.deck.map((c) => c.uid)),
@@ -411,7 +443,8 @@
     };
     run.battle = battle;
     deployAllies(run, battle);
-    enc.ids.forEach((id) => battle.enemies.push(makeEnemy(id, battle)));
+    enc.ids.forEach((id) => battle.enemies.push(makeEnemy(id, battle, enc.hpScale)));
+    spawnBoardObjects(run, battle, node);
     battle.enemies.forEach((e) => rollIntent(run, e));
     run.screen = "battle";
     run.pendingCapture = null;
@@ -430,6 +463,142 @@
       }
       b.hand.push(b.drawPile.pop());
     }
+  }
+
+  function openTile(battle) {
+    const spots = [];
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 1; x < COLS - 1; x++) {
+        if (!occupied(battle, x, y) && !pickupAt(battle, x, y) && tileAt(battle, x, y).terrain !== "pillar") spots.push({ x, y });
+      }
+    }
+    return spots.length ? pick(spots) : null;
+  }
+
+  function spawnBoardObjects(run, battle, node) {
+    const kinds = ["potion", "crystal", "berry"];
+    const n = 1 + irand(3);
+    for (let i = 0; i < n; i++) {
+      const spot = openTile(battle);
+      if (!spot) break;
+      battle.pickups.push({ x: spot.x, y: spot.y, kind: kinds[i % kinds.length] });
+    }
+    const cacheKinds = ["vines", "crystal", "cage"];
+    const cacheKind = node && node.type === "elite" ? "cage" : cacheKinds[irand(cacheKinds.length)];
+    const cspot = openTile(battle);
+    if (cspot) {
+      const def = D.CACHES[cacheKind];
+      battle.caches.push({
+        id: uid("ch"),
+        kind: cacheKind,
+        name: def.name,
+        x: cspot.x,
+        y: cspot.y,
+        hp: def.hp,
+        maxHp: def.hp,
+        weak: def.weak || null
+      });
+    }
+  }
+
+  function ensureStarterCardInHand(run) {
+    const b = run.battle;
+    const starter = run.starter;
+    if (!starter) return;
+    const has = b.hand.some((uid) => {
+      const def = cardDef(instByUid(run, uid));
+      return def.owner === starter;
+    });
+    if (has) return;
+    const pool = b.drawPile.concat(b.discard);
+    const found = pool.find((uid) => cardDef(instByUid(run, uid)).owner === starter);
+    if (!found || !b.hand.length) return;
+    const swap = b.hand[0];
+    b.hand[0] = found;
+    const di = b.drawPile.indexOf(found);
+    if (di !== -1) b.drawPile[di] = swap;
+    else {
+      const xi = b.discard.indexOf(found);
+      if (xi !== -1) b.discard[xi] = swap;
+    }
+  }
+
+  function ensureCaptureInHand(run) {
+    const b = run.battle;
+    const has = b.hand.some((uid) => cardDef(instByUid(run, uid)).kind === "capture");
+    if (has) return;
+    const pool = b.drawPile.concat(b.discard);
+    const found = pool.find((uid) => cardDef(instByUid(run, uid)).kind === "capture");
+    if (!found || !b.hand.length) return;
+    const swap = b.hand[b.hand.length - 1];
+    b.hand[b.hand.length - 1] = found;
+    const di = b.drawPile.indexOf(found);
+    if (di !== -1) b.drawPile[di] = swap;
+    else {
+      const xi = b.discard.indexOf(found);
+      if (xi !== -1) b.discard[xi] = swap;
+    }
+  }
+
+  function collectPickup(run, unit) {
+    const b = run.battle;
+    const p = pickupAt(b, unit.x, unit.y);
+    if (!p) return;
+    b.pickups = b.pickups.filter((x) => x !== p);
+    if (p.kind === "potion") {
+      unit.hp = Math.min(unit.maxHp, unit.hp + 8);
+      b.fx.push({ type: "heal", x: unit.x, y: unit.y, amount: 8 });
+      b.log.push(unit.name + " drank a Health Potion.");
+    } else if (p.kind === "crystal") {
+      if (unit.side === "ally") b.energy += 1;
+      b.log.push(unit.name + " claimed an Energy Crystal.");
+    } else if (p.kind === "berry") {
+      if (unit.side === "ally") b.berryBoost = true;
+      b.log.push(unit.name + " ate a Capture Berry.");
+    }
+  }
+
+  function hitCache(run, attacker, cache, base, element) {
+    const b = run.battle;
+    let dmg = base || 5;
+    if (element === "ember" && cache.weak === "ember") dmg = Math.round(dmg * 1.5);
+    cache.hp = Math.max(0, cache.hp - dmg);
+    b.fx.push({ type: "dmg", x: cache.x, y: cache.y, amount: dmg, label: "" });
+    b.fx.push({ type: "hit", x: cache.x, y: cache.y });
+    b.fx.push({ type: "lunge", x: attacker.x, y: attacker.y });
+    if (cache.hp <= 0) {
+      b.cacheBroken = true;
+      b.log.push(cache.name + " shattered.");
+    }
+  }
+
+  function cycleCard(run, cardUid) {
+    const b = run.battle;
+    if (!b || b.over) return { ok: false, reason: "Not your turn." };
+    if (b.phase === "formation") beginBattle(run);
+    if (b.phase !== "player") return { ok: false, reason: "Not your turn." };
+    const ix = b.hand.indexOf(cardUid);
+    if (ix === -1) return { ok: false, reason: "Card is not in hand." };
+    const inst = instByUid(run, cardUid);
+    if (cardUsable(run, inst)) return { ok: false, reason: "That card can still be played." };
+    const caster = selectedAlly(b);
+    b.hand.splice(ix, 1);
+    b.discard.push(cardUid);
+    if (caster) gainArmour(caster, 2);
+    b.selected = null;
+    b.log.push("Cycled an unusable card for 2 armour.");
+    save(run);
+    return { ok: true, cycled: true };
+  }
+
+  function formationSwapReserve(run, reserveUid, squadUid) {
+    const b = run.battle;
+    if (!b || b.phase !== "formation") return { ok: false, reason: "Reserve swaps are only during formation." };
+    swapSquadSlots(run, reserveUid, squadUid);
+    deployAllies(run, b);
+    b.enemies.forEach((e) => rollIntent(run, e));
+    save(run);
+    return { ok: true };
   }
 
   function beginBattle(run) {
@@ -456,6 +625,9 @@
       b.hand = [];
     }
     drawCards(run, drawN);
+    b.berryBoost = false;
+    if (run.wins < 2) ensureCaptureInHand(run);
+    ensureStarterCardInHand(run);
     livingAllies(b).forEach((a) => {
       if (D.MONSTERS[a.monsterId].trait.id === "dewdrops") a.hp = Math.min(a.maxHp, a.hp + 1);
     });
@@ -561,7 +733,20 @@
     if (def.range === "self") return [{ x: caster.x, y: caster.y, self: true }];
     if (def.range === "move1") return reachable(b, caster, Math.max(0, 1 - chill), caster.id);
     if (def.range === "move2") return reachable(b, caster, Math.max(0, 2 - chill), caster.id);
-    return enemiesInRange(b, caster, def.range).map((e) => ({ x: e.x, y: e.y, enemyId: e.id }));
+    const hits = enemiesInRange(b, caster, def.range).map((e) => ({ x: e.x, y: e.y, enemyId: e.id }));
+    if (def.kind === "attack" || def.dmg) {
+      (b.caches || []).forEach((c) => {
+        if (c.hp <= 0) return;
+        const fake = { x: c.x, y: c.y };
+        let ok = false;
+        if (def.range === "melee") ok = cheby(caster, fake) === 1;
+        else if (def.range === "ranged") ok = cheby(caster, fake) <= 3 && losClear(b, caster, fake);
+        else if (def.range === "line") ok = (caster.x === c.x || caster.y === c.y) && losClear(b, caster, fake);
+        else if (def.range === "aoe") ok = cheby(caster, fake) === 1;
+        if (ok) hits.push({ x: c.x, y: c.y, cacheId: c.id });
+      });
+    }
+    return hits;
   }
 
   function captureOdds(run, enemy, inst) {
@@ -579,6 +764,8 @@
     if (def.bonus) odds += def.bonus;
     if (D.MONSTERS[enemy.monsterId].role === "elite") odds -= 0.12;
     if (D.MONSTERS[enemy.monsterId].role === "boss") odds -= 0.28;
+    if (run.battle && run.battle.berryBoost) odds += 0.2;
+    if (run.wins < 2) odds += 0.12;
     return Math.max(0.05, Math.min(0.95, odds));
   }
 
@@ -694,9 +881,10 @@
     return { dmg: dealt, mult, flank };
   }
 
-  function afterMove(caster, from, battle) {
+  function afterMove(caster, from, battle, run) {
     const tile = tileAt(battle, from.x, from.y);
     if (D.MONSTERS[caster.monsterId].trait.id === "cinderdust") tile.burn = 2;
+    if (run) collectPickup(run, caster);
   }
 
   function gainArmour(unit, n) {
@@ -777,8 +965,9 @@
     if (handIx === -1) return { ok: false, reason: "Card is not in hand." };
     const inst = instByUid(run, cardUid);
     const def = cardDef(inst);
+    if (!cardUsable(run, inst)) return { ok: false, reason: "Needs " + (D.ELEMENTS[cardNeedsElement(def)] || {}).name + "." };
     const caster = casterFor(run, inst);
-    if (!caster) return { ok: false, reason: "That monster is not on the grid." };
+    if (!caster) return { ok: false, reason: "No living monster can cast that card." };
     const cost = cardCost(run, inst);
     if (b.energy < cost) return { ok: false, reason: "Not enough energy." };
 
@@ -800,7 +989,7 @@
       const from = { x: caster.x, y: caster.y };
       caster.x = tx;
       caster.y = ty;
-      afterMove(caster, from, b);
+      afterMove(caster, from, b, run);
       b.fx.push({ type: "move", x: tx, y: ty });
       if (def.armour) gainArmour(caster, def.armour);
       if (def.heal) caster.hp = Math.min(caster.maxHp, caster.hp + def.heal);
@@ -823,9 +1012,12 @@
       });
     } else {
       const enemy = enemyAt(b, tx, ty);
+      const cache = cacheAt(b, tx, ty);
       if (enemy) {
         if (def.dmg) dealAttack(run, caster, enemy, def.dmg, def.element, def.status);
         else if (def.status) applyStatus(run, enemy, def.status);
+      } else if (cache) {
+        hitCache(run, caster, cache, def.dmg || 5, def.element || caster.element);
       }
     }
 
@@ -883,7 +1075,14 @@
   function pickEnemyTarget(battle, enemy) {
     const allies = livingAllies(battle);
     if (!allies.length) return null;
+    const role = enemy.role || D.MONSTERS[enemy.monsterId].archetype;
     allies.sort((a, c) => {
+      if (role === "agile" || role === "striker") {
+        const exposedA = livingAllies(battle).some((o) => o.id !== a.id && orthoAdj(o, a)) ? 1 : 0;
+        const exposedC = livingAllies(battle).some((o) => o.id !== c.id && orthoAdj(o, c)) ? 1 : 0;
+        if (exposedA !== exposedC) return exposedA - exposedC;
+        if (a.hp !== c.hp) return a.hp - c.hp;
+      }
       const da = cheby(enemy, a);
       const dc = cheby(enemy, c);
       if (da !== dc) return da - dc;
@@ -892,21 +1091,50 @@
     return allies[0];
   }
 
+  function nearestPickup(battle, unit, preferPotion) {
+    const list = (battle.pickups || []).slice();
+    if (!list.length) return null;
+    list.sort((a, c) => {
+      if (preferPotion) {
+        if (a.kind === "potion" && c.kind !== "potion") return -1;
+        if (c.kind === "potion" && a.kind !== "potion") return 1;
+      }
+      return cheby(unit, a) - cheby(unit, c);
+    });
+    return list[0];
+  }
+
   function rollIntent(run, enemy) {
     const b = run.battle;
+    const def = D.MONSTERS[enemy.monsterId];
+    const role = enemy.role || def.archetype || "striker";
     const target = pickEnemyTarget(b, enemy);
     const dist = target ? cheby(enemy, target) : 9;
-    const roll = rand();
-    const def = D.MONSTERS[enemy.monsterId];
-    if (roll < 0.16) {
+    const hurt = enemy.hp < enemy.maxHp * 0.55;
+    const potion = nearestPickup(b, enemy, true);
+    if (role === "tank" && (hurt || rand() < 0.38)) {
       enemy.intent = { kind: "guard", armour: 5 + (def.role === "elite" || def.role === "boss" ? 3 : 0), label: "Guard" };
-    } else if (roll < 0.3 && target) {
+      return;
+    }
+    if (role === "agile" && potion && (hurt && potion.kind === "potion" || rand() < 0.45)) {
+      enemy.intent = { kind: "pickup", label: "Pickup", tx: potion.x, ty: potion.y, pickup: potion.kind };
+      return;
+    }
+    if ((def.role === "elite" || def.role === "boss") && rand() < 0.28 && target) {
       const st = def.element === "ember" ? "burn" : def.element === "tide" ? "chill" : def.element === "storm" ? "shock" : "blight";
       enemy.intent = { kind: "status", status: st, label: D.STATUS_INFO[st].name, targetId: target.id, targetName: target.name, tx: target.x, ty: target.y };
-    } else if (!target) {
+      return;
+    }
+    if (role === "striker" && target && dist > 1 && dist <= 3) {
+      let dmg = enemy.atk;
+      if (enemy.statuses.blight) dmg = Math.max(1, dmg - 2);
+      enemy.intent = { kind: "attack", dmg, label: "Strike " + dmg, targetId: target.id, targetName: target.name, tx: target.x, ty: target.y, ranged: true };
+      return;
+    }
+    if (!target) {
       enemy.intent = { kind: "guard", armour: 4, label: "Guard" };
     } else if (dist > 1) {
-      enemy.intent = { kind: "advance", label: "Advance", dmg: enemy.atk, targetId: target.id, targetName: target.name, tx: target.x, ty: target.y };
+      enemy.intent = { kind: "advance", label: role === "tank" ? "Hold" : "Advance", dmg: enemy.atk, targetId: target.id, targetName: target.name, tx: target.x, ty: target.y };
     } else {
       let dmg = enemy.atk;
       if (enemy.statuses.blight) dmg = Math.max(1, dmg - 2);
@@ -969,16 +1197,29 @@
       const intent = enemy.intent || { kind: "attack", dmg: enemy.atk };
       const target = resolveIntentTarget(b, enemy);
       if (intent.kind === "guard") enemy.armour += intent.armour;
-      else if (target && intent.kind === "status") {
+      else if (intent.kind === "pickup") {
+        stepToward(b, enemy, intent.tx, intent.ty);
+        collectPickup(run, enemy);
+      } else if (target && intent.kind === "status") {
         if (cheby(enemy, target) <= 2) applyStatus(run, target, intent.status);
         else stepToward(b, enemy, target.x, target.y);
       } else if (target && intent.kind === "advance") {
-        stepToward(b, enemy, target.x, target.y);
+        if (enemy.role === "tank") {
+          const wounded = b.enemies.filter((e) => e.hp > 0 && e.id !== enemy.id).sort((a, c) => a.hp - c.hp)[0];
+          if (wounded && target) {
+            const bx = Math.round((wounded.x + target.x) / 2);
+            const by = Math.round((wounded.y + target.y) / 2);
+            stepToward(b, enemy, bx, by);
+          } else stepToward(b, enemy, target.x, target.y);
+        } else stepToward(b, enemy, target.x, target.y);
+        collectPickup(run, enemy);
         if (cheby(enemy, target) === 1) dealAttack(run, enemy, target, intent.dmg || enemy.atk, enemy.element, null);
       } else if (target) {
-        if (cheby(enemy, target) > 1) stepToward(b, enemy, target.x, target.y);
+        const reach = intent.ranged ? 3 : 1;
+        if (cheby(enemy, target) > reach) stepToward(b, enemy, target.x, target.y);
+        collectPickup(run, enemy);
         const now = livingAllies(b).find((a) => a.id === target.id) || pickEnemyTarget(b, enemy);
-        if (now && cheby(enemy, now) === 1) {
+        if (now && cheby(enemy, now) <= reach) {
           let st = enemy.trait.id === "rime" ? "chill" : null;
           dealAttack(run, enemy, now, intent.dmg || enemy.atk, enemy.element, st);
         }
@@ -1023,9 +1264,15 @@
   }
 
   function cardRewardPool(run) {
-    const pool = ["dash", "guard", "greater_seal", "bind_pulse", "tag_strike", "step"];
-    ownedMembers(run).forEach((s) => D.MONSTERS[s.monsterId].cards.forEach((c) => pool.push(c)));
-    D.WILD_POOL.concat(D.ELITE_POOL).forEach((id) => D.MONSTERS[id].cards.forEach((c) => pool.push(c)));
+    const pool = ["dash", "guard", "greater_seal", "bind_pulse", "tag_strike", "step", "rally", "capture_seal"];
+    const ownedEls = {};
+    ownedMembers(run).forEach((s) => {
+      ownedEls[D.MONSTERS[s.monsterId].element] = true;
+      D.MONSTERS[s.monsterId].cards.forEach((c) => pool.push(c));
+    });
+    D.WILD_POOL.concat(D.ELITE_POOL).forEach((id) => {
+      if (ownedEls[D.MONSTERS[id].element]) D.MONSTERS[id].cards.forEach((c) => pool.push(c));
+    });
     return pool;
   }
 
@@ -1040,9 +1287,20 @@
     (b.captured || []).concat(b.defeated || []).forEach((id) => {
       if (recruitIds.indexOf(id) === -1 && D.MONSTERS[id].role !== "boss") recruitIds.push(id);
     });
-    const special = node && (node.type === "elite" || node.type === "boss");
+    let special = node && (node.type === "elite" || node.type === "boss");
     if (special && !recruitIds.length) recruitIds.push(node.type === "boss" ? pick(D.ELITE_POOL) : pick(D.WILD_POOL));
-    run.reward = { cards, recruitIds, special, essence: special, taken: false, nodeType: node ? node.type : "battle", bossClear: !!(node && node.type === "boss") };
+    if (b.cacheBroken) {
+      const bonus = pick(["card", "relic", "monster"]);
+      if (bonus === "card") {
+        const extra = shuffle(cardRewardPool(run)).find((id) => cards.indexOf(id) === -1);
+        if (extra) cards.push(extra);
+      } else if (bonus === "relic") special = true;
+      else {
+        const trapped = pick(D.WILD_POOL);
+        if (recruitIds.indexOf(trapped) === -1) recruitIds.push(trapped);
+      }
+    }
+    run.reward = { cards, recruitIds, special, essence: special, taken: false, nodeType: node ? node.type : "battle", bossClear: !!(node && node.type === "boss"), cacheBroken: !!b.cacheBroken };
     run.screen = "reward";
     save(run);
   }
@@ -1145,6 +1403,10 @@
     const def = cardDef(inst);
     const caster = casterFor(run, inst);
     if (caster) b.selectedAlly = caster.id;
+    if (!cardUsable(run, inst)) {
+      cycleCard(run, cardUid);
+      return;
+    }
     if (def.range === "self") playCard(run, cardUid, caster ? caster.x : 0, caster ? caster.y : 0);
   }
 
@@ -1189,6 +1451,87 @@
     return run;
   }
 
+  function autoAct(run) {
+    const b = run.battle;
+    if (!b || b.over || run.screen !== "battle") return { done: true };
+    if (b.phase === "formation") {
+      beginBattle(run);
+      return { acted: "start" };
+    }
+    if (b.phase !== "player") return { done: true };
+
+    const hand = b.hand.map((uid) => ({ uid, inst: instByUid(run, uid), def: cardDef(instByUid(run, uid)) }));
+    const unusable = hand.find((c) => !cardUsable(run, c.inst));
+    const seal = hand.find((c) => c.def.kind === "capture" && cardUsable(run, c.inst) && cardCost(run, c.inst) <= b.energy);
+    const prey = b.enemies.filter((e) => e.hp > 0).sort((a, c) => a.hp - c.hp)[0];
+    if (seal && prey && run.squad.length < 3 && prey.hp <= Math.ceil(prey.maxHp * 0.55)) {
+      const caster = casterFor(run, seal.inst);
+      if (caster) {
+        b.selectedAlly = caster.id;
+        const tiles = validTargets(run, seal.inst);
+        const hit = tiles.find((t) => t.x === prey.x && t.y === prey.y);
+        if (hit) {
+          playCard(run, seal.uid, prey.x, prey.y);
+          return { acted: "capture" };
+        }
+      }
+    }
+
+    const mover = livingAllies(b).find((a) => (a.role || D.MONSTERS[a.monsterId].archetype) === "agile") || selectedAlly(b);
+    const pickup = mover && nearestPickup(b, mover, mover.hp < mover.maxHp * 0.7);
+    const step = hand.find((c) => (c.def.range === "move1" || c.def.range === "move2") && cardUsable(run, c.inst) && cardCost(run, c.inst) <= b.energy);
+    if (pickup && step && mover) {
+      b.selectedAlly = mover.id;
+      const tiles = validTargets(run, step.inst);
+      tiles.sort((a, c) => cheby(a, pickup) - cheby(c, pickup));
+      if (tiles.length && cheby(tiles[0], pickup) < cheby(mover, pickup)) {
+        playCard(run, step.uid, tiles[0].x, tiles[0].y);
+        return { acted: "move" };
+      }
+    }
+
+    const attack = hand.find((c) => c.def.dmg && cardUsable(run, c.inst) && cardCost(run, c.inst) <= b.energy);
+    if (attack) {
+      const caster = casterFor(run, attack.inst);
+      if (caster) b.selectedAlly = caster.id;
+      const tiles = validTargets(run, attack.inst);
+      if (tiles.length) {
+        const cacheHit = tiles.find((t) => t.cacheId);
+        const enemyHit = tiles.find((t) => t.enemyId);
+        const dest = enemyHit || cacheHit || tiles[0];
+        playCard(run, attack.uid, dest.x, dest.y);
+        return { acted: "attack" };
+      }
+    }
+
+    if (step && prey) {
+      const caster = casterFor(run, step.inst);
+      if (caster) {
+        b.selectedAlly = caster.id;
+        const tiles = validTargets(run, step.inst);
+        tiles.sort((a, c) => cheby(a, prey) - cheby(c, prey));
+        if (tiles.length) {
+          playCard(run, step.uid, tiles[0].x, tiles[0].y);
+          return { acted: "advance" };
+        }
+      }
+    }
+
+    const guard = hand.find((c) => c.def.armour && cardUsable(run, c.inst) && cardCost(run, c.inst) <= b.energy);
+    if (guard) {
+      playCard(run, guard.uid, 0, 0);
+      return { acted: "guard" };
+    }
+
+    if (unusable) {
+      cycleCard(run, unusable.uid);
+      return { acted: "cycle" };
+    }
+
+    endTurn(run);
+    return { acted: "end" };
+  }
+
   function save(run) {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(clone(run))); } catch (e) { /* ignore */ }
   }
@@ -1212,9 +1555,10 @@
     seedRng, rand, newRun, startRun, generateMap, availableNodes, findNode,
     enterNode, startBattle, beginBattle, playCard, selectCard, selectAlly, reposition, endTurn,
     validTargets, captureOdds, cardDef, instByUid, cardCost, enemiesInRange, casterFor, selectedAlly,
+    cardUsable, cycleCard, formationSwapReserve, autoAct, cacheAt, pickupAt,
     isFlanked, previewDamage, applyStatus, resolveCaptureChoice, claimReward, campHeal, campUpgrade, chooseRelic,
     openSquad, closeSquad, pickSquadMember, swapSquadSlots, ownedMembers, findOwned,
-    save, load, clearSave, livingSquad, livingAllies, tileAt, unitAt, allyAt, enemyAt,
+    save, load, clearSave, livingSquad, livingAllies, tileAt, unitAt, allyAt, enemyAt, occupied,
     hasRelic, matchup: D.matchup
   };
 })(window);

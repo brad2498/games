@@ -26,6 +26,24 @@
     );
   }
 
+  function pickupIcon(kind) {
+    const icons = {
+      potion: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="3" fill="#d8efe0"/><path d="M8 7h8l2 12H6z" fill="#d45454"/><rect x="10" y="11" width="4" height="5" fill="#f0c0c0"/></svg>',
+      crystal: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 8-7 12L5 10z" fill="#7ad0ea"/><path d="M12 6l3 4-3 7-3-7z" fill="#e8fbff"/></svg>',
+      berry: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7" fill="#c44878"/><circle cx="10" cy="11" r="2" fill="#f0a0c0"/><path d="M12 6c2-3 5-3 6-1" stroke="#5aaa58" fill="none" stroke-width="2"/></svg>'
+    };
+    return icons[kind] || icons.potion;
+  }
+
+  function cacheIcon(kind) {
+    const icons = {
+      vines: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c2-8 4-4 6-12 2 6 4 2 8 10" stroke="#5aaa58" fill="none" stroke-width="2.4"/><path d="M4 16c4-2 6 2 10-2 3 3 5 1 6 3" stroke="#3d7a38" fill="none" stroke-width="2"/></svg>',
+      crystal: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 7-6 11-6-11z" fill="#9ab0c8"/><path d="M12 7l2 3-2 6-2-6z" fill="#d8e4f0"/></svg>',
+      cage: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="14" rx="1" fill="none" stroke="#d4b06a" stroke-width="2"/><path d="M8 6v14M12 6v14M16 6v14M5 11h14M5 16h14" stroke="#d4b06a" stroke-width="1.4"/></svg>'
+    };
+    return icons[kind] || icons.vines;
+  }
+
   function nodeIcon(type) {
     const icons = {
       battle: '<svg viewBox="0 0 24 24" class="node-svg"><path d="M4 20l8-16 8 16H4z" fill="#d4b06a"/><circle cx="12" cy="13" r="2" fill="#1a120c"/></svg>',
@@ -46,5 +64,5 @@
 
   preload();
 
-  global.WBArt = { creature, nodeIcon, spriteSrc, SPRITE_IDS };
+  global.WBArt = { creature, nodeIcon, pickupIcon, cacheIcon, spriteSrc, SPRITE_IDS };
 })(window);

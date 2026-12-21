@@ -45,6 +45,10 @@
       id: "tag_strike", name: "Tag Strike", cost: 1, kind: "attack", range: "melee",
       dmg: 5, owner: "shared", text: "The selected monster strikes an adjacent foe for 5."
     },
+    rally: {
+      id: "rally", name: "Rally", cost: 1, kind: "skill", range: "self",
+      heal: 3, owner: "shared", text: "The selected monster heals 3."
+    },
     greater_seal: {
       id: "greater_seal", name: "Greater Seal", cost: 1, kind: "capture", range: "capture",
       owner: "shared", bonus: 0.18, text: "A stronger bind. Capture odds +18%."
@@ -249,98 +253,98 @@
 
   const MONSTERS = {
     cinderkit: {
-      id: "cinderkit", name: "Cinderkit", element: "ember", role: "starter",
+      id: "cinderkit", name: "Cinderkit", element: "ember", role: "starter", archetype: "agile",
       hp: 42, atk: 7, move: 1,
       trait: { id: "kindling", name: "Kindling", text: "The first hit each fight applies Burn." },
       cards: ["ember_claw", "cinder_dash", "flare_burst"],
       blurb: "A fox kit whose tail never quite goes out."
     },
     ripplet: {
-      id: "ripplet", name: "Ripplet", element: "tide", role: "starter",
+      id: "ripplet", name: "Ripplet", element: "tide", role: "starter", archetype: "agile",
       hp: 44, atk: 6, move: 1,
       trait: { id: "undertow", name: "Undertow", text: "The first hit each fight applies Chill." },
       cards: ["tide_slap", "current_step", "riptide"],
       blurb: "An otter sprite that rides every current."
     },
     brambling: {
-      id: "brambling", name: "Brambling", element: "thorn", role: "starter",
+      id: "brambling", name: "Brambling", element: "thorn", role: "starter", archetype: "tank",
       hp: 46, atk: 6, move: 1,
       trait: { id: "leaflitter", name: "Leaf Litter", text: "Heal 2 at the end of your turn while standing in tall grass." },
       cards: ["vine_lash", "root_guard", "thorn_burst"],
       blurb: "A hedgehog of living bramble and bright leaves."
     },
     sparkmite: {
-      id: "sparkmite", name: "Sparkmite", element: "storm", role: "wild",
+      id: "sparkmite", name: "Sparkmite", element: "storm", role: "wild", archetype: "agile",
       hp: 30, atk: 6, move: 1,
       trait: { id: "staticcoat", name: "Static Coat", text: "Attackers who hit it in melee gain Shock." },
       cards: ["zap_bite", "static_hop", "arc_line"],
       blurb: "A beetle crackling with stored lightning."
     },
     pebblit: {
-      id: "pebblit", name: "Pebblit", element: "stone", role: "wild",
+      id: "pebblit", name: "Pebblit", element: "stone", role: "wild", archetype: "tank",
       hp: 34, atk: 7, move: 1,
       trait: { id: "pebblehide", name: "Pebble Hide", text: "Starts each fight with 4 armour." },
       cards: ["stone_bash", "shell_up", "pebble_roll"],
       blurb: "A turtle whose shell is a river stone."
     },
     gloomcap: {
-      id: "gloomcap", name: "Gloomcap", element: "blight", role: "wild",
+      id: "gloomcap", name: "Gloomcap", element: "blight", role: "wild", archetype: "striker",
       hp: 28, atk: 6, move: 1,
       trait: { id: "sporeveil", name: "Spore Veil", text: "When hit, Blight the attacker." },
       cards: ["spore_puff", "cap_guard", "toxic_cloud"],
       blurb: "A shy mushroom that leaks violet spores."
     },
     frostling: {
-      id: "frostling", name: "Frostling", element: "tide", role: "wild",
+      id: "frostling", name: "Frostling", element: "tide", role: "wild", archetype: "striker",
       hp: 29, atk: 6, move: 1,
       trait: { id: "rime", name: "Rime", text: "Its attacks Chill on hit." },
       cards: ["ice_needle", "frost_step", "hail"],
       blurb: "A crystal sprite born of winter dew."
     },
     ashwing: {
-      id: "ashwing", name: "Ashwing", element: "ember", role: "wild",
+      id: "ashwing", name: "Ashwing", element: "ember", role: "wild", archetype: "agile",
       hp: 28, atk: 7, move: 2,
       trait: { id: "cinderdust", name: "Cinder Dust", text: "Leaves Burn on the tile it last left." },
       cards: ["ember_wing", "ash_cloud", "ash_dive"],
       blurb: "A moth whose wings shed warm ash."
     },
     mossback: {
-      id: "mossback", name: "Mossback", element: "thorn", role: "wild",
+      id: "mossback", name: "Mossback", element: "thorn", role: "wild", archetype: "tank",
       hp: 36, atk: 7, move: 1,
       trait: { id: "sunbask", name: "Sun Bask", text: "Heal 2 whenever it gains armour." },
       cards: ["moss_slam", "photosynth", "vine_wall"],
       blurb: "A tortoise garden that walks."
     },
     voltkite: {
-      id: "voltkite", name: "Voltkite", element: "storm", role: "wild",
+      id: "voltkite", name: "Voltkite", element: "storm", role: "wild", archetype: "agile",
       hp: 27, atk: 7, move: 2,
       trait: { id: "slipstream", name: "Slipstream", text: "The first Step or Dash each turn costs 0." },
       cards: ["spark_dive", "gust", "thunder"],
       blurb: "A kite bird that rides storm fronts."
     },
     dewling: {
-      id: "dewling", name: "Dewling", element: "tide", role: "wild",
+      id: "dewling", name: "Dewling", element: "tide", role: "wild", archetype: "agile",
       hp: 31, atk: 6, move: 1,
       trait: { id: "dewdrops", name: "Dew Drops", text: "Heal 1 at the start of each of your turns." },
       cards: ["dew_bounce", "puddle_skip", "splash_ring"],
       blurb: "A frog of morning dew and pond light."
     },
     boulderkin: {
-      id: "boulderkin", name: "Boulderkin", element: "stone", role: "elite",
+      id: "boulderkin", name: "Boulderkin", element: "stone", role: "elite", archetype: "tank",
       hp: 56, atk: 10, move: 1,
       trait: { id: "bedrock", name: "Bedrock", text: "Takes 2 less damage from each hit." },
       cards: ["boulder_fist", "fortify", "quake"],
       blurb: "An elite golem of stacked ridge stone."
     },
     nightshade: {
-      id: "nightshade", name: "Nightshade", element: "blight", role: "elite",
+      id: "nightshade", name: "Nightshade", element: "blight", role: "elite", archetype: "striker",
       hp: 50, atk: 9, move: 1,
       trait: { id: "nightbloom", name: "Night Bloom", text: "Applies Blight whenever it deals damage." },
       cards: ["shade_bite", "night_veil", "petal_storm"],
       blurb: "An elite bloom that hunts after dusk."
     },
     cinderwyrm: {
-      id: "cinderwyrm", name: "Cinderwyrm", element: "ember", role: "boss",
+      id: "cinderwyrm", name: "Cinderwyrm", element: "ember", role: "boss", archetype: "striker",
       hp: 96, atk: 11, move: 1,
       trait: { id: "furnaceheart", name: "Furnace Heart", text: "Ember vents heal it for 3 instead of burning it." },
       cards: ["wyrm_fang", "inferno_line", "magma_guard"],
@@ -395,8 +399,31 @@
   const WILD_POOL = ["sparkmite", "pebblit", "gloomcap", "frostling", "ashwing", "mossback", "voltkite", "dewling"];
   const ELITE_POOL = ["boulderkin", "nightshade"];
   const SHARED_STARTER_DECK = [
-    "step", "step", "dash", "guard", "guard", "capture_seal", "capture_seal", "tag_strike"
+    "step", "step", "dash", "guard", "guard", "capture_seal", "capture_seal", "capture_seal", "tag_strike", "rally"
   ];
+
+  const PICKUPS = {
+    potion: { id: "potion", name: "Health Potion", text: "Heals the monster that steps onto it for 8 HP." },
+    crystal: { id: "crystal", name: "Energy Crystal", text: "Grants +1 Energy this turn." },
+    berry: { id: "berry", name: "Capture Berry", text: "Capture Seal odds +20% for the rest of the turn." }
+  };
+
+  const CACHES = {
+    vines: { id: "vines", name: "Tangled Vines", hp: 12, weak: "ember", text: "A breakable vine wall. Ember hits deal bonus damage." },
+    crystal: { id: "crystal", name: "Cracked Crystal", hp: 14, text: "A brittle crystal cache." },
+    cage: { id: "cage", name: "Sealed Cage", hp: 16, text: "A sealed cage. Smash it to free what is inside." }
+  };
+
+  function cardElement(card) {
+    if (!card || card.owner === "shared" || !card.element) return null;
+    return card.element;
+  }
+
+  function roleName(archetype) {
+    if (archetype === "tank") return "Tank";
+    if (archetype === "agile") return "Agile";
+    return "Striker";
+  }
 
   const STATUS_INFO = {
     burn: { name: "Burn", text: "Takes 2 damage at end of turn." },
@@ -416,6 +443,6 @@
 
   global.WBData = {
     ELEMENTS, CHART, CARDS, MONSTERS, RELICS, STARTERS, WILD_POOL, ELITE_POOL,
-    SHARED_STARTER_DECK, STATUS_INFO, COMBOS, matchup
+    SHARED_STARTER_DECK, STATUS_INFO, COMBOS, PICKUPS, CACHES, matchup, cardElement, roleName
   };
 })(window);
