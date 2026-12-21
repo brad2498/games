@@ -50,6 +50,10 @@
   function renderTitle() {
     show("title");
     $("mute-btn").textContent = Sfx.isMuted() ? "Unmute" : "Mute";
+    const saved = E.hasSave() ? E.load() : null;
+    $("btn-continue").style.display = saved ? "inline-block" : "none";
+    $("continue-summary").style.display = saved ? "block" : "none";
+    $("continue-summary").textContent = saved ? E.saveSummary(saved) : "";
   }
 
   function renderStarters() {
@@ -443,6 +447,7 @@
       return;
     }
     if (t.id === "btn-start") {
+      E.clearSave();
       run = E.newRun();
       run.screen = "starters";
       render();
@@ -450,7 +455,11 @@
     }
     if (t.id === "btn-continue") {
       const loaded = E.load();
-      if (loaded && loaded.squad && loaded.squad.length) { run = loaded; Sfx.setMuted(!!run.muted); render(); }
+      if (loaded && loaded.squad && loaded.squad.length && loaded.screen !== "victory" && loaded.screen !== "defeat") {
+        run = loaded;
+        Sfx.setMuted(!!run.muted);
+        render();
+      }
       return;
     }
     if (t.dataset.starter) {
@@ -627,7 +636,11 @@
     if (!autoOn) return;
     autoTimer = setTimeout(() => {
       if (!autoOn || !run || run.screen !== "battle" || !run.battle || run.battle.over) return;
-      E.autoAct(run);
+      const result = E.autoAct(run);
+      if (result && result.paused) {
+        autoOn = false;
+        setHint("Auto paused: the fight stalled with no HP lost. Take control.");
+      }
       render();
       if (autoOn && run.screen === "battle" && run.battle && !run.battle.over) scheduleAuto();
     }, Math.round(520 / speed));
@@ -635,11 +648,7 @@
 
   function boot() {
     document.body.addEventListener("click", onClick);
-    const loaded = E.load();
     run = E.newRun();
-    if (loaded && loaded.squad && loaded.squad.length && loaded.screen !== "title") {
-      $("btn-continue").style.display = "inline-block";
-    }
     $("help-body").innerHTML = D.COMBOS.map((c) => "<p><b>" + c.name + ".</b> " + c.text + "</p>").join("");
     render();
   }
