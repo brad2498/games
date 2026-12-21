@@ -252,6 +252,126 @@
       armour: 8, owner: "cinderwyrm", text: "Gain 8 armour."
     },
 
+    newt_zap: {
+      id: "newt_zap", name: "Newt Zap", cost: 1, kind: "attack", range: "melee",
+      dmg: 6, element: "storm", status: "shock", owner: "zapnewt",
+      text: "Melee. Deal 6 Storm damage and Shock."
+    },
+    tide_skitter: {
+      id: "tide_skitter", name: "Tide Skitter", cost: 0, kind: "move", range: "move1",
+      owner: "zapnewt", text: "Move 1 tile."
+    },
+    spark_ripple: {
+      id: "spark_ripple", name: "Spark Ripple", cost: 2, kind: "attack", range: "aoe",
+      dmg: 4, element: "storm", owner: "zapnewt", text: "AoE around you. Deal 4 Storm damage."
+    },
+    shell_bump: {
+      id: "shell_bump", name: "Shell Bump", cost: 1, kind: "attack", range: "melee",
+      dmg: 7, element: "tide", owner: "shellcub", text: "Melee. Deal 7 Tide damage."
+    },
+    cub_guard: {
+      id: "cub_guard", name: "Cub Guard", cost: 1, kind: "skill", range: "self",
+      armour: 7, owner: "shellcub", text: "Gain 7 armour."
+    },
+    brine_wall: {
+      id: "brine_wall", name: "Brine Wall", cost: 2, kind: "skill", range: "self",
+      armour: 5, heal: 2, owner: "shellcub", text: "Gain 5 armour and heal 2."
+    },
+    fog_nip: {
+      id: "fog_nip", name: "Fog Nip", cost: 1, kind: "attack", range: "ranged",
+      dmg: 5, element: "shadow", status: "blight", owner: "fogkit",
+      text: "Ranged. Deal 5 Shadow damage and Blight."
+    },
+    mist_step: {
+      id: "mist_step", name: "Mist Step", cost: 0, kind: "move", range: "move1",
+      owner: "fogkit", text: "Move 1 tile."
+    },
+    haze_burst: {
+      id: "haze_burst", name: "Haze Burst", cost: 2, kind: "attack", range: "aoe",
+      dmg: 4, element: "shadow", owner: "fogkit", text: "AoE around you. Deal 4 Shadow damage."
+    },
+    crab_pinch: {
+      id: "crab_pinch", name: "Crab Pinch", cost: 1, kind: "attack", range: "melee",
+      dmg: 7, element: "ember", owner: "cindercrab", text: "Melee. Deal 7 Ember damage."
+    },
+    hot_shell: {
+      id: "hot_shell", name: "Hot Shell", cost: 1, kind: "skill", range: "self",
+      armour: 6, owner: "cindercrab", text: "Gain 6 armour."
+    },
+    ember_scuttle: {
+      id: "ember_scuttle", name: "Ember Scuttle", cost: 1, kind: "attack", range: "move2",
+      dmg: 4, element: "ember", status: "burn", owner: "cindercrab",
+      text: "Move up to 2 tiles, then Burn an adjacent foe and deal 4."
+    },
+    breeze_peck: {
+      id: "breeze_peck", name: "Breeze Peck", cost: 1, kind: "attack", range: "melee",
+      dmg: 6, element: "storm", owner: "breezekit", text: "Melee. Deal 6 Storm damage."
+    },
+    kit_gust: {
+      id: "kit_gust", name: "Kit Gust", cost: 0, kind: "move", range: "move2",
+      owner: "breezekit", text: "Move up to 2 tiles."
+    },
+    squall_dive: {
+      id: "squall_dive", name: "Squall Dive", cost: 2, kind: "attack", range: "ranged",
+      dmg: 8, element: "storm", status: "shock", owner: "breezekit",
+      text: "Ranged. Deal 8 Storm damage and Shock."
+    },
+    reef_rend: {
+      id: "reef_rend", name: "Reef Rend", cost: 1, kind: "attack", range: "melee",
+      dmg: 9, element: "tide", status: "chill", owner: "reefstalker",
+      text: "Melee. Deal 9 Tide damage and Chill."
+    },
+    stalk_veil: {
+      id: "stalk_veil", name: "Stalk Veil", cost: 1, kind: "skill", range: "self",
+      armour: 6, owner: "reefstalker", text: "Gain 6 armour."
+    },
+    undertow_fan: {
+      id: "undertow_fan", name: "Undertow Fan", cost: 2, kind: "attack", range: "aoe",
+      dmg: 5, element: "tide", owner: "reefstalker", text: "AoE around you. Deal 5 Tide damage."
+    },
+    ram_charge: {
+      id: "ram_charge", name: "Ram Charge", cost: 1, kind: "attack", range: "melee",
+      dmg: 9, element: "storm", owner: "stormram", text: "Melee. Deal 9 Storm damage."
+    },
+    storm_fleece: {
+      id: "storm_fleece", name: "Storm Fleece", cost: 1, kind: "skill", range: "self",
+      armour: 8, owner: "stormram", text: "Gain 8 armour."
+    },
+    thunder_butt: {
+      id: "thunder_butt", name: "Thunder Butt", cost: 2, kind: "attack", range: "aoe",
+      dmg: 5, element: "storm", status: "shock", owner: "stormram",
+      text: "AoE around you. Deal 5 Storm damage and Shock."
+    },
+    talon_rake: {
+      id: "talon_rake", name: "Talon Rake", cost: 1, kind: "attack", range: "melee",
+      dmg: 8, element: "tide", status: "chill", owner: "tidaltalon",
+      text: "Melee. Deal 8 Tide damage and Chill."
+    },
+    gale_tide: {
+      id: "gale_tide", name: "Gale Tide", cost: 2, kind: "attack", range: "line",
+      dmg: 8, element: "storm", owner: "tidaltalon", text: "Line attack. Deal 8 Storm damage."
+    },
+    cliff_guard: {
+      id: "cliff_guard", name: "Cliff Guard", cost: 1, kind: "skill", range: "self",
+      armour: 6, owner: "tidaltalon", text: "Gain 6 armour."
+    },
+
+    ember_pounce: {
+      id: "ember_pounce", name: "Ember Pounce", cost: 1, kind: "attack", range: "move2",
+      dmg: 6, element: "ember", status: "burn", owner: "flarelynx",
+      text: "Move up to 2 tiles, then deal 6 Ember damage and Burn an adjacent foe."
+    },
+    riptide_surge: {
+      id: "riptide_surge", name: "Riptide Surge", cost: 1, kind: "attack", range: "melee",
+      dmg: 6, armour: 3, element: "tide", owner: "crestfin",
+      text: "Melee. Deal 6 Tide damage and gain 3 armour."
+    },
+    thorn_charge: {
+      id: "thorn_charge", name: "Thorn Charge", cost: 1, kind: "attack", range: "melee",
+      dmg: 6, armour: 4, thorns: 2, element: "thorn", owner: "briarbuck",
+      text: "Melee. Deal 6 Thorn damage, gain 4 armour, and raise Thorns."
+    },
+
     magma_nova: {
       id: "magma_nova", name: "Magma Nova", cost: 2, kind: "attack", range: "melee",
       dmg: 12, splash: 5, element: "ember", status: "burn", owner: "pyrofang",
@@ -479,82 +599,159 @@
       cards: ["wyrm_fang", "inferno_line", "magma_guard"],
       blurb: "Act boss. A wyrm coiled around the caldera shrine."
     },
+    flarelynx: {
+      id: "flarelynx", name: "Flarelynx", element: "ember", role: "evolved", archetype: "agile",
+      hp: 52, atk: 10, move: 2,
+      trait: { id: "kindling", name: "Kindled Coat", text: "The first hit each fight applies Burn." },
+      cards: ["ember_claw", "cinder_dash", "flare_burst", "ember_pounce"],
+      blurb: "Cinderkit's mid-stage form. A lean lynx of coastal flame."
+    },
+    crestfin: {
+      id: "crestfin", name: "Crestfin", element: "tide", role: "evolved", archetype: "agile",
+      hp: 56, atk: 8, move: 1,
+      trait: { id: "crestguard", name: "Crest Guard", text: "The first hit each fight applies Chill, and the first Tide hit grants 2 armour." },
+      cards: ["tide_slap", "current_step", "riptide", "riptide_surge"],
+      blurb: "Ripplet's mid-stage form. An otter with a tide-crest fin."
+    },
+    briarbuck: {
+      id: "briarbuck", name: "Briarbuck", element: "thorn", role: "evolved", archetype: "tank",
+      hp: 60, atk: 8, move: 1,
+      trait: { id: "briarhide", name: "Briar Hide", text: "Starts each fight with 2 armour and heals 2 in tall grass." },
+      cards: ["vine_lash", "root_guard", "thorn_burst", "thorn_charge"],
+      blurb: "Brambling's mid-stage form. A young buck crowned with briars."
+    },
     pyrofang: {
       id: "pyrofang", name: "Pyrofang", element: "ember", role: "evolved", archetype: "agile",
       hp: 60, atk: 12, move: 2,
       trait: { id: "pyreheart", name: "Pyre Heart", text: "The first two hits each fight apply Burn." },
-      cards: ["ember_claw", "cinder_dash", "flare_burst", "magma_nova"],
-      blurb: "Cinderkit evolved. A low, wide fox of living flame."
+      cards: ["ember_claw", "cinder_dash", "flare_burst", "ember_pounce", "magma_nova"],
+      blurb: "Flarelynx's final form. A low, wide fox of living flame."
     },
     tidereign: {
       id: "tidereign", name: "Tidereign", element: "tide", role: "evolved", archetype: "agile",
       hp: 64, atk: 10, move: 1,
       trait: { id: "deepcurrent", name: "Deep Current", text: "The first hit each fight applies Chill, and Tide hits heal 1." },
-      cards: ["tide_slap", "current_step", "riptide", "abyssal_deluge"],
-      blurb: "Ripplet evolved. An otter sovereign of the drowned halls."
+      cards: ["tide_slap", "current_step", "riptide", "riptide_surge", "abyssal_deluge"],
+      blurb: "Crestfin's final form. An otter sovereign of the drowned halls."
     },
     thornwarden: {
       id: "thornwarden", name: "Thornwarden", element: "thorn", role: "evolved", archetype: "tank",
       hp: 70, atk: 10, move: 1,
       trait: { id: "ironbriar", name: "Iron Briar", text: "Heal 3 at the end of your turn in tall grass, and start fights with 3 armour." },
-      cards: ["vine_lash", "root_guard", "thorn_burst", "briar_bastion"],
-      blurb: "Brambling evolved. A walking hedge of iron thorns."
+      cards: ["vine_lash", "root_guard", "thorn_burst", "thorn_charge", "briar_bastion"],
+      blurb: "Briarbuck's final form. A walking hedge of iron thorns."
+    },
+    zapnewt: {
+      id: "zapnewt", name: "Zapnewt", element: "storm", role: "wild", archetype: "agile",
+      hp: 32, atk: 7, move: 1,
+      trait: { id: "staticcoat", name: "Static Coat", text: "Attackers who hit it in melee gain Shock." },
+      cards: ["newt_zap", "tide_skitter", "spark_ripple"],
+      blurb: "A coastal newt crackling in the sea mist."
+    },
+    shellcub: {
+      id: "shellcub", name: "Shellcub", element: "tide", role: "wild", archetype: "tank",
+      hp: 40, atk: 7, move: 1,
+      trait: { id: "pebblehide", name: "Shell Hide", text: "Starts each fight with 4 armour." },
+      cards: ["shell_bump", "cub_guard", "brine_wall"],
+      blurb: "A tide cub that carries a weathered shell."
+    },
+    fogkit: {
+      id: "fogkit", name: "Fogkit", element: "shadow", role: "wild", archetype: "agile",
+      hp: 31, atk: 7, move: 1,
+      trait: { id: "lanternfade", name: "Fog Fade", text: "When hit, Blight the attacker." },
+      cards: ["fog_nip", "mist_step", "haze_burst"],
+      blurb: "A mist fox that slips between the coves."
+    },
+    cindercrab: {
+      id: "cindercrab", name: "Cindercrab", element: "ember", role: "wild", archetype: "tank",
+      hp: 38, atk: 7, move: 1,
+      trait: { id: "cinderdust", name: "Cinder Dust", text: "Leaves Burn on the tile it last left." },
+      cards: ["crab_pinch", "hot_shell", "ember_scuttle"],
+      blurb: "A shore crab with a furnace-warm shell."
+    },
+    breezekit: {
+      id: "breezekit", name: "Breezekit", element: "storm", role: "wild", archetype: "agile",
+      hp: 30, atk: 8, move: 2,
+      trait: { id: "slipstream", name: "Slipstream", text: "The first Step or Dash each turn costs 0." },
+      cards: ["breeze_peck", "kit_gust", "squall_dive"],
+      blurb: "A cliff kit that rides the coastal squalls."
+    },
+    reefstalker: {
+      id: "reefstalker", name: "Reefstalker", element: "tide", role: "elite", archetype: "striker",
+      hp: 58, atk: 10, move: 1,
+      trait: { id: "rime", name: "Reef Chill", text: "Its attacks Chill on hit." },
+      cards: ["reef_rend", "stalk_veil", "undertow_fan"],
+      blurb: "An elite hunter of the mistbound reefs."
+    },
+    stormram: {
+      id: "stormram", name: "Stormram", element: "storm", role: "elite", archetype: "tank",
+      hp: 62, atk: 10, move: 1,
+      trait: { id: "bedrock", name: "Storm Fleece", text: "Takes 2 less damage from each hit." },
+      cards: ["ram_charge", "storm_fleece", "thunder_butt"],
+      blurb: "An elite ram that holds the cliff paths."
+    },
+    tidaltalon: {
+      id: "tidaltalon", name: "Tidaltalon", element: "tide", role: "boss", archetype: "striker",
+      hp: 84, atk: 8, move: 1,
+      trait: { id: "tidecore", name: "Tide Core", text: "Tide pools heal it for 2 at the end of its turn." },
+      cards: ["talon_rake", "gale_tide", "cliff_guard"],
+      blurb: "Act 2 boss. A tide raptor that rules the mistbound coast."
     },
     sparkeel: {
       id: "sparkeel", name: "Sparkeel", element: "storm", role: "wild", archetype: "agile",
-      hp: 36, atk: 8, move: 2,
+      hp: 40, atk: 9, move: 2,
       trait: { id: "slipstream", name: "Slipstream", text: "The first Step or Dash each turn costs 0." },
       cards: ["spark_lash", "eel_slip", "surge_arc"],
       blurb: "A storm eel that threads the flooded halls."
     },
     coralguard: {
       id: "coralguard", name: "Coralguard", element: "tide", role: "wild", archetype: "tank",
-      hp: 44, atk: 8, move: 1,
+      hp: 48, atk: 9, move: 1,
       trait: { id: "pebblehide", name: "Reef Hide", text: "Starts each fight with 4 armour." },
       cards: ["coral_bash", "reef_wall", "tide_bulwark"],
       blurb: "A living reef that holds the causeway."
     },
     mistwisp: {
       id: "mistwisp", name: "Mistwisp", element: "shadow", role: "wild", archetype: "agile",
-      hp: 34, atk: 8, move: 1,
+      hp: 38, atk: 9, move: 1,
       trait: { id: "lanternfade", name: "Lantern Fade", text: "When hit, Blight the attacker." },
       cards: ["mist_touch", "fade_step", "gloom_veil"],
       blurb: "A hooded wisp that carries a drowned lantern."
     },
     scorchbeetle: {
       id: "scorchbeetle", name: "Scorchbeetle", element: "ember", role: "wild", archetype: "tank",
-      hp: 42, atk: 8, move: 1,
+      hp: 46, atk: 9, move: 1,
       trait: { id: "cinderdust", name: "Cinder Dust", text: "Leaves Burn on the tile it last left." },
       cards: ["beetle_ram", "shell_heat", "cinder_roll"],
       blurb: "A furnace beetle from the citadel forges."
     },
     galefinch: {
       id: "galefinch", name: "Galefinch", element: "storm", role: "wild", archetype: "agile",
-      hp: 33, atk: 9, move: 2,
+      hp: 36, atk: 10, move: 2,
       trait: { id: "slipstream", name: "Slipstream", text: "The first Step or Dash each turn costs 0." },
       cards: ["gale_peck", "crosswind", "thunder_dive"],
       blurb: "A storm finch that rides the citadel gales."
     },
     abyssalmaw: {
       id: "abyssalmaw", name: "Abyssalmaw", element: "shadow", role: "elite", archetype: "striker",
-      hp: 64, atk: 11, move: 1,
+      hp: 68, atk: 12, move: 1,
       trait: { id: "nightbloom", name: "Abyss Bloom", text: "Applies Blight whenever it deals damage." },
       cards: ["maw_bite", "lantern_hex", "abyss_surge"],
       blurb: "An elite guardian of the drowned vaults."
     },
     voltcolossus: {
       id: "voltcolossus", name: "Voltcolossus", element: "storm", role: "elite", archetype: "tank",
-      hp: 70, atk: 11, move: 1,
+      hp: 74, atk: 12, move: 1,
       trait: { id: "bedrock", name: "Storm Plate", text: "Takes 2 less damage from each hit." },
       cards: ["volt_fist", "storm_plate", "thunder_quake"],
       blurb: "An elite storm golem that guards the spire."
     },
     tempestus: {
       id: "tempestus", name: "Tempestus", element: "storm", role: "boss", archetype: "striker",
-      hp: 96, atk: 9, move: 1,
+      hp: 108, atk: 10, move: 1,
       trait: { id: "stormcore", name: "Storm Core", text: "Storm tiles Shock whoever ends the turn there, except Tempestus." },
       cards: ["tempest_lash", "sky_surge", "storm_aegis"],
-      blurb: "Act 2 boss. The storm wyrm coiled around the Tempest Core."
+      blurb: "Act 3 boss. The storm wyrm coiled around the Tempest Core."
     }
   };
 
@@ -620,12 +817,17 @@
   const STARTERS = ["cinderkit", "ripplet", "brambling"];
   const WILD_POOL = ["sparkmite", "pebblit", "gloomcap", "frostling", "ashwing", "mossback", "voltkite", "dewling"];
   const ELITE_POOL = ["boulderkin", "nightshade"];
-  const ACT2_WILD_POOL = ["sparkeel", "coralguard", "mistwisp", "scorchbeetle", "galefinch"];
-  const ACT2_ELITE_POOL = ["abyssalmaw", "voltcolossus"];
+  const ACT2_WILD_POOL = ["zapnewt", "shellcub", "fogkit", "cindercrab", "breezekit"];
+  const ACT2_ELITE_POOL = ["reefstalker", "stormram"];
+  const ACT3_WILD_POOL = ["sparkeel", "coralguard", "mistwisp", "scorchbeetle", "galefinch"];
+  const ACT3_ELITE_POOL = ["abyssalmaw", "voltcolossus"];
   const EVOLUTIONS = {
-    cinderkit: { into: "pyrofang", hp: 18, atk: 5, card: "magma_nova" },
-    ripplet: { into: "tidereign", hp: 20, atk: 4, card: "abyssal_deluge" },
-    brambling: { into: "thornwarden", hp: 24, atk: 4, card: "briar_bastion" }
+    cinderkit: { into: "flarelynx", hp: 10, atk: 3, card: "ember_pounce", nextAct: 2, tier: 2 },
+    ripplet: { into: "crestfin", hp: 12, atk: 2, card: "riptide_surge", nextAct: 2, tier: 2 },
+    brambling: { into: "briarbuck", hp: 14, atk: 2, card: "thorn_charge", nextAct: 2, tier: 2 },
+    flarelynx: { into: "pyrofang", hp: 16, atk: 4, card: "magma_nova", nextAct: 3, tier: 3 },
+    crestfin: { into: "tidereign", hp: 18, atk: 3, card: "abyssal_deluge", nextAct: 3, tier: 3 },
+    briarbuck: { into: "thornwarden", hp: 20, atk: 3, card: "briar_bastion", nextAct: 3, tier: 3 }
   };
   const ACTS = {
     1: {
@@ -638,9 +840,17 @@
     },
     2: {
       id: 2,
+      name: "The Mistbound Coast",
+      quest: "Cross the Rising Tide",
+      blurb: "Sea mist and charged squalls have flooded the coastal cliffs, driving the shoreline creatures into a frenzy. Rally your evolved squad, cross the mistbound coves, and defeat Tidaltalon to reach the Sunken Citadel.",
+      side: { id: "capture2", name: "Capture 2 coastal monsters", need: 2, reward: "heal" },
+      boss: "tidaltalon"
+    },
+    3: {
+      id: 3,
       name: "The Sunken Citadel",
       quest: "Silence the Tempest Core",
-      blurb: "Beyond the woods lies a drowned storm-citadel where an ancient core is overloading the sea and sky beasts. Ascend the flooded causeway and defeat Tempestus to silence the core.",
+      blurb: "Beyond the coast lies a drowned storm-citadel where an ancient core is overloading the sea and sky beasts. Ascend the flooded causeway and defeat Tempestus to silence the core.",
       side: { id: "elite1", name: "Defeat an Elite Guardian", need: 1, reward: "relic" },
       boss: "tempestus"
     }
@@ -661,7 +871,10 @@
     cage: { id: "cage", name: "Sealed Cage", hp: 16, text: "A sealed cage. Smash it to free what is inside." },
     barnacle: { id: "barnacle", name: "Barnacle Wall", hp: 14, weak: "ember", text: "A breakable barnacle wall. Ember hits deal bonus damage." },
     rune: { id: "rune", name: "Storm Rune", hp: 15, text: "A cracked storm rune cache." },
-    vault: { id: "vault", name: "Drowned Vault", hp: 17, text: "A sealed vault. Smash it to free what is inside." }
+    vault: { id: "vault", name: "Drowned Vault", hp: 17, text: "A sealed vault. Smash it to free what is inside." },
+    driftwood: { id: "driftwood", name: "Driftwood Snag", hp: 13, weak: "ember", text: "A breakable driftwood snag. Ember hits deal bonus damage." },
+    shellcache: { id: "shellcache", name: "Tide Shell", hp: 14, text: "A brittle tide-shell cache." },
+    tidecrate: { id: "tidecrate", name: "Coastal Crate", hp: 16, text: "A sealed coastal crate. Smash it to free what is inside." }
   };
 
   function cardElement(card) {
@@ -694,7 +907,7 @@
 
   global.WBData = {
     ELEMENTS, CHART, CARDS, MONSTERS, RELICS, STARTERS, WILD_POOL, ELITE_POOL,
-    ACT2_WILD_POOL, ACT2_ELITE_POOL, EVOLUTIONS, ACTS,
+    ACT2_WILD_POOL, ACT2_ELITE_POOL, ACT3_WILD_POOL, ACT3_ELITE_POOL, EVOLUTIONS, ACTS,
     SHARED_STARTER_DECK, STATUS_INFO, COMBOS, PICKUPS, CACHES, matchup, cardElement, roleName
   };
 })(window);

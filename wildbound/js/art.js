@@ -4,6 +4,9 @@
     "cinderkit", "ripplet", "brambling", "sparkmite", "pebblit", "gloomcap",
     "frostling", "ashwing", "mossback", "voltkite", "dewling", "boulderkin",
     "nightshade", "cinderwyrm",
+    "flarelynx", "crestfin", "briarbuck",
+    "zapnewt", "shellcub", "fogkit", "cindercrab", "breezekit",
+    "reefstalker", "stormram", "tidaltalon",
     "pyrofang", "tidereign", "thornwarden",
     "sparkeel", "coralguard", "mistwisp", "scorchbeetle", "galefinch",
     "abyssalmaw", "voltcolossus", "tempestus"
@@ -47,7 +50,10 @@
       cage: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="14" rx="1" fill="none" stroke="#d4b06a" stroke-width="2"/><path d="M8 6v14M12 6v14M16 6v14M5 11h14M5 16h14" stroke="#d4b06a" stroke-width="1.4"/></svg>',
       barnacle: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 6-4 8-12 2 7 5 3 8 12" stroke="#3aa0c8" fill="none" stroke-width="2.4"/><circle cx="8" cy="16" r="2" fill="#7ad0ea"/><circle cx="15" cy="15" r="2.2" fill="#4a88a8"/></svg>',
       rune: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 7-6 11-6-11z" fill="#5a78b0"/><path d="M12 7l2 3-2 6-2-6z" fill="#d8e8ff"/></svg>',
-      vault: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="14" rx="1" fill="none" stroke="#7ad0ea" stroke-width="2"/><path d="M8 6v14M12 6v14M16 6v14M5 11h14M5 16h14" stroke="#7ad0ea" stroke-width="1.4"/></svg>'
+      vault: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="14" rx="1" fill="none" stroke="#7ad0ea" stroke-width="2"/><path d="M8 6v14M12 6v14M16 6v14M5 11h14M5 16h14" stroke="#7ad0ea" stroke-width="1.4"/></svg>',
+      driftwood: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c4-2 6 2 10-1 3 3 5 1 6 2" stroke="#8aa0a8" fill="none" stroke-width="2.4"/><path d="M6 12c3 1 5-2 8 0" stroke="#5a7880" fill="none" stroke-width="2"/></svg>',
+      shellcache: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c6 2 8 8 6 14H6C4 12 6 6 12 4z" fill="#7ab8c8"/><path d="M12 7v11M8 10c2 1 6 1 8 0" stroke="#e8fbff" fill="none" stroke-width="1.4"/></svg>',
+      tidecrate: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="1" fill="none" stroke="#7ab8c8" stroke-width="2"/><path d="M5 12h14M12 7v12" stroke="#7ab8c8" stroke-width="1.4"/></svg>'
     };
     return icons[kind] || icons.vines;
   }

@@ -75,6 +75,7 @@
     const act = (run && run.act) || 1;
     document.body.classList.toggle("act-1", act === 1);
     document.body.classList.toggle("act-2", act === 2);
+    document.body.classList.toggle("act-3", act === 3);
     const panel = document.querySelector(".grid-panel");
     if (panel) panel.dataset.act = String(act);
   }
@@ -242,8 +243,8 @@
         const pickup = E.pickupAt(b, x, y);
         let inner = "";
         if (tile.terrain === "pillar") inner += '<div class="pillar-block"></div>';
-        if (tile.terrain === "grass") inner += '<span class="terrain-label">' + ((run.act || 1) === 2 ? "Pool" : "Grass") + "</span>";
-        if (tile.terrain === "vent") inner += '<span class="terrain-label">' + ((run.act || 1) === 2 ? "Storm" : "Vent") + "</span>";
+        if (tile.terrain === "grass") inner += '<span class="terrain-label">' + ((run.act || 1) === 3 ? "Pool" : ((run.act || 1) === 2 ? "Tide" : "Grass")) + "</span>";
+        if (tile.terrain === "vent") inner += '<span class="terrain-label">' + ((run.act || 1) === 3 ? "Storm" : ((run.act || 1) === 2 ? "Squall" : "Vent")) + "</span>";
         if (pickup && !ally && !enemy) inner += '<div class="pickup" title="' + D.PICKUPS[pickup.kind].name + '">' + Art.pickupIcon(pickup.kind) + "</div>";
         if (cache) {
           inner += '<div class="cache" title="' + cache.name + '">' + Art.cacheIcon(cache.kind) + "</div>";
@@ -420,12 +421,16 @@
   function renderEvolve() {
     show("evolve");
     applyTheme();
-    const fromId = run.starter;
+    const fromId = run.starterEvolved || run.starter;
     const evo = D.EVOLUTIONS[fromId];
     if (!evo) { renderMap(); return; }
     const from = D.MONSTERS[fromId];
     const to = D.MONSTERS[evo.into];
     const card = D.CARDS[evo.card];
+    $("evolve-blurb").textContent = evo.nextAct === 3
+      ? "The Rising Tide is crossed. Your starter answers the call once more."
+      : "The Ember Rift is sealed. Your starter answers the call.";
+    $("btn-evolve").textContent = "Evolve & Enter Act " + evo.nextAct;
     $("evolve-from").innerHTML = Art.creature(fromId);
     $("evolve-to").innerHTML = Art.creature(evo.into, { scale: "evolved" });
     $("evolve-from-name").textContent = from.name;
@@ -437,7 +442,7 @@
   function renderVictory() {
     show("victory");
     applyTheme();
-    const evoId = run.starterEvolved || (D.EVOLUTIONS[run.starter] && D.EVOLUTIONS[run.starter].into) || run.starter;
+    const evoId = run.starterEvolved || run.starter;
     $("victory-art").innerHTML = evoId ? Art.creature(evoId, { scale: "evolved" }) : "";
     const names = (run.squad || []).map((s) => D.MONSTERS[s.monsterId].name + " Lv " + (s.level || 1)).join(", ");
     $("victory-stats").textContent = "Wins " + (run.wins || 0) + " · Captures " + (run.captures || 0) + " · Relics " + (run.relics || []).length + " · " + names;
