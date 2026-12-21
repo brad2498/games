@@ -88,6 +88,8 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
 .creature-sprite.scale-boss { transform: scale(1.26); }
 .creature-sprite.face-left.scale-elite { transform: scaleX(-1) scale(1.14); }
 .creature-sprite.face-left.scale-boss { transform: scaleX(-1) scale(1.26); }
+.creature-sprite.scale-evolved, .creature-sprite.scale-pyrofang { transform: scale(1.12); }
+.creature-sprite.face-left.scale-evolved, .creature-sprite.face-left.scale-pyrofang { transform: scaleX(-1) scale(1.12); }
 .creature-sprite.missing {
   background: #243038;
   border: 1px dashed #6a7a84;
@@ -111,6 +113,7 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
 .elem.storm { color: var(--storm); }
 .elem.stone { color: var(--stone); }
 .elem.blight { color: var(--blight); }
+.elem.shadow { color: #7a90b8; }
 
 .map-wrap { overflow: auto; padding: 8px 0 16px; max-height: 70vh; }
 .map {
@@ -268,6 +271,7 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
 .card.storm { border-color: #e0c040; background: linear-gradient(#3a3414, #1a180c); box-shadow: inset 0 0 0 1px #e0c040aa; }
 .card.stone { border-color: #c4a060; background: linear-gradient(#3a3020, #1a1610); box-shadow: inset 0 0 0 1px #c4a060aa; }
 .card.blight { border-color: #b070c8; background: linear-gradient(#321844, #180e20); box-shadow: inset 0 0 0 1px #b070c8aa; }
+.card.shadow { border-color: #7a90b8; background: linear-gradient(#1c2838, #101820); box-shadow: inset 0 0 0 1px #7a90b8aa; }
 .card.shared, .card.neutral { border-color: #8a9098; background: linear-gradient(#2a2e32, #16181a); box-shadow: inset 0 0 0 1px #8a909888; }
 .card.locked { opacity: 0.55; filter: grayscale(0.4); }
 .card .lock {
@@ -333,6 +337,65 @@ h1 { letter-spacing: 0.08em; font-size: 2rem; }
 }
 .toast.on { display: block; }
 #help-body p { margin: 8px 0; color: var(--txt); }
+
+.quest-panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; margin: 10px 0;
+}
+.quest-panel h3 { margin-top: 0; }
+.quest-bar { height: 8px; background: #0a0e10; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+.quest-bar > i { display: block; height: 100%; background: var(--gold); }
+.evolve-row { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 16px 0; }
+.evolve-row .portrait { width: 128px; height: 128px; }
+.evolve-new { animation: evolve-glow 1.4s ease-in-out infinite; }
+.evolve-arrow { color: var(--gold); letter-spacing: 0.08em; }
+@keyframes evolve-glow { 50% { filter: drop-shadow(0 0 16px #d4b06a); } }
+
+body.act-1 {
+  background:
+    radial-gradient(ellipse at 50% -10%, #3a2414 0, transparent 52%),
+    radial-gradient(ellipse at 80% 100%, #1a2814 0, transparent 42%),
+    #0c100c;
+}
+body.act-1 .map-wrap {
+  background:
+    linear-gradient(#1a2414cc, #14180fcc),
+    repeating-linear-gradient(90deg, #2a2014 0 8px, #1c1810 8px 16px);
+  border: 1px solid #5a4030; border-radius: 12px; padding: 8px;
+}
+body.act-1 .node { background: #1a2218; border-color: #6a5030; }
+body.act-1 .grid-panel {
+  background: linear-gradient(#2a2014, #1a1810);
+  border: 3px solid #5a4030;
+  box-shadow: inset 0 0 0 2px #3a3020, 0 0 18px #e0704033;
+}
+body.act-1 .tile { background: #24301c; border-color: #3a4a28; }
+body.act-1 .tile.grass { background: radial-gradient(circle at 50% 70%, #2a4a22, #1c2818); }
+body.act-1 .tile.vent { background: radial-gradient(circle at 50% 60%, #5a2810, #241810); }
+
+body.act-2 {
+  background:
+    radial-gradient(ellipse at 50% -10%, #1a2850 0, transparent 52%),
+    radial-gradient(ellipse at 20% 100%, #123038 0, transparent 42%),
+    #0a1018;
+}
+body.act-2 .map-wrap {
+  background:
+    linear-gradient(#122030cc, #0e1824cc),
+    repeating-linear-gradient(0deg, #1a3040 0 10px, #122430 10px 20px);
+  border: 1px solid #3a6880; border-radius: 12px; padding: 8px;
+}
+body.act-2 .node { background: #142430; border-color: #4a88a8; }
+body.act-2 .node.open { border-color: #7ad0ea; box-shadow: 0 0 12px #7ad0ea55; }
+body.act-2 h1, body.act-2 h2, body.act-2 h3, body.act-2 .brand { color: #d8c070; }
+body.act-2 .grid-panel {
+  background: linear-gradient(#163040, #0e1c28);
+  border: 3px solid #3a6880;
+  box-shadow: inset 0 0 0 2px #1a4050, 0 0 18px #7ad0ea33;
+}
+body.act-2 .tile { background: #163040; border-color: #2a5060; box-shadow: inset 0 0 10px #7ad0ea22; }
+body.act-2 .tile.grass { background: radial-gradient(circle at 50% 70%, #1a4a58, #122830); }
+body.act-2 .tile.vent { background: radial-gradient(circle at 50% 60%, #2a3868, #141828); box-shadow: inset 0 0 14px #e0c04055; }
 
 @media (max-width: 760px) {
   .battle-layout { grid-template-columns: 1fr; }

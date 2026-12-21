@@ -3,7 +3,10 @@
   const SPRITE_IDS = [
     "cinderkit", "ripplet", "brambling", "sparkmite", "pebblit", "gloomcap",
     "frostling", "ashwing", "mossback", "voltkite", "dewling", "boulderkin",
-    "nightshade", "cinderwyrm"
+    "nightshade", "cinderwyrm",
+    "pyrofang", "tidereign", "thornwarden",
+    "sparkeel", "coralguard", "mistwisp", "scorchbeetle", "galefinch",
+    "abyssalmaw", "voltcolossus", "tempestus"
   ];
 
   function spriteSrc(id) {
@@ -19,6 +22,8 @@
     if (face === "left") cls.push("face-left");
     if (scale === "elite") cls.push("scale-elite");
     if (scale === "boss") cls.push("scale-boss");
+    if (scale === "evolved" || id === "pyrofang") cls.push("scale-evolved");
+    if (id === "pyrofang") cls.push("scale-pyrofang");
     return (
       '<img class="' + cls.join(" ") + '" src="' + spriteSrc(id) + '" alt="' + name +
       '" width="256" height="256" decoding="async" data-sprite="' + id +
@@ -39,7 +44,10 @@
     const icons = {
       vines: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c2-8 4-4 6-12 2 6 4 2 8 10" stroke="#5aaa58" fill="none" stroke-width="2.4"/><path d="M4 16c4-2 6 2 10-2 3 3 5 1 6 3" stroke="#3d7a38" fill="none" stroke-width="2"/></svg>',
       crystal: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 7-6 11-6-11z" fill="#9ab0c8"/><path d="M12 7l2 3-2 6-2-6z" fill="#d8e4f0"/></svg>',
-      cage: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="14" rx="1" fill="none" stroke="#d4b06a" stroke-width="2"/><path d="M8 6v14M12 6v14M16 6v14M5 11h14M5 16h14" stroke="#d4b06a" stroke-width="1.4"/></svg>'
+      cage: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="14" rx="1" fill="none" stroke="#d4b06a" stroke-width="2"/><path d="M8 6v14M12 6v14M16 6v14M5 11h14M5 16h14" stroke="#d4b06a" stroke-width="1.4"/></svg>',
+      barnacle: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 6-4 8-12 2 7 5 3 8 12" stroke="#3aa0c8" fill="none" stroke-width="2.4"/><circle cx="8" cy="16" r="2" fill="#7ad0ea"/><circle cx="15" cy="15" r="2.2" fill="#4a88a8"/></svg>',
+      rune: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 7-6 11-6-11z" fill="#5a78b0"/><path d="M12 7l2 3-2 6-2-6z" fill="#d8e8ff"/></svg>',
+      vault: '<svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="14" rx="1" fill="none" stroke="#7ad0ea" stroke-width="2"/><path d="M8 6v14M12 6v14M16 6v14M5 11h14M5 16h14" stroke="#7ad0ea" stroke-width="1.4"/></svg>'
     };
     return icons[kind] || icons.vines;
   }

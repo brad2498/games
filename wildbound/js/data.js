@@ -6,17 +6,19 @@
     thorn: { id: "thorn", name: "Thorn", colour: "#5aaa58" },
     storm: { id: "storm", name: "Storm", colour: "#e0c040" },
     stone: { id: "stone", name: "Stone", colour: "#b0a090" },
-    blight: { id: "blight", name: "Blight", colour: "#b070c8" }
+    blight: { id: "blight", name: "Blight", colour: "#b070c8" },
+    shadow: { id: "shadow", name: "Shadow", colour: "#7a90b8" }
   };
 
   /* Attacker element -> defender element. 1.5 strong, 0.67 weak. */
   const CHART = {
-    ember: { thorn: 1.5, blight: 1.5, tide: 0.67, stone: 0.67 },
-    tide: { ember: 1.5, stone: 1.5, thorn: 0.67, storm: 0.67 },
-    thorn: { tide: 1.5, stone: 1.5, ember: 0.67, blight: 0.67 },
-    storm: { tide: 1.5, blight: 1.5, stone: 0.67, thorn: 0.67 },
+    ember: { thorn: 1.5, blight: 1.5, shadow: 1.5, tide: 0.67, stone: 0.67 },
+    tide: { ember: 1.5, stone: 1.5, thorn: 0.67, storm: 0.67, shadow: 0.67 },
+    thorn: { tide: 1.5, stone: 1.5, ember: 0.67, blight: 0.67, shadow: 0.67 },
+    storm: { tide: 1.5, blight: 1.5, shadow: 1.5, stone: 0.67, thorn: 0.67 },
     stone: { storm: 1.5, ember: 1.5, tide: 0.67, thorn: 0.67 },
-    blight: { thorn: 1.5, storm: 1.5, ember: 0.67, tide: 0.67 }
+    blight: { thorn: 1.5, storm: 1.5, ember: 0.67, tide: 0.67 },
+    shadow: { thorn: 1.5, storm: 1.5, ember: 0.67, tide: 0.67 }
   };
 
   function matchup(atk, def) {
@@ -248,6 +250,133 @@
     magma_guard: {
       id: "magma_guard", name: "Magma Guard", cost: 1, kind: "skill", range: "self",
       armour: 8, owner: "cinderwyrm", text: "Gain 8 armour."
+    },
+
+    magma_nova: {
+      id: "magma_nova", name: "Magma Nova", cost: 2, kind: "attack", range: "melee",
+      dmg: 12, splash: 5, element: "ember", status: "burn", owner: "pyrofang",
+      text: "Melee. Deal 12 Ember damage, then splash 5 and Burn to adjacent foes."
+    },
+    abyssal_deluge: {
+      id: "abyssal_deluge", name: "Abyssal Deluge", cost: 2, kind: "attack", range: "ranged",
+      dmg: 11, element: "tide", allyArmour: 4, allyHeal: 3, owner: "tidereign",
+      text: "Ranged. Deal 11 Tide damage. Allies gain 4 armour and heal 3."
+    },
+    briar_bastion: {
+      id: "briar_bastion", name: "Briar Bastion", cost: 2, kind: "attack", range: "melee",
+      dmg: 10, armour: 10, thorns: 3, element: "thorn", owner: "thornwarden",
+      text: "Gain 10 armour and Thorns, then deal 10 Thorn damage to an adjacent foe."
+    },
+
+    spark_lash: {
+      id: "spark_lash", name: "Spark Lash", cost: 1, kind: "attack", range: "melee",
+      dmg: 7, element: "storm", status: "shock", owner: "sparkeel",
+      text: "Melee. Deal 7 Storm damage and Shock."
+    },
+    eel_slip: {
+      id: "eel_slip", name: "Eel Slip", cost: 0, kind: "move", range: "move2",
+      owner: "sparkeel", text: "Move up to 2 tiles."
+    },
+    surge_arc: {
+      id: "surge_arc", name: "Surge Arc", cost: 2, kind: "attack", range: "line",
+      dmg: 8, element: "storm", owner: "sparkeel", text: "Line attack. Deal 8 Storm damage."
+    },
+
+    coral_bash: {
+      id: "coral_bash", name: "Coral Bash", cost: 1, kind: "attack", range: "melee",
+      dmg: 8, element: "tide", owner: "coralguard", text: "Melee. Deal 8 Tide damage."
+    },
+    reef_wall: {
+      id: "reef_wall", name: "Reef Wall", cost: 1, kind: "skill", range: "self",
+      armour: 8, owner: "coralguard", text: "Gain 8 armour."
+    },
+    tide_bulwark: {
+      id: "tide_bulwark", name: "Tide Bulwark", cost: 2, kind: "skill", range: "self",
+      armour: 6, heal: 3, owner: "coralguard", text: "Gain 6 armour and heal 3."
+    },
+
+    mist_touch: {
+      id: "mist_touch", name: "Mist Touch", cost: 1, kind: "attack", range: "ranged",
+      dmg: 6, element: "shadow", status: "blight", owner: "mistwisp",
+      text: "Ranged. Deal 6 Shadow damage and Blight."
+    },
+    fade_step: {
+      id: "fade_step", name: "Fade Step", cost: 0, kind: "move", range: "move1",
+      owner: "mistwisp", text: "Move 1 tile."
+    },
+    gloom_veil: {
+      id: "gloom_veil", name: "Gloom Veil", cost: 2, kind: "attack", range: "aoe",
+      dmg: 5, element: "shadow", owner: "mistwisp", text: "AoE around you. Deal 5 Shadow damage."
+    },
+
+    beetle_ram: {
+      id: "beetle_ram", name: "Beetle Ram", cost: 1, kind: "attack", range: "melee",
+      dmg: 8, element: "ember", owner: "scorchbeetle", text: "Melee. Deal 8 Ember damage."
+    },
+    shell_heat: {
+      id: "shell_heat", name: "Shell Heat", cost: 1, kind: "skill", range: "self",
+      armour: 7, owner: "scorchbeetle", text: "Gain 7 armour."
+    },
+    cinder_roll: {
+      id: "cinder_roll", name: "Cinder Roll", cost: 1, kind: "attack", range: "move2",
+      dmg: 5, element: "ember", status: "burn", owner: "scorchbeetle",
+      text: "Move up to 2 tiles, then Burn an adjacent foe and deal 5."
+    },
+
+    gale_peck: {
+      id: "gale_peck", name: "Gale Peck", cost: 1, kind: "attack", range: "melee",
+      dmg: 7, element: "storm", owner: "galefinch", text: "Melee. Deal 7 Storm damage."
+    },
+    crosswind: {
+      id: "crosswind", name: "Crosswind", cost: 0, kind: "move", range: "move2",
+      owner: "galefinch", text: "Move up to 2 tiles."
+    },
+    thunder_dive: {
+      id: "thunder_dive", name: "Thunder Dive", cost: 2, kind: "attack", range: "ranged",
+      dmg: 9, element: "storm", status: "shock", owner: "galefinch",
+      text: "Ranged. Deal 9 Storm damage and Shock."
+    },
+
+    maw_bite: {
+      id: "maw_bite", name: "Maw Bite", cost: 1, kind: "attack", range: "melee",
+      dmg: 10, element: "shadow", status: "blight", owner: "abyssalmaw",
+      text: "Melee. Deal 10 Shadow damage and Blight."
+    },
+    lantern_hex: {
+      id: "lantern_hex", name: "Lantern Hex", cost: 1, kind: "skill", range: "ranged",
+      status: "blight", owner: "abyssalmaw", text: "Blight a foe in range."
+    },
+    abyss_surge: {
+      id: "abyss_surge", name: "Abyss Surge", cost: 2, kind: "attack", range: "aoe",
+      dmg: 6, element: "shadow", owner: "abyssalmaw", text: "AoE around you. Deal 6 Shadow damage."
+    },
+
+    volt_fist: {
+      id: "volt_fist", name: "Volt Fist", cost: 1, kind: "attack", range: "melee",
+      dmg: 10, element: "storm", owner: "voltcolossus", text: "Melee. Deal 10 Storm damage."
+    },
+    storm_plate: {
+      id: "storm_plate", name: "Storm Plate", cost: 1, kind: "skill", range: "self",
+      armour: 8, owner: "voltcolossus", text: "Gain 8 armour."
+    },
+    thunder_quake: {
+      id: "thunder_quake", name: "Thunder Quake", cost: 2, kind: "attack", range: "aoe",
+      dmg: 6, element: "storm", status: "shock", owner: "voltcolossus",
+      text: "AoE around you. Deal 6 Storm damage and Shock."
+    },
+
+    tempest_lash: {
+      id: "tempest_lash", name: "Tempest Lash", cost: 1, kind: "attack", range: "ranged",
+      dmg: 9, element: "storm", status: "shock", owner: "tempestus",
+      text: "Ranged. Deal 9 Storm damage and Shock."
+    },
+    sky_surge: {
+      id: "sky_surge", name: "Sky Surge", cost: 2, kind: "attack", range: "aoe",
+      dmg: 7, element: "storm", owner: "tempestus", text: "AoE around you. Deal 7 Storm damage."
+    },
+    storm_aegis: {
+      id: "storm_aegis", name: "Storm Aegis", cost: 1, kind: "skill", range: "self",
+      armour: 7, owner: "tempestus", text: "Gain 7 armour."
     }
   };
 
@@ -349,6 +478,83 @@
       trait: { id: "furnaceheart", name: "Furnace Heart", text: "Ember vents heal it for 3 instead of burning it." },
       cards: ["wyrm_fang", "inferno_line", "magma_guard"],
       blurb: "Act boss. A wyrm coiled around the caldera shrine."
+    },
+    pyrofang: {
+      id: "pyrofang", name: "Pyrofang", element: "ember", role: "evolved", archetype: "agile",
+      hp: 60, atk: 12, move: 2,
+      trait: { id: "pyreheart", name: "Pyre Heart", text: "The first two hits each fight apply Burn." },
+      cards: ["ember_claw", "cinder_dash", "flare_burst", "magma_nova"],
+      blurb: "Cinderkit evolved. A low, wide fox of living flame."
+    },
+    tidereign: {
+      id: "tidereign", name: "Tidereign", element: "tide", role: "evolved", archetype: "agile",
+      hp: 64, atk: 10, move: 1,
+      trait: { id: "deepcurrent", name: "Deep Current", text: "The first hit each fight applies Chill, and Tide hits heal 1." },
+      cards: ["tide_slap", "current_step", "riptide", "abyssal_deluge"],
+      blurb: "Ripplet evolved. An otter sovereign of the drowned halls."
+    },
+    thornwarden: {
+      id: "thornwarden", name: "Thornwarden", element: "thorn", role: "evolved", archetype: "tank",
+      hp: 70, atk: 10, move: 1,
+      trait: { id: "ironbriar", name: "Iron Briar", text: "Heal 3 at the end of your turn in tall grass, and start fights with 3 armour." },
+      cards: ["vine_lash", "root_guard", "thorn_burst", "briar_bastion"],
+      blurb: "Brambling evolved. A walking hedge of iron thorns."
+    },
+    sparkeel: {
+      id: "sparkeel", name: "Sparkeel", element: "storm", role: "wild", archetype: "agile",
+      hp: 36, atk: 8, move: 2,
+      trait: { id: "slipstream", name: "Slipstream", text: "The first Step or Dash each turn costs 0." },
+      cards: ["spark_lash", "eel_slip", "surge_arc"],
+      blurb: "A storm eel that threads the flooded halls."
+    },
+    coralguard: {
+      id: "coralguard", name: "Coralguard", element: "tide", role: "wild", archetype: "tank",
+      hp: 44, atk: 8, move: 1,
+      trait: { id: "pebblehide", name: "Reef Hide", text: "Starts each fight with 4 armour." },
+      cards: ["coral_bash", "reef_wall", "tide_bulwark"],
+      blurb: "A living reef that holds the causeway."
+    },
+    mistwisp: {
+      id: "mistwisp", name: "Mistwisp", element: "shadow", role: "wild", archetype: "agile",
+      hp: 34, atk: 8, move: 1,
+      trait: { id: "lanternfade", name: "Lantern Fade", text: "When hit, Blight the attacker." },
+      cards: ["mist_touch", "fade_step", "gloom_veil"],
+      blurb: "A hooded wisp that carries a drowned lantern."
+    },
+    scorchbeetle: {
+      id: "scorchbeetle", name: "Scorchbeetle", element: "ember", role: "wild", archetype: "tank",
+      hp: 42, atk: 8, move: 1,
+      trait: { id: "cinderdust", name: "Cinder Dust", text: "Leaves Burn on the tile it last left." },
+      cards: ["beetle_ram", "shell_heat", "cinder_roll"],
+      blurb: "A furnace beetle from the citadel forges."
+    },
+    galefinch: {
+      id: "galefinch", name: "Galefinch", element: "storm", role: "wild", archetype: "agile",
+      hp: 33, atk: 9, move: 2,
+      trait: { id: "slipstream", name: "Slipstream", text: "The first Step or Dash each turn costs 0." },
+      cards: ["gale_peck", "crosswind", "thunder_dive"],
+      blurb: "A storm finch that rides the citadel gales."
+    },
+    abyssalmaw: {
+      id: "abyssalmaw", name: "Abyssalmaw", element: "shadow", role: "elite", archetype: "striker",
+      hp: 64, atk: 11, move: 1,
+      trait: { id: "nightbloom", name: "Abyss Bloom", text: "Applies Blight whenever it deals damage." },
+      cards: ["maw_bite", "lantern_hex", "abyss_surge"],
+      blurb: "An elite guardian of the drowned vaults."
+    },
+    voltcolossus: {
+      id: "voltcolossus", name: "Voltcolossus", element: "storm", role: "elite", archetype: "tank",
+      hp: 70, atk: 11, move: 1,
+      trait: { id: "bedrock", name: "Storm Plate", text: "Takes 2 less damage from each hit." },
+      cards: ["volt_fist", "storm_plate", "thunder_quake"],
+      blurb: "An elite storm golem that guards the spire."
+    },
+    tempestus: {
+      id: "tempestus", name: "Tempestus", element: "storm", role: "boss", archetype: "striker",
+      hp: 96, atk: 9, move: 1,
+      trait: { id: "stormcore", name: "Storm Core", text: "Storm tiles Shock whoever ends the turn there, except Tempestus." },
+      cards: ["tempest_lash", "sky_surge", "storm_aegis"],
+      blurb: "Act 2 boss. The storm wyrm coiled around the Tempest Core."
     }
   };
 
@@ -392,12 +598,53 @@
     hunters_pack: {
       id: "hunters_pack", name: "Hunter's Pack",
       text: "Card rewards offer 4 choices instead of 3."
+    },
+    storm_lantern: {
+      id: "storm_lantern", name: "Storm Lantern",
+      text: "Storm attacks deal +2 damage."
+    },
+    coral_charm: {
+      id: "coral_charm", name: "Coral Charm",
+      text: "Tide hits heal the attacker for 2."
+    },
+    citadel_key: {
+      id: "citadel_key", name: "Citadel Key",
+      text: "Every deployed monster starts each fight with 2 extra armour."
+    },
+    shadow_veil: {
+      id: "shadow_veil", name: "Shadow Veil",
+      text: "The first hit each fight applies Blight."
     }
   };
 
   const STARTERS = ["cinderkit", "ripplet", "brambling"];
   const WILD_POOL = ["sparkmite", "pebblit", "gloomcap", "frostling", "ashwing", "mossback", "voltkite", "dewling"];
   const ELITE_POOL = ["boulderkin", "nightshade"];
+  const ACT2_WILD_POOL = ["sparkeel", "coralguard", "mistwisp", "scorchbeetle", "galefinch"];
+  const ACT2_ELITE_POOL = ["abyssalmaw", "voltcolossus"];
+  const EVOLUTIONS = {
+    cinderkit: { into: "pyrofang", hp: 18, atk: 5, card: "magma_nova" },
+    ripplet: { into: "tidereign", hp: 20, atk: 4, card: "abyssal_deluge" },
+    brambling: { into: "thornwarden", hp: 24, atk: 4, card: "briar_bastion" }
+  };
+  const ACTS = {
+    1: {
+      id: 1,
+      name: "The Scorched Woods",
+      quest: "Seal the Ember Rift",
+      blurb: "Cinderwyrm's wild flame is driving the borderland beasts mad. Build your squad, push through the burning pines, and defeat Cinderwyrm to seal the Ember Rift.",
+      side: { id: "capture2", name: "Capture 2 wild monsters", need: 2, reward: "heal" },
+      boss: "cinderwyrm"
+    },
+    2: {
+      id: 2,
+      name: "The Sunken Citadel",
+      quest: "Silence the Tempest Core",
+      blurb: "Beyond the woods lies a drowned storm-citadel where an ancient core is overloading the sea and sky beasts. Ascend the flooded causeway and defeat Tempestus to silence the core.",
+      side: { id: "elite1", name: "Defeat an Elite Guardian", need: 1, reward: "relic" },
+      boss: "tempestus"
+    }
+  };
   const SHARED_STARTER_DECK = [
     "step", "step", "dash", "guard", "guard", "capture_seal", "capture_seal", "capture_seal", "tag_strike", "rally"
   ];
@@ -411,7 +658,10 @@
   const CACHES = {
     vines: { id: "vines", name: "Tangled Vines", hp: 12, weak: "ember", text: "A breakable vine wall. Ember hits deal bonus damage." },
     crystal: { id: "crystal", name: "Cracked Crystal", hp: 14, text: "A brittle crystal cache." },
-    cage: { id: "cage", name: "Sealed Cage", hp: 16, text: "A sealed cage. Smash it to free what is inside." }
+    cage: { id: "cage", name: "Sealed Cage", hp: 16, text: "A sealed cage. Smash it to free what is inside." },
+    barnacle: { id: "barnacle", name: "Barnacle Wall", hp: 14, weak: "ember", text: "A breakable barnacle wall. Ember hits deal bonus damage." },
+    rune: { id: "rune", name: "Storm Rune", hp: 15, text: "A cracked storm rune cache." },
+    vault: { id: "vault", name: "Drowned Vault", hp: 17, text: "A sealed vault. Smash it to free what is inside." }
   };
 
   function cardElement(card) {
@@ -431,7 +681,8 @@
     shock: { name: "Shock", text: "Next hit against it deals +3." },
     blight: { name: "Blight", text: "Deals 2 less damage." },
     wet: { name: "Wet", text: "Soaked by Tide. Shock can Conduct." },
-    vulnerable: { name: "Vulnerable", text: "Takes 4 extra damage from the next hit." }
+    vulnerable: { name: "Vulnerable", text: "Takes 4 extra damage from the next hit." },
+    thorns: { name: "Thorns", text: "Melee attackers take 3 damage." }
   };
 
   const COMBOS = [
@@ -443,6 +694,7 @@
 
   global.WBData = {
     ELEMENTS, CHART, CARDS, MONSTERS, RELICS, STARTERS, WILD_POOL, ELITE_POOL,
+    ACT2_WILD_POOL, ACT2_ELITE_POOL, EVOLUTIONS, ACTS,
     SHARED_STARTER_DECK, STATUS_INFO, COMBOS, PICKUPS, CACHES, matchup, cardElement, roleName
   };
 })(window);

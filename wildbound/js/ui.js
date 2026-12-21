@@ -71,8 +71,35 @@
     }).join("");
   }
 
+  function applyTheme() {
+    const act = (run && run.act) || 1;
+    document.body.classList.toggle("act-1", act === 1);
+    document.body.classList.toggle("act-2", act === 2);
+    const panel = document.querySelector(".grid-panel");
+    if (panel) panel.dataset.act = String(act);
+  }
+
+  function questProgress() {
+    const node = run.map && run.nodeId ? E.findNode(run.map, run.nodeId) : null;
+    const row = node ? node.row + 1 : (run.path && run.path.length ? 1 : 0);
+    return Math.min(12, row);
+  }
+
   function renderMap() {
     show("map");
+    applyTheme();
+    const act = D.ACTS[run.act || 1];
+    $("map-title").textContent = act.name;
+    $("map-quest-blurb").textContent = act.blurb;
+    const q = run.quest || { sideName: act.side.name, progress: 0, need: act.side.need, done: false };
+    const main = questProgress();
+    $("quest-tracker").innerHTML =
+      "<h3>Quest Tracker</h3>" +
+      "<p><b>" + act.quest + "</b></p>" +
+      '<div class="quest-bar"><i style="width:' + Math.round((main / 12) * 100) + '%"></i></div>' +
+      '<p class="meta">Main goal: reach Row 12 and defeat the Act boss. Progress ' + main + " / 12.</p>" +
+      "<p><b>Side quest:</b> " + q.sideName + " · " + Math.min(q.progress, q.need) + " / " + q.need +
+      (q.done ? " · Complete" : "") + "</p>";
     const avail = E.availableNodes(run);
     $("map").innerHTML = run.map.rows.map((row) => {
       return '<div class="map-row">' + row.map((n) => {
@@ -151,11 +178,11 @@
     if (!it) return "";
     const who = it.targetName ? " → " + it.targetName : "";
     if (it.kind === "attack") return "Strike " + it.dmg + who;
-    if (it.kind === "guard") return "Guard " + it.armour;
+    if (it.kind === "guard") return (it.label === "Recover" ? "Recover" : ("Guard " + it.armour));
     if (it.kind === "status") return it.label + who;
     if (it.kind === "advance") return (it.label || "Advance") + who;
     if (it.kind === "pickup") return "Pickup";
-    if (it.kind === "heavy") return "Inferno" + who;
+    if (it.kind === "heavy") return (it.label || "Inferno") + who;
     return (it.label || "") + who;
   }
 
@@ -215,8 +242,8 @@
         const pickup = E.pickupAt(b, x, y);
         let inner = "";
         if (tile.terrain === "pillar") inner += '<div class="pillar-block"></div>';
-        if (tile.terrain === "grass") inner += '<span class="terrain-label">Grass</span>';
-        if (tile.terrain === "vent") inner += '<span class="terrain-label">Vent</span>';
+        if (tile.terrain === "grass") inner += '<span class="terrain-label">' + ((run.act || 1) === 2 ? "Pool" : "Grass") + "</span>";
+        if (tile.terrain === "vent") inner += '<span class="terrain-label">' + ((run.act || 1) === 2 ? "Storm" : "Vent") + "</span>";
         if (pickup && !ally && !enemy) inner += '<div class="pickup" title="' + D.PICKUPS[pickup.kind].name + '">' + Art.pickupIcon(pickup.kind) + "</div>";
         if (cache) {
           inner += '<div class="cache" title="' + cache.name + '">' + Art.cacheIcon(cache.kind) + "</div>";
@@ -226,8 +253,9 @@
         if (ally) {
           const selected = caster && caster.id === ally.id;
           const casting = def && E.casterFor(run, inst) && E.casterFor(run, inst).id === ally.id;
-          inner += '<div class="unit idle' + (selected ? " selected" : "") + (casting ? " casting" : "") + '" data-unit="' + ally.id + '">' +
-            Art.creature(ally.monsterId, { face: "right" }) + "</div>";
+          const allyRole = D.MONSTERS[ally.monsterId].role;
+          inner += '<div class="unit idle' + (selected ? " selected" : "") + (casting ? " casting" : "") + (allyRole === "evolved" ? " evolved" : "") + '" data-unit="' + ally.id + '">' +
+            Art.creature(ally.monsterId, { face: "right", scale: allyRole === "evolved" ? "evolved" : "" }) + "</div>";
           const threats = targetedBy(b, ally);
           if (threats.length) inner += '<div class="target-badge">Target</div>';
           inner += '<div class="mini-hp"><i style="width:' + hpPct(ally.hp, ally.maxHp) + '%"></i></div>';
@@ -389,8 +417,35 @@
     }).join("");
   }
 
+  function renderEvolve() {
+    show("evolve");
+    applyTheme();
+    const fromId = run.starter;
+    const evo = D.EVOLUTIONS[fromId];
+    if (!evo) { renderMap(); return; }
+    const from = D.MONSTERS[fromId];
+    const to = D.MONSTERS[evo.into];
+    const card = D.CARDS[evo.card];
+    $("evolve-from").innerHTML = Art.creature(fromId);
+    $("evolve-to").innerHTML = Art.creature(evo.into, { scale: "evolved" });
+    $("evolve-from-name").textContent = from.name;
+    $("evolve-to-name").textContent = to.name;
+    $("evolve-stats").textContent = "+" + evo.hp + " Max HP · +" + evo.atk + " Attack · " + to.trait.name + ": " + to.trait.text;
+    $("evolve-card").innerHTML = "<b>" + card.name + "</b><p>" + card.text + "</p>";
+  }
+
+  function renderVictory() {
+    show("victory");
+    applyTheme();
+    const evoId = run.starterEvolved || (D.EVOLUTIONS[run.starter] && D.EVOLUTIONS[run.starter].into) || run.starter;
+    $("victory-art").innerHTML = evoId ? Art.creature(evoId, { scale: "evolved" }) : "";
+    const names = (run.squad || []).map((s) => D.MONSTERS[s.monsterId].name + " Lv " + (s.level || 1)).join(", ");
+    $("victory-stats").textContent = "Wins " + (run.wins || 0) + " · Captures " + (run.captures || 0) + " · Relics " + (run.relics || []).length + " · " + names;
+  }
+
   function render() {
     if (!run) run = E.newRun();
+    applyTheme();
     $("mute-btn").textContent = Sfx.isMuted() ? "Unmute" : "Mute";
     const s = run.screen;
     if (s === "title") renderTitle();
@@ -402,7 +457,9 @@
     else if (s === "reward") renderReward();
     else if (s === "camp") renderCamp();
     else if (s === "shrine") renderShrine();
-    else if (s === "victory" || s === "defeat") show(s);
+    else if (s === "evolve") renderEvolve();
+    else if (s === "victory") renderVictory();
+    else if (s === "defeat") show(s);
     else renderTitle();
     showToast();
   }
@@ -622,6 +679,11 @@
     if (t.id === "camp-heal") { E.campHeal(run); Sfx.heal(); render(); return; }
     if (t.dataset.upgrade) { E.campUpgrade(run, t.dataset.upgrade); render(); return; }
     if (t.dataset.relic) { E.chooseRelic(run, t.dataset.relic); render(); return; }
+    if (t.id === "btn-evolve") {
+      E.evolveStarter(run);
+      render();
+      return;
+    }
     if (t.id === "btn-again" || t.id === "btn-again-2") {
       E.clearSave();
       run = E.newRun();
