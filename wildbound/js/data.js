@@ -345,7 +345,7 @@
     },
     cinderwyrm: {
       id: "cinderwyrm", name: "Cinderwyrm", element: "ember", role: "boss", archetype: "striker",
-      hp: 96, atk: 11, move: 1,
+      hp: 78, atk: 8, move: 1,
       trait: { id: "furnaceheart", name: "Furnace Heart", text: "Ember vents heal it for 3 instead of burning it." },
       cards: ["wyrm_fang", "inferno_line", "magma_guard"],
       blurb: "Act boss. A wyrm coiled around the caldera shrine."

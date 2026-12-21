@@ -3,8 +3,8 @@
   const D = global.WBData;
   const COLS = 6;
   const ROWS = 6;
-  const SAVE_KEY = "wildbound-run-v3";
-  const XP_NEED = { 1: 3, 2: 7 };
+  const SAVE_KEY = "wildbound-run-v4";
+  const XP_NEED = { 1: 2, 2: 3, 3: 4 };
 
   let rngState = 1;
   function seedRng(n) { rngState = (n >>> 0) || 1; }
@@ -30,7 +30,7 @@
   function hasRelic(run, id) { return run.relics.indexOf(id) !== -1; }
 
   function monsterMaxHp(run, def, level) {
-    let hp = def.hp + Math.max(0, (level || 1) - 1) * 4;
+    let hp = def.hp + Math.max(0, (level || 1) - 1) * 6;
     if (hasRelic(run, "stone_idol")) hp += 6;
     return hp;
   }
@@ -90,10 +90,10 @@
   function grantXp(run, member, amount) {
     if (!member) return;
     member.xp = (member.xp || 0) + amount;
-    while (member.level < 3 && member.xp >= XP_NEED[member.level]) {
+    while (member.level < 4 && member.xp >= XP_NEED[member.level]) {
       member.xp -= XP_NEED[member.level];
       member.level += 1;
-      member.atkBonus = (member.atkBonus || 0) + 1;
+      member.atkBonus = (member.atkBonus || 0) + 2;
       const def = D.MONSTERS[member.monsterId];
       const nextMax = monsterMaxHp(run, def, member.level);
       const gained = nextMax - member.maxHp;
@@ -107,8 +107,8 @@
   function empowerDuplicate(run, monsterId) {
     const member = findOwned(run, monsterId);
     if (!member) return false;
-    grantXp(run, member, XP_NEED[Math.min(member.level, 2)] || 3);
-    if (member.level < 3) grantXp(run, member, 1);
+    grantXp(run, member, XP_NEED[Math.min(member.level, 3)] || 2);
+    if (member.level < 4) grantXp(run, member, 1);
     toast(run, D.MONSTERS[monsterId].name + " is empowered by the duplicate capture.");
     run.captures += 1;
     return true;
@@ -171,11 +171,14 @@
       ["battle", "battle", "battle"],
       ["battle", "battle", "shrine"],
       ["battle", "camp", "battle"],
-      ["elite", "battle", "battle"],
+      ["battle", "battle", "battle"],
+      ["elite", "battle", "shrine"],
+      ["battle", "camp", "battle"],
       ["battle", "shrine", "battle"],
-      ["camp", "battle", "elite"],
-      ["battle", "battle", "shrine"],
-      ["elite", "camp", "battle"],
+      ["elite", "battle", "camp"],
+      ["battle", "camp", "shrine"],
+      ["battle", "battle", "elite"],
+      ["camp", "shrine", "battle"],
       ["boss"]
     ];
     for (let r = 0; r < rowTypes.length; r++) {
@@ -332,7 +335,7 @@
 
   function encounterFor(node, run) {
     const size = run.squad.length;
-    if (node.type === "boss") return { kind: "boss", ids: ["cinderwyrm", pick(D.WILD_POOL), pick(D.WILD_POOL)], hpScale: 1 };
+    if (node.type === "boss") return { kind: "boss", ids: ["cinderwyrm", pick(D.WILD_POOL)], hpScale: 1 };
     if (node.type === "elite") return { kind: "elite", ids: [pick(D.ELITE_POOL), pick(D.WILD_POOL), pick(D.WILD_POOL)], hpScale: 1 };
     if (run.wins < 2 || size === 1) return { kind: "wild", ids: [pick(D.WILD_POOL)], hpScale: run.wins === 0 ? 0.62 : 0.78 };
     const n = size >= 3 ? 3 : 2;
@@ -909,13 +912,68 @@
     D.MONSTERS[monsterId].cards.forEach((cid) => run.deck.push(makeCardInst(cid, false)));
   }
 
+  function scaleCapturedMember(run, member) {
+    const target = Math.min(4, 1 + Math.floor((run.wins || 0) / 3));
+    while (member.level < target) {
+      member.level += 1;
+      member.atkBonus = (member.atkBonus || 0) + 2;
+      const def = D.MONSTERS[member.monsterId];
+      const nextMax = monsterMaxHp(run, def, member.level);
+      member.maxHp = nextMax;
+      member.hp = nextMax;
+      upgradeSignature(run, member.monsterId);
+    }
+    return member;
+  }
+
   function addToSquad(run, monsterId) {
-    const member = makeSquadMember(run, monsterId);
+    const member = scaleCapturedMember(run, makeSquadMember(run, monsterId));
     if (run.squad.length < 3) run.squad.push(member);
     else run.reserve.push(member);
     addSignatureCards(run, monsterId);
     run.captures += 1;
     return member;
+  }
+
+  function deployCapturedAlly(run, member) {
+    const b = run.battle;
+    if (!b || b.over || !member) return;
+    const def = D.MONSTERS[member.monsterId];
+    const spot = emptySpawn(b, false);
+    b.allies.push({
+      id: "ally-" + member.uid,
+      side: "ally",
+      squadUid: member.uid,
+      monsterId: member.monsterId,
+      name: def.name,
+      element: def.element,
+      x: spot.x,
+      y: spot.y,
+      hp: member.hp,
+      maxHp: member.maxHp,
+      armour: 0,
+      statuses: {},
+      trait: def.trait,
+      role: def.archetype || "striker",
+      firstHitUsed: false,
+      atkBonus: member.atkBonus || 0
+    });
+  }
+
+  function autoClaimCapture(run, monsterId) {
+    if (findOwned(run, monsterId)) {
+      empowerDuplicate(run, monsterId);
+      return "duplicate";
+    }
+    const before = run.squad.length;
+    const member = addToSquad(run, monsterId);
+    if (before < 3) {
+      deployCapturedAlly(run, member);
+      toast(run, D.MONSTERS[monsterId].name + " joined your squad!");
+      return "squad";
+    }
+    toast(run, D.MONSTERS[monsterId].name + " joined your Reserve Box!");
+    return "reserve";
   }
 
   function markDeadEnemies(run) {
@@ -948,9 +1006,8 @@
       b.phase = "done";
       syncSquadFromBattle(run);
       run.wins += 1;
-      livingSquad(run).forEach((m) => grantXp(run, m, b.kind === "boss" ? 3 : (b.kind === "elite" ? 2 : 1)));
-      if (run.pendingCapture) run.screen = "capture";
-      else openReward(run);
+      livingSquad(run).forEach((m) => grantXp(run, m, b.kind === "boss" ? 4 : (b.kind === "elite" ? 3 : 2)));
+      openReward(run);
       return true;
     }
     if (!selectedAlly(b) && livingAllies(b)[0]) b.selectedAlly = livingAllies(b)[0].id;
@@ -1042,18 +1099,12 @@
       enemy.captured = true;
       b.captured.push(enemy.monsterId);
       b.log.push(enemy.name + " was bound. (" + Math.round(odds * 100) + "%)");
-      if (findOwned(run, enemy.monsterId)) {
-        empowerDuplicate(run, enemy.monsterId);
-        checkBattleEnd(run);
-        save(run);
-        return { ok: true, captured: true, duplicate: true, odds };
-      }
-      run.pendingCapture = { monsterId: enemy.monsterId, from: "midfight" };
-      run.screen = "capture";
+      const dest = autoClaimCapture(run, enemy.monsterId);
       checkBattleEnd(run);
-      if (run.screen !== "defeat") run.screen = "capture";
+      if (dest === "squad") toast(run, enemy.name + " joined your squad!");
+      else if (dest === "reserve") toast(run, enemy.name + " joined your Reserve Box!");
       save(run);
-      return { ok: true, captured: true, odds };
+      return { ok: true, captured: true, duplicate: dest === "duplicate", joined: dest, odds };
     }
     b.log.push(enemy.name + " broke free. (" + Math.round(odds * 100) + "%)");
     save(run);
@@ -1125,6 +1176,20 @@
       return;
     }
     if (enemy.guardCooldown > 0) enemy.guardCooldown -= 1;
+    if (def.role === "boss") {
+      const beat = (enemy.bossBeat || 0) % 3;
+      enemy.bossBeat = (enemy.bossBeat || 0) + 1;
+      if (beat === 0 && target) {
+        enemy.intent = { kind: "heavy", dmg: 7, label: "Inferno", targetId: target.id, targetName: target.name, tx: target.x, ty: target.y };
+        enemy.lastIntent = "heavy";
+        return;
+      }
+      if (beat === 1) {
+        enemy.intent = { kind: "guard", armour: 4, label: "Recover" };
+        enemy.lastIntent = "recover";
+        return;
+      }
+    }
     if (role === "agile" && potion && (hurt && potion.kind === "potion" || rand() < 0.45)) {
       enemy.intent = { kind: "pickup", label: "Pickup", tx: potion.x, ty: potion.y, pickup: potion.kind };
       return;
@@ -1208,7 +1273,11 @@
       const intent = enemy.intent || { kind: "attack", dmg: enemy.atk };
       const target = resolveIntentTarget(b, enemy);
       if (intent.kind === "guard") enemy.armour = Math.min(12, (enemy.armour || 0) + intent.armour);
-      else if (intent.kind === "pickup") {
+      else if (intent.kind === "heavy") {
+        livingAllies(b).forEach((ally) => {
+          if (cheby(enemy, ally) <= 2) dealAttack(run, enemy, ally, intent.dmg || 7, enemy.element, "burn");
+        });
+      } else if (intent.kind === "pickup") {
         stepToward(b, enemy, intent.tx, intent.ty);
         collectPickup(run, enemy);
       } else if (target && intent.kind === "status") {
@@ -1296,24 +1365,16 @@
     const pool = shuffle(cardRewardPool(run));
     const cards = [];
     pool.forEach((id) => { if (cards.length < nCards && cards.indexOf(id) === -1) cards.push(id); });
-    const recruitIds = [];
-    (b.captured || []).concat(b.defeated || []).forEach((id) => {
-      if (recruitIds.indexOf(id) === -1 && D.MONSTERS[id].role !== "boss") recruitIds.push(id);
-    });
-    let special = node && (node.type === "elite" || node.type === "boss");
-    if (special && !recruitIds.length) recruitIds.push(node.type === "boss" ? pick(D.ELITE_POOL) : pick(D.WILD_POOL));
+    let special = !!(node && (node.type === "elite" || node.type === "boss"));
     if (b.cacheBroken) {
       const bonus = pick(["card", "relic", "monster"]);
       if (bonus === "card") {
         const extra = shuffle(cardRewardPool(run)).find((id) => cards.indexOf(id) === -1);
         if (extra) cards.push(extra);
       } else if (bonus === "relic") special = true;
-      else {
-        const trapped = pick(D.WILD_POOL);
-        if (recruitIds.indexOf(trapped) === -1) recruitIds.push(trapped);
-      }
+      else autoClaimCapture(run, pick(D.WILD_POOL));
     }
-    run.reward = { cards, recruitIds, special, essence: special, taken: false, nodeType: node ? node.type : "battle", bossClear: !!(node && node.type === "boss"), cacheBroken: !!b.cacheBroken };
+    run.reward = { cards, recruitIds: [], special: true, essence: true, taken: false, nodeType: node ? node.type : "battle", bossClear: !!(node && node.type === "boss"), cacheBroken: !!b.cacheBroken };
     run.screen = "reward";
     if (!run.toast) toast(run, "Saved");
     save(run);
@@ -1340,7 +1401,10 @@
         s.hp = Math.min(s.maxHp, s.hp + Math.ceil(s.maxHp * 0.3));
       });
     } else if (choice.type === "recruit") recruitMonster(run, choice.monsterId);
-    else if (choice.type === "essence") {
+    else if (choice.type === "upgrade") {
+      const up = run.deck.find((c) => c.uid === choice.uid && !c.upgraded) || run.deck.find((c) => !c.upgraded);
+      if (up) up.upgraded = true;
+    } else if (choice.type === "essence") {
       const relic = pickRelicOffer(run)[0];
       if (relic && run.relics.indexOf(relic) === -1) applyRelic(run, relic);
       else ownedMembers(run).forEach((s) => { s.hp = Math.min(s.maxHp, s.hp + 8); });
@@ -1504,14 +1568,35 @@
     if (b.phase !== "player") return { done: true };
 
     const hand = b.hand.map((uid) => ({ uid, inst: instByUid(run, uid), def: cardDef(instByUid(run, uid)) }));
+    const heavy = b.enemies.find((e) => e.hp > 0 && e.intent && e.intent.kind === "heavy");
+    if (heavy) {
+      const guard = hand.find((c) => c.def.armour && cardUsable(run, c.inst) && cardCost(run, c.inst) <= b.energy);
+      const threatened = livingAllies(b).find((a) => cheby(a, heavy) <= 2 && (a.armour || 0) < 4);
+      if (guard && threatened) {
+        b.selectedAlly = threatened.id;
+        if (tryPlay(run, guard.uid, 0, 0)) return { acted: "guard" };
+      }
+      const step = hand.find((c) => (c.def.range === "move1" || c.def.range === "move2") && cardUsable(run, c.inst) && cardCost(run, c.inst) <= b.energy);
+      if (step && threatened) {
+        b.selectedAlly = threatened.id;
+        const tiles = validTargets(run, step.inst);
+        tiles.sort((a, c) => cheby(c, heavy) - cheby(a, heavy));
+        if (tiles.length && cheby(tiles[0], heavy) > cheby(threatened, heavy) && tryPlay(run, step.uid, tiles[0].x, tiles[0].y)) {
+          return { acted: "dodge" };
+        }
+      }
+    }
     const unusable = hand.find((c) => !cardUsable(run, c.inst));
     const seal = hand.find((c) => c.def.kind === "capture" && cardUsable(run, c.inst) && cardCost(run, c.inst) <= b.energy);
     const foes = b.enemies.filter((e) => e.hp > 0).sort((a, c) => {
+      const ab = D.MONSTERS[a.monsterId].role === "boss" ? 0 : 1;
+      const cb = D.MONSTERS[c.monsterId].role === "boss" ? 0 : 1;
+      if (ab !== cb) return ab - cb;
       if (a.hp !== c.hp) return a.hp - c.hp;
       return (a.armour || 0) - (c.armour || 0);
     });
     const prey = foes[0];
-    if (seal && prey && run.squad.length < 3 && prey.hp <= Math.ceil(prey.maxHp * 0.55)) {
+    if (seal && prey && D.MONSTERS[prey.monsterId].role !== "boss" && run.squad.length < 3 && prey.hp <= Math.ceil(prey.maxHp * 0.55)) {
       const caster = casterFor(run, seal.inst);
       if (caster) {
         b.selectedAlly = caster.id;
@@ -1536,6 +1621,9 @@
         const fa = ea && isFlanked(b, caster, ea) ? 0 : 1;
         const fc = ec && isFlanked(b, caster, ec) ? 0 : 1;
         if (fa !== fc) return fa - fc;
+        const ba = ea && D.MONSTERS[ea.monsterId].role === "boss" ? 0 : 1;
+        const bc = ec && D.MONSTERS[ec.monsterId].role === "boss" ? 0 : 1;
+        if (ba !== bc) return ba - bc;
         return (ea ? ea.hp : 99) - (ec ? ec.hp : 99);
       });
       if (tryPlay(run, attack.uid, tiles[0].x, tiles[0].y)) return { acted: "attack" };
@@ -1622,7 +1710,7 @@
 
   global.WBEngine = {
     COLS, ROWS, SAVE_KEY, XP_NEED,
-    seedRng, rand, newRun, startRun, generateMap, availableNodes, findNode,
+    seedRng, rand, newRun, startRun, generateMap, availableNodes, findNode, grantXp,
     enterNode, startBattle, beginBattle, playCard, selectCard, selectAlly, reposition, endTurn,
     validTargets, captureOdds, cardDef, instByUid, cardCost, enemiesInRange, casterFor, selectedAlly,
     cardUsable, cycleCard, formationSwapReserve, autoAct, cacheAt, pickupAt,

@@ -155,6 +155,7 @@
     if (it.kind === "status") return it.label + who;
     if (it.kind === "advance") return (it.label || "Advance") + who;
     if (it.kind === "pickup") return "Pickup";
+    if (it.kind === "heavy") return "Inferno" + who;
     return (it.label || "") + who;
   }
 
@@ -345,15 +346,8 @@
       const c = D.CARDS[id];
       return '<button class="pick" data-reward-card="' + id + '" data-testid="reward-card-' + id + '"><b>' + c.name + "</b><p>" + c.text + "</p></button>";
     }).join("");
-    $("reward-recruit").innerHTML = (r.recruitIds || []).map((id) => {
-      const m = D.MONSTERS[id];
-      return (
-        '<button class="pick" data-recruit="' + id + '" data-testid="recruit-' + id + '">' +
-        '<div class="portrait">' + Art.creature(id) + "</div><b>Recruit " + m.name + "</b> " +
-        elemBadge(m.element) + "<p class='meta'>" + m.trait.text + "</p></button>"
-      );
-    }).join("") || '<p class="meta">No recruit available.</p>';
-    $("reward-special").style.display = r.special ? "block" : "none";
+    $("reward-recruit").innerHTML = "";
+    $("reward-special").style.display = "block";
   }
 
   function memberCard(s, zone) {
@@ -616,6 +610,12 @@
     if (t.dataset.harvest) { E.resolveCaptureChoice(run, "harvest"); render(); return; }
     if (t.dataset.rewardCard) { E.claimReward(run, { type: "card", cardId: t.dataset.rewardCard }); render(); return; }
     if (t.dataset.recruit) { E.claimReward(run, { type: "recruit", monsterId: t.dataset.recruit }); render(); return; }
+    if (t.id === "reward-upgrade") {
+      const card = run.deck.find((c) => !c.upgraded);
+      E.claimReward(run, card ? { type: "upgrade", uid: card.uid } : { type: "heal" });
+      render();
+      return;
+    }
     if (t.id === "reward-heal") { E.claimReward(run, { type: "heal" }); render(); return; }
     if (t.id === "reward-essence") { E.claimReward(run, { type: "essence" }); render(); return; }
     if (t.id === "reward-skip") { E.claimReward(run, { type: "skip" }); render(); return; }
