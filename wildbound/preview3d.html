@@ -42,10 +42,10 @@
 </head>
 <body>
 <div id="app"></div>
-<div id="loading">Sculpting 3D voxel figurines…</div>
+<div id="loading">Sculpting 3D figurines…</div>
 <div class="panel" id="top">
   <h1>WILDBOUND · <span>3D Tabletop Preview</span></h1>
-  <p>Pyrofang, Tidereign and Thornwarden extruded into sculpted 3D voxel figurines on bevelled chess pedestals.</p>
+  <p>Pyrofang, Tidereign and Thornwarden as crisp 3D chess figurines: razor-sharp full-resolution pixel-art faces with solid extruded 3D sides, on bevelled chess pedestals.</p>
 </div>
 <div class="panel" id="controls">
   <div class="lbl">Camera</div>
@@ -58,6 +58,9 @@
     <button data-preset="top">Top-Down</button>
   </div>
   <div class="row"><button id="spin">Auto-Spin: Off</button></div>
+  <div class="lbl">Figurine Style</div>
+  <div class="row"><button id="styleCrisp" data-style="crisp" class="active">Crisp 3D Figurine</button></div>
+  <div class="row"><button id="styleVoxel" data-style="voxel">High-Res 128px Voxel</button></div>
   <div class="lbl">Animation</div>
   <div class="row"><button id="hop" class="big">Test Hop &amp; Lunge</button></div>
   <div class="lbl">Figurine Depth</div>
@@ -101,8 +104,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+// No tone mapping: keeps the pixel-art colours true to the source sprites (ACES was muting/darkening them)
+renderer.toneMapping = THREE.NoToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 app.appendChild(renderer.domElement);
 
@@ -119,9 +122,9 @@ controls.maxDistance = 20;
 controls.maxPolarAngle = Math.PI * 0.495;
 
 // ---------------------------------------------------------------- lights
-scene.add(new THREE.HemisphereLight(0x9fb4ff, 0x2a1d14, 0.55));
-scene.add(new THREE.AmbientLight(0xffffff, 0.18));
-const key = new THREE.DirectionalLight(0xffe2bd, 2.6);
+scene.add(new THREE.HemisphereLight(0xc9d8ff, 0x4a3a2c, 0.6));
+scene.add(new THREE.AmbientLight(0xffffff, 0.16));
+const key = new THREE.DirectionalLight(0xfff0dc, 1.75);
 key.position.set(5.5, 9, 4.5);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -132,10 +135,10 @@ key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.02;
 key.shadow.radius = 4;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0x6f9dff, 1.3);
+const rim = new THREE.DirectionalLight(0x8fb4ff, 0.8);
 rim.position.set(-6, 4, -6);
 scene.add(rim);
-const fill = new THREE.DirectionalLight(0xffd0a0, 0.35);
+const fill = new THREE.DirectionalLight(0xfff4e6, 0.3);
 fill.position.set(-3, 3, 6);
 scene.add(fill);
 
@@ -283,12 +286,15 @@ for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
 function loadImage(url) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Failed to load ' + url)); im.crossOrigin = 'anonymous'; im.src = url; });
 }
-async function spriteData(url) {
+// keep the loaded images + full-res pixels so the crisp mode can reuse them
+const spriteCache = {};
+async function spriteData(url, GRID = 64) {
   const img = await loadImage(url);
   const big = document.createElement('canvas'); big.width = img.width; big.height = img.height;
   const bctx = big.getContext('2d', { willReadFrequently: true });
   bctx.drawImage(img, 0, 0);
   const src = bctx.getImageData(0, 0, img.width, img.height).data;
+  spriteCache[url] = { img, src, w: img.width, h: img.height };
   const sx = img.width / GRID, sy = img.height / GRID;
   const opaque = new Uint8Array(GRID * GRID);
   const col = new Float32Array(GRID * GRID * 3);
@@ -336,7 +342,18 @@ function thicknessAt(dist, maxD, amount) {
   return FLAT_LAYERS + (sculpt - FLAT_LAYERS) * amount;
 }
 
-function buildVoxelGeometry(data, amount) {
+function buildVoxelGeometry(data, amount, GRID = 64, layers = null) {
+  const VOX = FIG_HEIGHT / GRID;
+  const k = GRID / 64; // layer counts scale with resolution so world thickness stays the same
+  const FLAT_LAYERS = (layers ? layers.flat : 1.5) * k;
+  const EDGE_LAYERS = (layers ? layers.edge : 3) * k;
+  const CORE_LAYERS = (layers ? layers.core : 9) * k;
+  const thicknessAt = (dist, maxD, amount) => {
+    const t = Math.min(1, Math.max(0, (dist - 1) / Math.max(1e-3, maxD * 0.85 - 1)));
+    const sm = t * t * (3 - 2 * t);
+    const sculpt = EDGE_LAYERS + (CORE_LAYERS - EDGE_LAYERS) * sm;
+    return FLAT_LAYERS + (sculpt - FLAT_LAYERS) * amount;
+  };
   const { opaque, col, dist, maxD, bbox } = data;
   // per-pixel half depth in voxel units, and vertical extent
   const half = new Float32Array(GRID * GRID);
@@ -387,6 +404,143 @@ function buildVoxelGeometry(data, amount) {
   return g;
 }
 
+// ---------------------------------------------------------------- crisp figurine (full-res faces + 128px extruded sides)
+const SIDE_GRID = 128;          // side-wall resolution
+const CRISP_THIN = 0.035;       // world thickness at slider 0 (flat standee)
+const CRISP_THICK = 0.30;       // world thickness at slider 100 (chunky 3D chess piece)
+const crispThickness = (amount) => CRISP_THIN + (CRISP_THICK - CRISP_THIN) * amount;
+
+function crispTexture(img) {
+  const t = new THREE.Texture(img);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  return t;
+}
+
+// alpha-cutout face material: unlit so every pixel shows its exact sprite colour, razor sharp
+function faceMaterial(tex, shade, mirror) {
+  const m = new THREE.MeshBasicMaterial({
+    map: tex, alphaTest: 0.5, color: new THREE.Color(shade, shade, shade), side: THREE.FrontSide,
+  });
+  if (mirror) {
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+      THREE.ShaderChunk.map_fragment.replace('vMapUv', 'vec2( 1.0 - vMapUv.x, vMapUv.y )')); };
+    m.customProgramCacheKey = () => 'mirrorX';
+  }
+  return m;
+}
+
+function buildSideWalls(url, thickness) {
+  const { src, w, h } = spriteCache[url];
+  const G = SIDE_GRID, bs = w / G;
+  const opaque = new Uint8Array(G * G);
+  const col = new Float32Array(G * G * 3);
+  const tmp = new THREE.Color();
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    let n = 0, r = 0, g = 0, b = 0, tot = 0;
+    for (let yy = Math.floor(y * bs); yy < Math.floor((y + 1) * bs); yy++) for (let xx = Math.floor(x * bs); xx < Math.floor((x + 1) * bs); xx++) {
+      const i = (yy * w + xx) * 4; tot++;
+      if (src[i + 3] > 128) { n++; r += src[i]; g += src[i + 1]; b += src[i + 2]; }
+    }
+    const idx = y * G + x;
+    if (n * 2 >= tot && n > 0) { // majority vote keeps the silhouette faithful
+      opaque[idx] = 1;
+      tmp.setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace);
+      col[idx * 3] = tmp.r; col[idx * 3 + 1] = tmp.g; col[idx * 3 + 2] = tmp.b;
+    }
+  }
+  // distance from silhouette edge (chamfer) for a subtle rounded rim bevel
+  const INF = 1e6, d = new Float32Array(G * G);
+  for (let i = 0; i < d.length; i++) d[i] = opaque[i] ? INF : 0;
+  const at = (x, y) => (x < 0 || y < 0 || x >= G || y >= G) ? 0 : d[y * G + x];
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const i = y * G + x; if (opaque[i]) d[i] = Math.min(d[i], at(x-1,y)+1, at(x,y-1)+1, at(x-1,y-1)+1.4142, at(x+1,y-1)+1.4142); }
+  for (let y = G-1; y >= 0; y--) for (let x = G-1; x >= 0; x--) { const i = y * G + x; if (opaque[i]) d[i] = Math.min(d[i], at(x+1,y)+1, at(x,y+1)+1, at(x+1,y+1)+1.4142, at(x-1,y+1)+1.4142); }
+  const op = (x, y) => (x < 0 || y < 0 || x >= G || y >= G) ? 0 : opaque[y * G + x];
+
+  // placement identical to the full-res plane: bbox of the full-res sprite
+  let minX = w, maxX = 0, maxY = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (src[(y * w + x) * 4 + 3] > 128) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); }
+  const P = FIG_HEIGHT / h;             // world size of one source pixel
+  const cx = (minX + maxX + 1) / 2, bottom = maxY + 1;
+  const X = (sx) => (sx - cx) * P, Y = (sy) => (bottom - sy) * P;
+
+  const hz = thickness / 2;
+  const bev = Math.min(0.022, thickness * 0.22);  // rim bevel inset depth
+  const pos = [], nor = [], cols = [];
+  const push = (v, n, c) => { for (const q of v) { pos.push(q[0], q[1], q[2]); nor.push(n[0], n[1], n[2]); cols.push(c[0], c[1], c[2]); } };
+  const quad = (a, b, c, dd, n, colr) => push([a, b, c, a, c, dd], n, colr);
+  const band = Math.min(0.018, thickness * 0.16); // darker rim band = subtle chamfer look
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const i = y * G + x; if (!opaque[i]) continue;
+    const base = [col[i*3], col[i*3+1], col[i*3+2]];
+    const sx0 = x * bs, sx1 = (x + 1) * bs, sy0 = y * bs, sy1 = (y + 1) * bs;
+    const x0 = X(sx0), x1 = X(sx1), y1 = Y(sy0), y0 = Y(sy1);
+    const sides = [];
+    if (!op(x + 1, y)) sides.push([[1,0,0], [x1, y0, x1, y1]]);
+    if (!op(x - 1, y)) sides.push([[-1,0,0], [x0, y1, x0, y0]]);
+    if (!op(x, y - 1)) sides.push([[0,1,0], [x1, y1, x0, y1]]);
+    if (!op(x, y + 1)) sides.push([[0,-1,0], [x0, y0, x1, y0]]);
+    for (const [n, [ax, ay, bx, by]] of sides) {
+      const f = n[1] > 0 ? 0.95 : n[1] < 0 ? 0.55 : 0.84;
+      const c = [base[0]*f, base[1]*f, base[2]*f];
+      const cr = [base[0]*f*0.7, base[1]*f*0.7, base[2]*f*0.7];
+      if (band * 2 < thickness - 0.004) {
+        quad([ax, ay, hz], [bx, by, hz], [bx, by, hz-band], [ax, ay, hz-band], n, cr);
+        quad([ax, ay, hz-band], [bx, by, hz-band], [bx, by, -hz+band], [ax, ay, -hz+band], n, c);
+        quad([ax, ay, -hz+band], [bx, by, -hz+band], [bx, by, -hz], [ax, ay, -hz], n, cr);
+      } else {
+        quad([ax, ay, hz], [bx, by, hz], [bx, by, -hz], [ax, ay, -hz], n, c);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  g.computeBoundingBox();
+  return g;
+}
+
+function buildCrispFigurine(url, amount) {
+  const { img, w, h } = spriteCache[url];
+  const grp = new THREE.Group();
+  const tex = crispTexture(img);
+  // same placement as side walls
+  const { src } = spriteCache[url];
+  let minX = w, maxX = 0, maxY = 0, minY = h;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (src[(y * w + x) * 4 + 3] > 128) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); minY = Math.min(minY, y); }
+  const P = FIG_HEIGHT / h;
+  const plane = new THREE.PlaneGeometry(w * P, h * P);
+  plane.translate((w / 2 - (minX + maxX + 1) / 2) * P, ((maxY + 1) - h / 2) * P, 0);
+  const t = crispThickness(amount);
+  const front = new THREE.Mesh(plane, faceMaterial(tex, 1.0, false));
+  front.position.z = t / 2 + 0.0008;
+  const back = new THREE.Mesh(plane, faceMaterial(tex, 0.8, true));
+  back.rotation.y = Math.PI;
+  back.position.z = -t / 2 - 0.0008;
+  const sides = new THREE.Mesh(buildSideWalls(url, t),
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.02, side: THREE.DoubleSide }));
+  for (const m of [front, back, sides]) { m.castShadow = true; m.receiveShadow = false; grp.add(m); }
+  grp.userData.kind = 'crisp';
+  grp.userData.height = (maxY - minY + 1) * P;
+  return grp;
+}
+
+function buildVoxelFigurine(data, amount) {
+  const geo = buildVoxelGeometry(data, amount, 128, { flat: 1.5, edge: 2.2, core: 8 });
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.03, flatShading: true }));
+  mesh.castShadow = true; mesh.receiveShadow = false;
+  mesh.userData.kind = 'voxel';
+  return mesh;
+}
+
+function disposeFigurine(obj) {
+  obj.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map && o.userData.kind !== 'keep') o.material.dispose(); } });
+}
+
 // ---------------------------------------------------------------- pedestal
 function makePedestal(rimColor) {
   const grp = new THREE.Group();
@@ -431,6 +585,25 @@ function makeLabel(text, color) {
 // ---------------------------------------------------------------- build monsters
 const figurines = [];
 let depthAmount = 1.0;
+let figStyle = 'crisp';
+
+function makeFigurine(f, style, amount) {
+  return style === 'crisp' ? buildCrispFigurine('assets/sprites/' + f.key + '.png', amount) : buildVoxelFigurine(f.data128, amount);
+}
+function refreshFigurines() {
+  for (const f of figurines) {
+    const old = f.mesh;
+    f.figPivot.remove(old);
+    disposeFigurine(old);
+    f.mesh = makeFigurine(f, figStyle, depthAmount);
+    f.figPivot.add(f.mesh);
+  }
+}
+function setStyle(style) {
+  figStyle = style;
+  document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === style));
+  refreshFigurines();
+}
 
 async function buildAll() {
   for (const m of MONSTERS) {
@@ -443,16 +616,14 @@ async function buildAll() {
     const figPivot = new THREE.Group();       // breathing bob
     figPivot.position.y = pedestal.userData.height - 0.01;
     piece.add(figPivot);
-    const geo = buildVoxelGeometry(data, depthAmount);
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05, flatShading: true });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true; mesh.receiveShadow = true;
+    const data128 = await spriteData('assets/sprites/' + m.key + '.png', 128);
+    const mesh = makeFigurine({ key: m.key, data128 }, figStyle, depthAmount);
     figPivot.add(mesh);
     const label = makeLabel(m.name, '#' + new THREE.Color(m.rim).getHexString());
     label.position.y = pedestal.userData.height + FIG_HEIGHT * ((data.bbox.maxY - data.bbox.minY + 1) / GRID) + (m.key === 'tidereign' ? 0.62 : m.key === 'thornwarden' ? 0.42 : 0.26);
     piece.add(label);
     scene.add(root);
-    const fig = { ...m, data, root, piece, figPivot, mesh, label, tile: [...m.tile], home: [...m.tile], anim: null, phase: Math.random() * 6.28 };
+    const fig = { ...m, data, data128, root, piece, figPivot, mesh, label, tile: [...m.tile], home: [...m.tile], anim: null, phase: Math.random() * 6.28 };
     placeOnTile(fig, fig.tile);
     figurines.push(fig);
   }
@@ -465,11 +636,7 @@ function placeOnTile(fig, tile) {
 // ---------------------------------------------------------------- depth slider
 function setDepth(amount) {
   depthAmount = amount;
-  for (const f of figurines) {
-    const old = f.mesh.geometry;
-    f.mesh.geometry = buildVoxelGeometry(f.data, amount);
-    old.dispose();
-  }
+  refreshFigurines();
 }
 
 // ---------------------------------------------------------------- hop & lunge
@@ -566,6 +733,7 @@ let spin = false;
 document.getElementById('spin').addEventListener('click', (e) => { spin = !spin; controls.autoRotate = spin; controls.autoRotateSpeed = 1.2; e.target.textContent = 'Auto-Spin: ' + (spin ? 'On' : 'Off'); e.target.classList.toggle('active', spin); });
 document.getElementById('hop').addEventListener('click', testHop);
 document.getElementById('depth').addEventListener('input', (e) => setDepth(e.target.value / 100));
+document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => setStyle(b.dataset.style)));
 
 // URL params for screenshots: ?cam=side&depth=0.5&spin=0
 const params = new URLSearchParams(location.search);
@@ -607,11 +775,12 @@ function animate() {
 
 buildAll().then(() => {
   flyTo(PRESETS[params.get('cam')] ? params.get('cam') : 'chess', true);
+  if (params.get('style') === 'voxel') setStyle('voxel');
   if (params.has('depth')) { const d = parseFloat(params.get('depth')); document.getElementById('depth').value = d * 100; setDepth(d); }
   if (params.get('ui') === '0') document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
   const L = document.getElementById('loading'); L.style.opacity = 0; setTimeout(() => L.remove(), 450);
   window.__previewReady = true;
-  window.__preview = { figurines, scene, camera, renderer, controls, flyTo, testHop, setDepth, THREE };
+  window.__preview = { figurines, scene, camera, renderer, controls, flyTo, testHop, setDepth, setStyle, THREE };
   animate();
 }).catch(err => {
   errors.push(String(err && err.message || err));
