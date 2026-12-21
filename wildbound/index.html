@@ -13,8 +13,9 @@
   <header class="topbar">
     <div class="brand">WILDBOUND</div>
     <div class="top-actions">
+      <button class="icon-btn" id="pedia-btn" type="button" data-testid="open-pedia">Monsterpedia</button>
       <button class="icon-btn" id="help-btn" type="button" data-testid="help">Help</button>
-      <button class="icon-btn" id="mute-btn" type="button" data-testid="mute">Mute</button>
+      <button class="icon-btn" id="mute-btn" type="button" data-testid="mute">Sound</button>
     </div>
   </header>
 
@@ -25,6 +26,7 @@
       <div class="hero-art" id="title-art"></div>
       <p>Choose one starter, capture wild monsters to grow a squad of three, and hunt across a branching road to the caldera.</p>
       <button id="btn-start" type="button" data-testid="start-run">Begin the hunt</button>
+      <button id="btn-pedia" type="button" data-testid="title-pedia">Monsterpedia</button>
       <button id="btn-continue" type="button" style="display:none" data-testid="continue-run">Continue Run</button>
       <p class="meta" id="continue-summary" style="display:none" data-testid="continue-summary"></p>
     </div>
@@ -34,6 +36,7 @@
     <h2>Choose your starter</h2>
     <p class="sub">Pick one starter. Capture wild monsters at low health to grow your battle squad to three.</p>
     <div class="starter-grid" id="starter-grid"></div>
+    <div id="perk-pick" data-testid="perk-pick"></div>
   </section>
 
   <section class="screen" id="screen-map">
@@ -43,6 +46,7 @@
     <div class="map-wrap"><div class="map" id="map"></div></div>
     <div class="battle-actions">
       <button id="btn-squad" type="button" data-testid="open-squad">Squad</button>
+      <button id="btn-pedia-map" type="button" data-testid="map-pedia">Monsterpedia</button>
     </div>
     <h3>Active squad</h3>
     <div class="squad-col" id="map-squad"></div>
@@ -72,9 +76,11 @@
     <div class="battle-layout">
       <aside class="squad-col" id="battle-squad"></aside>
       <div>
-        <div class="grid-panel">
-          <div class="intent-row" id="intent-row"></div>
-          <div class="grid" id="grid"></div>
+        <div class="board-stage" id="board-stage">
+          <div class="grid-panel">
+            <div class="intent-row" id="intent-row"></div>
+            <div class="grid" id="grid"></div>
+          </div>
         </div>
         <div class="meta"><span id="turn-label"></span> · <span id="armour"></span></div>
         <div id="player-status"></div>
@@ -90,6 +96,8 @@
         <button id="btn-auto" type="button" data-testid="auto-toggle">Auto: Off</button>
         <button id="btn-speed" type="button" data-testid="speed-toggle">Speed 1x</button>
         <button id="btn-cycle" class="ghost" type="button" data-testid="cycle-card">Cycle for 2 armour</button>
+        <button id="btn-camera" type="button" data-testid="camera-toggle">3D Board</button>
+        <button id="btn-combos" class="ghost" type="button" data-testid="combo-legend">Combos</button>
       </div>
       <div class="log" id="battle-log"></div>
     </div>
@@ -126,8 +134,17 @@
     <h2>Campfire</h2>
     <p class="sub">Rest and mend, or sharpen a card.</p>
     <button id="camp-heal" type="button" data-testid="camp-heal">Heal the squad</button>
+    <h3>Evolve Ready Monster</h3>
+    <div class="reward-grid" id="camp-evolves" data-testid="camp-evolves"></div>
     <h3>Upgrade a card</h3>
     <div class="reward-grid" id="camp-upgrades"></div>
+  </section>
+
+  <section class="screen" id="screen-pedia">
+    <h2>Monsterpedia</h2>
+    <p class="sub">Seen monsters show a silhouette. Captured or evolved monsters show full colour, stats, and their evolution line.</p>
+    <div id="pedia-grid" data-testid="pedia-grid"></div>
+    <button id="btn-pedia-back" type="button" data-testid="pedia-back">Back</button>
   </section>
 
   <section class="screen" id="screen-shrine">
@@ -193,7 +210,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
-<script src="js/audio.js"></script>
+<script src="js/sfx.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/ui.js"></script>
 <script>

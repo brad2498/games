@@ -104,6 +104,20 @@
       upgradeSignature(run, member.monsterId);
       toast(run, def.name + " reached level " + member.level + ".");
     }
+    markEvolveReady(member);
+  }
+
+  function markEvolveReady(member) {
+    if (!member) return;
+    const line = D.EVOLINES[member.monsterId];
+    member.evolveReady = !!(line && member.level >= line.level);
+  }
+
+  function readyEvolutions(run) {
+    return ownedMembers(run).filter((s) => {
+      markEvolveReady(s);
+      return s.evolveReady;
+    });
   }
 
   function empowerDuplicate(run, monsterId) {
@@ -213,10 +227,12 @@
     run.starter = id;
     run.starterPick = [id];
     run.squad = [makeSquadMember(run, id)];
+    markCaught(id);
     run.reserve = [];
     run.active = 0;
     run.deck = D.SHARED_STARTER_DECK.concat(def.cards).map((cid) => makeCardInst(cid, false));
     run.relics = [];
+    run.perk = run.perk || null;
     run.act = 1;
     run.evolved = false;
     run.evolutionTier = 1;
@@ -358,11 +374,14 @@
       tiles.push(row);
     }
     const spots = [];
-    for (let y = 0; y < ROWS; y++) for (let x = 2; x < COLS - 1; x++) spots.push({ x, y });
+    for (let y = 0; y < ROWS; y++) for (let x = 2; x <= 3; x++) spots.push({ x, y });
     const shuffled = shuffle(spots);
-    shuffled.slice(0, 6).forEach((p) => { tiles[p.y][p.x].terrain = "grass"; });
-    shuffled.slice(6, 9).forEach((p) => { tiles[p.y][p.x].terrain = "vent"; });
-    shuffled.slice(9, 12).forEach((p) => { if (tiles[p.y][p.x].terrain === "plain") tiles[p.y][p.x].terrain = "pillar"; });
+    const kinds = shuffle(["high", "water", "vent", "thicket", "high"]);
+    const count = 3 + irand(3);
+    for (let i = 0; i < count && i < shuffled.length; i++) {
+      tiles[shuffled[i].y][shuffled[i].x].terrain = kinds[i % kinds.length];
+    }
+    if (shuffled[count]) tiles[shuffled[count].y][shuffled[count].x].terrain = "pillar";
     return tiles;
   }
 
@@ -503,8 +522,8 @@
       stallTurns: 0,
       autoPause: false,
       lastHpSnap: null,
-      energy: 4 + (hasRelic(run, "tag_bell") ? 1 : 0),
-      maxEnergy: 4 + (hasRelic(run, "tag_bell") ? 1 : 0),
+      energy: 4 + (hasRelic(run, "tag_bell") ? 1 : 0) + (run.perk === "tempest_crown" ? 1 : 0),
+      maxEnergy: 4 + (hasRelic(run, "tag_bell") ? 1 : 0) + (run.perk === "tempest_crown" ? 1 : 0),
       drawPile: shuffle(run.deck.map((c) => c.uid)),
       discard: [],
       hand: [],
@@ -526,7 +545,11 @@
     deployAllies(run, battle);
     enc.ids.forEach((id) => battle.enemies.push(makeEnemy(id, battle, enc.hpScale)));
     spawnBoardObjects(run, battle, node);
-    battle.enemies.forEach((e) => rollIntent(run, e));
+    battle.enemies.forEach((e) => {
+      rollIntent(run, e);
+      markSeen(e.monsterId);
+    });
+    run.squad.forEach((s) => markSeen(s.monsterId));
     run.screen = "battle";
     run.pendingCapture = null;
     battle.log.push("Set your formation, then start the hunt.");
@@ -848,6 +871,7 @@
     if (D.MONSTERS[enemy.monsterId].role === "elite") odds -= 0.12;
     if (D.MONSTERS[enemy.monsterId].role === "boss") odds -= 0.28;
     if (run.battle && run.battle.berryBoost) odds += 0.2;
+    if (run.perk === "tide_compass") odds += 0.08;
     if (run.wins < 2) odds += 0.12;
     return Math.max(0.05, Math.min(0.95, odds));
   }
@@ -900,6 +924,34 @@
     }
   }
 
+  function checkSignatureCombos(run, attacker, target, element, had) {
+    const b = run.battle;
+    had = had || {};
+    if (element === "storm" && (had.wet || target.statuses.wet)) {
+      dealRaw(target, 6, b, "ELECTROSHOCK");
+      target.statuses.stun = 1;
+      b.fx.push({ type: "combo", name: "ELECTROSHOCK!", x: target.x, y: target.y });
+      b.fx.push({ type: "shake" });
+      b.log.push("ELECTROSHOCK!");
+    }
+    if (element === "thorn" && (had.burn || target.statuses.burn)) {
+      dealRaw(target, 5, b, "WILDFIRE");
+      b.enemies.concat(livingAllies(b)).forEach((u) => {
+        if (u.id !== target.id && u.hp > 0 && cheby(u, target) === 1) dealRaw(u, 4, b, "Wildfire");
+      });
+      b.fx.push({ type: "combo", name: "WILDFIRE!", x: target.x, y: target.y });
+      b.fx.push({ type: "shake" });
+      b.log.push("WILDFIRE!");
+    }
+    if (element === "shadow" && (had.burn || had.wet || target.statuses.burn || target.statuses.wet)) {
+      dealRaw(target, 4, b, "ECLIPSE");
+      attacker.hp = Math.min(attacker.maxHp, attacker.hp + 4);
+      b.fx.push({ type: "combo", name: "ECLIPSE DRAIN!", x: target.x, y: target.y });
+      b.fx.push({ type: "heal", x: attacker.x, y: attacker.y, amount: 4 });
+      b.log.push("ECLIPSE DRAIN!");
+    }
+  }
+
   function dealRaw(unit, amount, battle, label) {
     let dmg = amount;
     if (unit.armour) {
@@ -918,6 +970,12 @@
     if (element === "ember" && hasRelic(run, "ember_heart") && attacker.side === "ally") dmg += 2;
     if (element === "storm" && hasRelic(run, "storm_lantern") && attacker.side === "ally") dmg += 2;
     if (attacker.statuses && attacker.statuses.blight) dmg = Math.max(1, dmg - 2);
+    if (element === "ember" && run.perk === "ember_crest" && attacker.side === "ally") dmg += 1;
+    const atkTile = tileAt(b, attacker.x, attacker.y);
+    if (atkTile.terrain === "high") dmg = Math.round(dmg * 1.2);
+    if (atkTile.terrain === "water" && (element === "tide" || element === "storm")) dmg = Math.round(dmg * 1.2);
+    if (atkTile.terrain === "vent" && element === "ember") dmg = Math.round(dmg * 1.2);
+    if ((atkTile.terrain === "thicket" || atkTile.terrain === "grass") && element === "thorn") dmg = Math.round(dmg * 1.2);
     const mult = D.matchup(element, target.element);
     dmg = Math.round(dmg * mult);
     const flank = isFlanked(b, attacker, target);
@@ -971,6 +1029,7 @@
     if (status) react(run, target, status, element, had);
     else if (element === "thorn" && (target.statuses.burn || had.burn)) react(run, target, null, "thorn", had);
     else if (element === "tide" && (target.statuses.shock || had.shock)) react(run, target, "shock", "tide", had);
+    checkSignatureCombos(run, attacker, target, element, had);
     return { dmg: dealt, mult, flank };
   }
 
@@ -978,6 +1037,8 @@
     const tile = tileAt(battle, from.x, from.y);
     if (D.MONSTERS[caster.monsterId].trait.id === "cinderdust") tile.burn = 2;
     if (run) collectPickup(run, caster);
+    const now = tileAt(battle, caster.x, caster.y);
+    if (now.terrain === "water") caster.statuses.wet = 2;
   }
 
   function gainArmour(unit, n) {
@@ -1201,6 +1262,7 @@
       b.captured.push(enemy.monsterId);
       b.log.push(enemy.name + " was bound. (" + Math.round(odds * 100) + "%)");
       const dest = autoClaimCapture(run, enemy.monsterId);
+      markCaught(enemy.monsterId);
       noteQuest(run, "capture");
       checkBattleEnd(run);
       if (dest === "squad") toast(run, enemy.name + " joined your squad!");
@@ -1369,12 +1431,19 @@
     livingAllies(b).forEach((a) => {
       const tile = tileAt(b, a.x, a.y);
       const traitId = D.MONSTERS[a.monsterId].trait.id;
-      if (traitId === "leaflitter" && tile.terrain === "grass") a.hp = Math.min(a.maxHp, a.hp + 2);
-      if (traitId === "ironbriar" && tile.terrain === "grass") a.hp = Math.min(a.maxHp, a.hp + 3);
-      if (traitId === "briarhide" && tile.terrain === "grass") a.hp = Math.min(a.maxHp, a.hp + 2);
+      if (traitId === "leaflitter" && (tile.terrain === "grass" || tile.terrain === "thicket")) a.hp = Math.min(a.maxHp, a.hp + 2);
+      if (traitId === "ironbriar" && (tile.terrain === "grass" || tile.terrain === "thicket")) a.hp = Math.min(a.maxHp, a.hp + 3);
+      if (traitId === "briarhide" && (tile.terrain === "grass" || tile.terrain === "thicket")) a.hp = Math.min(a.maxHp, a.hp + 2);
+      if (tile.terrain === "thicket" || tile.terrain === "grass") gainArmour(a, 3);
+      if (tile.terrain === "water") a.statuses.wet = 2;
     });
 
     b.enemies.filter((e) => e.hp > 0).forEach((enemy) => {
+      if (enemy.statuses.stun) {
+        delete enemy.statuses.stun;
+        b.log.push(enemy.name + " is stunned and skips a turn.");
+        return;
+      }
       const intent = enemy.intent || { kind: "attack", dmg: enemy.atk };
       const target = resolveIntentTarget(b, enemy);
       if (intent.kind === "guard") enemy.armour = Math.min(12, (enemy.armour || 0) + intent.armour);
@@ -1416,17 +1485,23 @@
         if (enemy.trait.id === "furnaceheart") enemy.hp = Math.min(enemy.maxHp, enemy.hp + 3);
         else if (enemy.trait.id === "stormcore") enemy.statuses.shock = 0;
         else if (enemy.trait.id === "tidecore") enemy.hp = Math.min(enemy.maxHp, enemy.hp + 2);
-        else dealRaw(enemy, 2, b, "Vent");
+        else if (enemy.element !== "ember") {
+          dealRaw(enemy, 2, b, "Vent");
+          enemy.statuses.burn = (enemy.statuses.burn || 0) + 2;
+        }
       }
+      if (et.terrain === "water") enemy.statuses.wet = 2;
+      if (et.terrain === "thicket") enemy.armour = Math.min(12, (enemy.armour || 0) + 3);
       if (et.burn) { dealRaw(enemy, 2, b, "Ash"); et.burn -= 1; }
     });
 
     livingAllies(b).forEach((a) => {
       const tile = tileAt(b, a.x, a.y);
-      if (tile.terrain === "vent") {
-        if ((run.act || 1) >= 2) a.statuses.shock = (a.statuses.shock || 0) + 2;
-        else dealRaw(a, 2, b, "Vent");
+      if (tile.terrain === "vent" && a.element !== "ember") {
+        dealRaw(a, 2, b, "Vent");
+        a.statuses.burn = (a.statuses.burn || 0) + 2;
       }
+      if (tile.terrain === "water") a.statuses.wet = 2;
       if (tile.burn) { dealRaw(a, 2, b, "Ash"); tile.burn -= 1; }
       tickBurn(a, b);
       if (a.statuses.chill) {
@@ -1533,6 +1608,7 @@
     run.reward = null;
     run.battle = null;
     if (node && node.type === "boss") {
+      unlockActClear(run.act || 1);
       if ((run.act || 1) < 3) {
         run.screen = "evolve";
         save(run);
@@ -1560,6 +1636,7 @@
       member.fainted = false;
     }
     if (!run.deck.find((c) => c.cardId === evo.card)) run.deck.push(makeCardInst(evo.card, false));
+    markCaught(evo.into);
     ownedMembers(run).forEach((s) => {
       s.fainted = false;
       s.hp = s.maxHp;
@@ -1610,6 +1687,30 @@
       s.fainted = false;
       s.hp = Math.min(s.maxHp, s.hp + Math.ceil(s.maxHp * 0.4));
     });
+    run.camp = null;
+    run.screen = "map";
+    save(run);
+    return run;
+  }
+
+  function campEvolve(run, uid) {
+    const member = ownedMembers(run).find((s) => s.uid === uid);
+    if (!member) return run;
+    markEvolveReady(member);
+    const line = D.EVOLINES[member.monsterId];
+    if (!line || !member.evolveReady) return run;
+    const from = member.monsterId;
+    member.monsterId = line.next;
+    member.maxHp += line.hp;
+    member.hp = member.maxHp;
+    member.atkBonus = (member.atkBonus || 0) + line.atk;
+    member.evolveReady = false;
+    D.MONSTERS[line.next].cards.forEach((cid) => {
+      if (!run.deck.find((c) => c.cardId === cid)) run.deck.push(makeCardInst(cid, false));
+    });
+    markCaught(line.next);
+    markEvolveReady(member);
+    toast(run, D.MONSTERS[from].name + " evolved into " + D.MONSTERS[line.next].name + "!");
     run.camp = null;
     run.screen = "map";
     save(run);
@@ -1801,6 +1902,12 @@
           const flankA = livingAllies(b).some((o) => o.id !== caster.id && orthoAdj(o, prey)) && orthoAdj(a, prey) ? 0 : 1;
           const flankC = livingAllies(b).some((o) => o.id !== caster.id && orthoAdj(o, prey)) && orthoAdj(c, prey) ? 0 : 1;
           if (flankA !== flankC) return flankA - flankC;
+          const highA = tileAt(b, a.x, a.y).terrain === "high" ? 0 : 1;
+          const highC = tileAt(b, c.x, c.y).terrain === "high" ? 0 : 1;
+          if (highA !== highC) return highA - highC;
+          const hazardA = tileAt(b, a.x, a.y).terrain === "vent" && caster.element !== "ember" ? 1 : 0;
+          const hazardC = tileAt(b, c.x, c.y).terrain === "vent" && caster.element !== "ember" ? 1 : 0;
+          if (hazardA !== hazardC) return hazardA - hazardC;
           return cheby(a, prey) - cheby(c, prey);
         });
         const dest = tiles.find((t) => !(b.lastAutoMove && b.lastAutoMove.x === t.x && b.lastAutoMove.y === t.y && b.lastAutoMove.id === caster.id)) || tiles[0];
@@ -1836,6 +1943,51 @@
 
     endTurn(run);
     return { acted: "end" };
+  }
+
+  const META_KEY = "wildbound-meta-v1";
+
+  function loadMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      const meta = raw ? JSON.parse(raw) : {};
+      meta.seen = meta.seen || {};
+      meta.caught = meta.caught || {};
+      meta.clears = meta.clears || {};
+      return meta;
+    } catch (e) {
+      return { seen: {}, caught: {}, clears: {} };
+    }
+  }
+
+  function saveMeta(meta) {
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) { /* ignore */ }
+  }
+
+  function markSeen(id) {
+    if (!id) return;
+    const meta = loadMeta();
+    meta.seen[id] = true;
+    saveMeta(meta);
+  }
+
+  function markCaught(id) {
+    if (!id) return;
+    const meta = loadMeta();
+    meta.seen[id] = true;
+    meta.caught[id] = true;
+    saveMeta(meta);
+  }
+
+  function unlockActClear(act) {
+    const meta = loadMeta();
+    meta.clears[String(act)] = true;
+    saveMeta(meta);
+  }
+
+  function unlockedPerks() {
+    const meta = loadMeta();
+    return Object.keys(D.PERKS).filter((id) => meta.clears[String(D.PERKS[id].act)]);
   }
 
   function save(run) {
@@ -1904,7 +2056,8 @@
     enterNode, startBattle, beginBattle, playCard, selectCard, selectAlly, reposition, endTurn,
     validTargets, captureOdds, cardDef, instByUid, cardCost, enemiesInRange, casterFor, selectedAlly,
     cardUsable, cycleCard, formationSwapReserve, autoAct, cacheAt, pickupAt,
-    isFlanked, previewDamage, applyStatus, resolveCaptureChoice, claimReward, campHeal, campUpgrade, chooseRelic, evolveStarter,
+    isFlanked, previewDamage, applyStatus, resolveCaptureChoice, claimReward, campHeal, campUpgrade, campEvolve, chooseRelic, evolveStarter,
+    loadMeta, markSeen, markCaught, unlockActClear, unlockedPerks, readyEvolutions,
     openSquad, closeSquad, pickSquadMember, swapSquadSlots, ownedMembers, findOwned,
     save, load, clearSave, hasSave, saveSummary, livingSquad, livingAllies, tileAt, unitAt, allyAt, enemyAt, occupied,
     hasRelic, matchup: D.matchup

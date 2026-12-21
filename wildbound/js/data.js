@@ -895,19 +895,62 @@
     blight: { name: "Blight", text: "Deals 2 less damage." },
     wet: { name: "Wet", text: "Soaked by Tide. Shock can Conduct." },
     vulnerable: { name: "Vulnerable", text: "Takes 4 extra damage from the next hit." },
-    thorns: { name: "Thorns", text: "Melee attackers take 3 damage." }
+    thorns: { name: "Thorns", text: "Melee attackers take 3 damage." },
+    stun: { name: "Stun", text: "Skips the next action." }
   };
 
   const COMBOS = [
+    { id: "electroshock", name: "Electroshock", text: "Wet plus a Storm attack deals +6 and stuns the target." },
+    { id: "wildfire", name: "Wildfire", text: "Burn plus a Thorn attack deals +5 and splashes 4 Ember damage to adjacent foes." },
+    { id: "eclipse", name: "Eclipse Drain", text: "A Shadow attack on a Burning or Wet foe deals +4 and heals the attacker for 4." },
     { id: "shatter", name: "Shatter", text: "Chill plus Shock deals bonus damage and applies Vulnerable." },
-    { id: "wildfire", name: "Wildfire", text: "Burn plus Blight or a Thorn hit splashes damage to adjacent foes." },
     { id: "conduct", name: "Conduct", text: "Wet or Tide plus Shock chains damage to a nearby foe." },
     { id: "flank", name: "Flank", text: "Hitting a foe beside another squad monster deals +30% damage, at least +2." }
+  ];
+
+  const TERRAIN = {
+    plain: { name: "Open ground", text: "No special effect." },
+    high: { name: "High Ground", text: "+20% attack damage while standing here." },
+    water: { name: "Tidal Pool", text: "+20% Tide and Storm damage. Standing here applies Wet." },
+    vent: { name: "Ember Vent", text: "+20% Ember damage. Non-Ember units ending a turn here take Burn damage." },
+    thicket: { name: "Thorn Thicket", text: "+20% Thorn damage. Gain 3 armour at the end of the turn." },
+    grass: { name: "Tall grass", text: "Capture odds rise. Thorn allies heal." },
+    pillar: { name: "Stone pillar", text: "Blocks movement and line attacks." }
+  };
+
+  const EVOLINES = {
+    sparkmite: { next: "zapnewt", level: 3, hp: 10, atk: 2 },
+    zapnewt: { next: "sparkeel", level: 5, hp: 12, atk: 3 },
+    pebblit: { next: "shellcub", level: 3, hp: 10, atk: 2 },
+    shellcub: { next: "coralguard", level: 5, hp: 12, atk: 3 },
+    gloomcap: { next: "fogkit", level: 3, hp: 8, atk: 2 },
+    fogkit: { next: "mistwisp", level: 5, hp: 10, atk: 3 },
+    ashwing: { next: "cindercrab", level: 3, hp: 10, atk: 2 },
+    cindercrab: { next: "scorchbeetle", level: 5, hp: 12, atk: 3 },
+    voltkite: { next: "breezekit", level: 3, hp: 8, atk: 2 },
+    breezekit: { next: "galefinch", level: 5, hp: 10, atk: 3 },
+    dewling: { next: "reefstalker", level: 3, hp: 12, atk: 3 },
+    reefstalker: { next: "abyssalmaw", level: 5, hp: 12, atk: 3 },
+    mossback: { next: "stormram", level: 3, hp: 12, atk: 2 },
+    stormram: { next: "voltcolossus", level: 5, hp: 12, atk: 3 }
+  };
+
+  const PERKS = {
+    ember_crest: { id: "ember_crest", name: "Ember Crest", act: 1, text: "Ember attacks deal +1 damage." },
+    tide_compass: { id: "tide_compass", name: "Tide Compass", act: 2, text: "Capture odds +8%." },
+    tempest_crown: { id: "tempest_crown", name: "Tempest Crown", act: 3, text: "Start each fight with 1 extra energy." }
+  };
+
+  const PEDIA_GROUPS = [
+    { title: "Act 1 · Tier 1", ids: ["cinderkit", "ripplet", "brambling", "sparkmite", "pebblit", "gloomcap", "frostling", "ashwing", "mossback", "voltkite", "dewling"] },
+    { title: "Act 2 · Tier 2", ids: ["flarelynx", "crestfin", "briarbuck", "zapnewt", "shellcub", "fogkit", "cindercrab", "breezekit"] },
+    { title: "Act 3 · Tier 3", ids: ["pyrofang", "tidereign", "thornwarden", "sparkeel", "coralguard", "mistwisp", "scorchbeetle", "galefinch"] },
+    { title: "Elites and Bosses", ids: ["boulderkin", "nightshade", "reefstalker", "stormram", "abyssalmaw", "voltcolossus", "cinderwyrm", "tidaltalon", "tempestus"] }
   ];
 
   global.WBData = {
     ELEMENTS, CHART, CARDS, MONSTERS, RELICS, STARTERS, WILD_POOL, ELITE_POOL,
     ACT2_WILD_POOL, ACT2_ELITE_POOL, ACT3_WILD_POOL, ACT3_ELITE_POOL, EVOLUTIONS, ACTS,
-    SHARED_STARTER_DECK, STATUS_INFO, COMBOS, PICKUPS, CACHES, matchup, cardElement, roleName
+    SHARED_STARTER_DECK, STATUS_INFO, COMBOS, PICKUPS, CACHES, TERRAIN, EVOLINES, PERKS, PEDIA_GROUPS, matchup, cardElement, roleName
   };
 })(window);

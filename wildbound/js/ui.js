@@ -10,6 +10,9 @@
   let autoOn = false;
   let speed = 1;
   let autoTimer = null;
+  let camera = "3d";
+  let pediaBack = "title";
+  try { camera = localStorage.getItem("wildbound-camera") === "top" ? "top" : "3d"; } catch (e) { camera = "3d"; }
 
   const $ = (id) => document.getElementById(id);
 
@@ -49,7 +52,7 @@
 
   function renderTitle() {
     show("title");
-    $("mute-btn").textContent = Sfx.isMuted() ? "Unmute" : "Mute";
+    $("mute-btn").textContent = Sfx.isMuted() ? "Muted" : "Sound";
     const saved = E.hasSave() ? E.load() : null;
     $("btn-continue").style.display = saved ? "inline-block" : "none";
     $("continue-summary").style.display = saved ? "block" : "none";
@@ -58,6 +61,14 @@
 
   function renderStarters() {
     show("starters");
+    const perks = E.unlockedPerks();
+    $("perk-pick").innerHTML = perks.length
+      ? "<h3>Starting perk</h3>" + perks.map((id) => {
+        const p = D.PERKS[id];
+        const on = run.perk === id ? " chosen" : "";
+        return '<button class="pick' + on + '" data-perk="' + id + '" data-testid="perk-' + id + '"><b>' + p.name + "</b><p>" + p.text + "</p></button>";
+      }).join("")
+      : "";
     $("starter-grid").innerHTML = D.STARTERS.map((id) => {
       const m = D.MONSTERS[id];
       return (
@@ -231,6 +242,9 @@
     }
     $("btn-auto").textContent = autoOn ? "Auto: On" : "Auto: Off";
     $("btn-speed").textContent = "Speed " + speed + "x";
+    document.body.classList.toggle("cam-3d", camera === "3d");
+    document.body.classList.toggle("cam-top", camera === "top");
+    if ($("btn-camera")) $("btn-camera").textContent = camera === "3d" ? "3D Board" : "Top-Down";
 
     let grid = "";
     for (let y = 0; y < E.ROWS; y++) {
@@ -243,8 +257,10 @@
         const pickup = E.pickupAt(b, x, y);
         let inner = "";
         if (tile.terrain === "pillar") inner += '<div class="pillar-block"></div>';
-        if (tile.terrain === "grass") inner += '<span class="terrain-label">' + ((run.act || 1) === 3 ? "Pool" : ((run.act || 1) === 2 ? "Tide" : "Grass")) + "</span>";
-        if (tile.terrain === "vent") inner += '<span class="terrain-label">' + ((run.act || 1) === 3 ? "Storm" : ((run.act || 1) === 2 ? "Squall" : "Vent")) + "</span>";
+        const terrainInfo = D.TERRAIN[tile.terrain];
+        if (terrainInfo && tile.terrain !== "plain" && tile.terrain !== "pillar") {
+          inner += '<span class="terrain-label" title="' + terrainInfo.text + '">' + terrainInfo.name + "</span>";
+        }
         if (pickup && !ally && !enemy) inner += '<div class="pickup" title="' + D.PICKUPS[pickup.kind].name + '">' + Art.pickupIcon(pickup.kind) + "</div>";
         if (cache) {
           inner += '<div class="cache" title="' + cache.name + '">' + Art.cacheIcon(cache.kind) + "</div>";
@@ -276,9 +292,10 @@
           inner += '<div class="mini-hp"><i style="width:' + hpPct(enemy.hp, enemy.maxHp) + '%"></i></div>';
           inner += '<div class="uname">' + enemy.name + " " + enemy.hp + "</div>";
         }
+        const shade = (x + y) % 2 === 1 ? " shade" : "";
         grid +=
-          '<button class="tile ' + tile.terrain + " " + mark + (enemy ? " enemy" : "") + (ally ? " ally" : "") + (cache ? " has-cache" : "") + (pickup ? " has-pickup" : "") +
-          '" data-x="' + x + '" data-y="' + y + '" data-testid="tile-' + x + "-" + y + '">' +
+          '<button class="tile ' + tile.terrain + shade + " " + mark + (enemy ? " enemy" : "") + (ally ? " ally" : "") + (cache ? " has-cache" : "") + (pickup ? " has-pickup" : "") +
+          '" data-x="' + x + '" data-y="' + y + '" data-testid="tile-' + x + "-" + y + '" title="' + ((terrainInfo && terrainInfo.text) || "Open ground.") + '">' +
           inner + "</button>";
       }
     }
@@ -315,6 +332,25 @@
     const fx = b.fx || [];
     if (!fx.length) return;
     fx.forEach((f) => {
+      if (f.type === "shake") {
+        document.body.classList.add("shake");
+        setTimeout(() => document.body.classList.remove("shake"), 280);
+      }
+      if (f.type === "move") Sfx.hop();
+      if (f.type === "heal" || f.type === "armour") {
+        const tile = document.querySelector('.tile[data-x="' + f.x + '"][data-y="' + f.y + '"]');
+        if (tile) {
+          const n = document.createElement("div");
+          n.className = "float-dmg " + f.type;
+          n.textContent = (f.type === "heal" ? "+" : "") + f.amount + (f.type === "armour" ? " Armour" : "");
+          n.style.left = "18%";
+          n.style.top = "8%";
+          tile.appendChild(n);
+          setTimeout(() => n.remove(), 800);
+        }
+        if (f.type === "armour") Sfx.armour();
+        else Sfx.heal();
+      }
       if (f.type === "hit") {
         Sfx.hit();
         const unit = document.querySelector('.tile[data-x="' + f.x + '"][data-y="' + f.y + '"] .unit');
@@ -339,6 +375,10 @@
           const n = document.createElement("div");
           n.className = "float-dmg" + (f.label === "Super" || f.type === "flank" || f.type === "combo" ? " super" : "");
           n.textContent = f.type === "combo" ? f.name : (f.type === "flank" ? "FLANK" : ("-" + f.amount));
+          const burst = document.createElement("div");
+          burst.className = "fx-burst " + (f.element || "ember");
+          tile.appendChild(burst);
+          setTimeout(() => burst.remove(), 450);
           n.style.left = "18%";
           n.style.top = "12%";
           tile.appendChild(n);
@@ -387,7 +427,8 @@
       '<div class="portrait">' + Art.creature(s.monsterId) + "</div>" +
       "<b>" + m.name + "</b> " + elemBadge(m.element) +
       '<p class="meta">Level ' + (s.level || 1) + " · XP " + (s.xp || 0) + " · HP " + s.hp + "/" + s.maxHp +
-      " · Attack +" + (s.atkBonus || 0) + " · " + D.roleName(m.archetype) + "</p>" +
+      " · Attack +" + (s.atkBonus || 0) + " · " + D.roleName(m.archetype) +
+      (s.evolveReady ? ' · <span class="evolve-ready">Evolve Ready!</span>' : "") + "</p>" +
       '<p class="meta">' + m.trait.name + ": " + m.trait.text + "</p>" +
       '<p class="meta">Cards: ' + m.cards.map((id) => D.CARDS[id].name).join(", ") + "</p>" +
       "</button>"
@@ -404,6 +445,14 @@
 
   function renderCamp() {
     show("camp");
+    const ready = E.readyEvolutions(run);
+    $("camp-evolves").innerHTML = ready.length
+      ? ready.map((s) => {
+        const line = D.EVOLINES[s.monsterId];
+        const next = D.MONSTERS[line.next];
+        return '<button class="pick" data-evolve-uid="' + s.uid + '" data-testid="camp-evolve-' + s.monsterId + '"><b>Evolve Ready! ' + D.MONSTERS[s.monsterId].name + " to " + next.name + "</b><p>+" + line.hp + " Max HP · +" + line.atk + " Attack</p></button>";
+      }).join("")
+      : '<p class="meta">No wild monster is ready to evolve.</p>';
     $("camp-upgrades").innerHTML = run.deck.filter((c) => !c.upgraded).slice(0, 12).map((c) => {
       const d = D.CARDS[c.cardId];
       return '<button class="pick" data-upgrade="' + c.uid + '"><b>' + d.name + "</b><p>" + d.text + "</p></button>";
@@ -415,6 +464,26 @@
     $("shrine-offers").innerHTML = run.shrine.offers.map((id) => {
       const r = D.RELICS[id];
       return '<button class="pick" data-relic="' + id + '" data-testid="relic-' + id + '"><b>' + r.name + "</b><p>" + r.text + "</p></button>";
+    }).join("");
+  }
+
+  function renderPedia() {
+    show("pedia");
+    const meta = E.loadMeta();
+    $("pedia-grid").innerHTML = D.PEDIA_GROUPS.map((group) => {
+      return '<div class="pedia-group"><h3>' + group.title + '</h3><div class="pedia-grid">' + group.ids.map((id) => {
+        const m = D.MONSTERS[id];
+        const caught = !!meta.caught[id];
+        const seen = !!meta.seen[id] || caught;
+        const line = D.EVOLINES[id];
+        const cls = "pedia-card" + (caught ? " caught" : (seen ? " seen" : " unseen"));
+        return '<div class="' + cls + '" data-testid="pedia-' + id + '">' +
+          '<div class="portrait">' + Art.creature(id) + "</div>" +
+          "<b>" + (seen ? m.name : "Unknown") + "</b>" +
+          (caught ? ('<p class="meta">HP ' + m.hp + " · Attack " + m.atk + " · " + m.trait.name + "</p>" +
+            (line ? ('<p class="meta">Evolves into ' + D.MONSTERS[line.next].name + " at Level " + line.level + "</p>") : "")) : '<p class="meta">' + (seen ? "Seen" : "Not yet seen") + "</p>") +
+          "</div>";
+      }).join("") + "</div></div>";
     }).join("");
   }
 
@@ -451,7 +520,9 @@
   function render() {
     if (!run) run = E.newRun();
     applyTheme();
-    $("mute-btn").textContent = Sfx.isMuted() ? "Unmute" : "Mute";
+    $("mute-btn").textContent = Sfx.isMuted() ? "Muted" : "Sound";
+    document.body.classList.toggle("cam-3d", camera === "3d");
+    document.body.classList.toggle("cam-top", camera === "top");
     const s = run.screen;
     if (s === "title") renderTitle();
     else if (s === "starters") renderStarters();
@@ -461,6 +532,7 @@
     else if (s === "capture") renderCapture();
     else if (s === "reward") renderReward();
     else if (s === "camp") renderCamp();
+    else if (s === "pedia") renderPedia();
     else if (s === "shrine") renderShrine();
     else if (s === "evolve") renderEvolve();
     else if (s === "victory") renderVictory();
@@ -495,6 +567,38 @@
     if (t.id === "mute-btn") {
       const m = Sfx.toggle();
       if (run) run.muted = m;
+      render();
+      return;
+    }
+    if (t.id === "pedia-btn" || t.id === "btn-pedia" || t.id === "btn-pedia-map") {
+      pediaBack = run && run.screen === "map" ? "map" : "title";
+      if (run) run.screen = "pedia";
+      render();
+      return;
+    }
+    if (t.id === "btn-pedia-back") {
+      if (run) run.screen = pediaBack;
+      render();
+      return;
+    }
+    if (t.dataset.perk) {
+      run.perk = t.dataset.perk;
+      render();
+      return;
+    }
+    if (t.id === "btn-camera") {
+      camera = camera === "3d" ? "top" : "3d";
+      try { localStorage.setItem("wildbound-camera", camera); } catch (e) { /* ignore */ }
+      render();
+      return;
+    }
+    if (t.id === "btn-combos") {
+      $("help-overlay").classList.add("on");
+      return;
+    }
+    if (t.dataset.evolveUid) {
+      E.campEvolve(run, t.dataset.evolveUid);
+      Sfx.evolve();
       render();
       return;
     }
@@ -625,8 +729,8 @@
             else if (pickup) setHint(D.PICKUPS[pickup.kind].name + ": " + D.PICKUPS[pickup.kind].text);
             else {
               const tile = run.battle.tiles[y][x];
-              const names = { plain: "Open ground.", grass: "Tall grass: capture odds rise, Thorn allies heal.", vent: "Ember vent: burns whoever ends the turn here.", pillar: "Stone pillar: blocks movement and line attacks." };
-              setHint(names[tile.terrain] || "Open ground.");
+              const info = D.TERRAIN[tile.terrain];
+              setHint(info ? (info.name + ": " + info.text) : "Open ground.");
             }
           }
         }
