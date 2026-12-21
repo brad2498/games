@@ -281,7 +281,7 @@ for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
 
 // ---------------------------------------------------------------- sprite -> voxel data
 function loadImage(url) {
-  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Failed to load ' + url)); im.src = url; });
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Failed to load ' + url)); im.crossOrigin = 'anonymous'; im.src = url; });
 }
 async function spriteData(url) {
   const img = await loadImage(url);
